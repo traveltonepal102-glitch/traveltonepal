@@ -115,7 +115,7 @@ export const TrekPageSkeleton = ({ variant }: TrekPageSkeletonProps) => {
       </div>
 
       {/* The first section's band */}
-      <div className="bg-paper py-16">
+      <div className="bg-paper py-10">
         <div className="wrap flex max-w-200 flex-col gap-5">
           <SkeletonHeading />
           <SkeletonLines count={5} />

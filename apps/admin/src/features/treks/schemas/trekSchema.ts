@@ -91,6 +91,7 @@ export const trekSchema = z
     seoTitle: text(LIMIT.seoTitle),
     seoDescription: text(LIMIT.seoDescription),
     sharePhotoId: optionalPhotoId,
+    introPhotoId: optionalPhotoId,
     canonicalPath: canonicalPathField,
     hideFromGoogle: switchField,
     similarTrekIds: z
@@ -246,6 +247,7 @@ export const readTrekForm = (formData: FormData) => {
     seoTitle: readText(formData, "seoTitle"),
     seoDescription: readText(formData, "seoDescription"),
     sharePhotoId: readText(formData, "sharePhotoId"),
+    introPhotoId: readText(formData, "introPhotoId"),
     canonicalPath: readText(formData, "canonicalPath"),
     hideFromGoogle: readText(formData, "hideFromGoogle"),
     similarTrekIds: readList(formData, "similarTrekId"),

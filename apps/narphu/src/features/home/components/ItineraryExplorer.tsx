@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { formatAltitude } from "@/lib/format";
@@ -17,10 +17,21 @@ const ceilingOf = (days: readonly ExplorerDay[]) => Math.ceil((Math.max(...days.
 /**
  * The itinerary on the dark band (design: Itinerary): the altitude by night as a profile, a numbered marker per day
  * (the high pass labelled between its nights), the list of days and the chosen day in full beside it, with the day
- * before and after. Every day's panel is in the page (only hidden), so search engines read the whole plan.
+ * before and after. Every day's panel is in the page (only hidden), so search engines read the whole plan. Beside a
+ * long day the list stays in view, and a day picked after reading down brings its top back into view.
  */
 export const ItineraryExplorer = ({ days, panels }: ItineraryExplorerProps) => {
   const [chosen, setChosen] = useState(() => Math.max(0, days.findIndex((day) => day.isHighPoint)));
+  const panel = useRef<HTMLDivElement>(null);
+  /** Shows the day; when the reader has scrolled past the top of the panel, the new day starts at its top. */
+  const choose = (index: number) => {
+    setChosen(index);
+    const box = panel.current;
+    // Under the sticky section menu counts as out of view too (the panel's scroll margin is the menu's room).
+    if (!box || box.getBoundingClientRect().top >= parseFloat(getComputedStyle(box).scrollMarginTop)) return;
+    const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    box.scrollIntoView({ block: "start", behavior: isReduced ? "auto" : "smooth" });
+  };
   const last = days.length - 1;
   const top = ceilingOf(days);
   const x = (index: number) => (last > 0 ? (index / last) * 100 : 50);
@@ -90,7 +101,7 @@ export const ItineraryExplorer = ({ days, panels }: ItineraryExplorerProps) => {
                 type="button"
                 aria-label={`Day ${day.number}: ${day.place || day.route}, ${formatAltitude(day.nightAltitudeM)}`}
                 aria-pressed={isChosen}
-                onClick={() => setChosen(index)}
+                onClick={() => choose(index)}
                 className={`absolute flex -translate-x-1/2 translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-solid border-paper p-0 font-[inherit] leading-none font-bold transition-transform hover:scale-110 ${isChosen ? "size-10 bg-saffron text-[15px] text-ink shadow-[0_0_0_6px_rgba(227,155,46,0.25)]" : "size-7.5 bg-maroon text-xs text-snow"}`}
                 style={{ left: `${x(index)}%`, bottom: `${y(day.nightAltitudeM)}%` }}
               >
@@ -103,7 +114,7 @@ export const ItineraryExplorer = ({ days, panels }: ItineraryExplorerProps) => {
       </figure>
 
       <div className="flex flex-wrap items-start gap-7">
-        <ol className="m-0 flex min-w-0 flex-[1_1_360px] list-none flex-col gap-0.5 p-0">
+        <ol className="m-0 flex min-w-0 flex-[1_1_360px] list-none flex-col gap-0.5 p-0 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:overscroll-contain">
           {days.map((day, index) => {
             const isChosen = index === chosen;
             return (
@@ -111,7 +122,7 @@ export const ItineraryExplorer = ({ days, panels }: ItineraryExplorerProps) => {
                 <button
                   type="button"
                   aria-pressed={isChosen}
-                  onClick={() => setChosen(index)}
+                  onClick={() => choose(index)}
                   className={`grid min-h-14 w-full cursor-pointer grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border-0 px-4 py-2 text-left font-[inherit] text-base leading-5.5 ${isChosen ? "bg-white/10 text-paper shadow-[inset_3px_0_0_var(--color-saffron)]" : "bg-transparent text-on-maroon-muted hover:bg-white/6"}`}
                 >
                   <span className="text-xs font-bold tracking-[0.14em] text-saffron">DAY {String(day.number).padStart(2, "0")}</span>
@@ -122,18 +133,18 @@ export const ItineraryExplorer = ({ days, panels }: ItineraryExplorerProps) => {
             );
           })}
         </ol>
-        <div className="min-w-0 flex-[1.4_1_520px] lg:sticky lg:top-24">
+        <div ref={panel} className="min-w-0 flex-[1.4_1_520px] scroll-mt-24">
           {panels.map((panel, index) => (
             <div key={days[index]?.number ?? index} hidden={index !== chosen}>
               {panel}
             </div>
           ))}
           <div className="mt-4 flex justify-between gap-2.5">
-            <button type="button" onClick={() => setChosen(chosen === 0 ? last : chosen - 1)} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-solid border-white/45 bg-white/8 px-4.5 font-[inherit] text-[15px] font-semibold text-paper hover:bg-white/16">
+            <button type="button" onClick={() => choose(chosen === 0 ? last : chosen - 1)} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-solid border-white/45 bg-white/8 px-4.5 font-[inherit] text-[15px] font-semibold text-paper hover:bg-white/16">
               <TrailIcon name="chevron" size={16} className="rotate-90" />
               Day {days[chosen === 0 ? last : chosen - 1]?.number}
             </button>
-            <button type="button" onClick={() => setChosen(chosen === last ? 0 : chosen + 1)} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-0 bg-saffron px-4.5 font-[inherit] text-[15px] font-semibold text-ink hover:bg-saffron-deep">
+            <button type="button" onClick={() => choose(chosen === last ? 0 : chosen + 1)} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-0 bg-saffron px-4.5 font-[inherit] text-[15px] font-semibold text-ink hover:bg-saffron-deep">
               Day {days[chosen === last ? 0 : chosen + 1]?.number}
               <TrailIcon name="chevron" size={16} className="-rotate-90" />
             </button>

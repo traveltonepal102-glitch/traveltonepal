@@ -250,6 +250,8 @@ export type WebTrekPageRow = ShareColumns & {
   featured_guide_slug: string | null;
   /** The blog posts its page shows in "Read before you go" (a region website's), in order, those published; empty: none chosen. */
   guide_slugs: string[];
+  /** The photo chosen beside the introduction (the cover_* photo columns, as a day's photo); null: the page's default. */
+  intro_photo: unknown;
 };
 
 /** A trek's gallery photo (the photo columns named as in the other views). */

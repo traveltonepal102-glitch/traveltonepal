@@ -44,7 +44,7 @@ const isShown = (section: HomeSectionKey, trek: HomeTrek, company: HomeCompany, 
  */
 export const TrekSections = ({ trek, company, reviews, rating }: TrekSectionsProps) => {
   const blocks: Record<HomeSectionKey, ReactNode> = {
-    intro: <TrekIntro intro={trek.intro} photo={trek.photos[1] ?? trek.photos[0]} guide={trek.guides.team.find((guide) => guide.quote)} />,
+    intro: <TrekIntro intro={trek.intro} photo={trek.intro.photo ?? trek.photos[1] ?? trek.photos[0]} guide={trek.guides.team.find((guide) => guide.quote)} />,
     founder: <FounderStory company={company} />,
     consultation: <TrekConsultation name={trek.name} />,
     highlights: <TrekHighlights highlights={trek.highlights} photos={trek.photos} />,

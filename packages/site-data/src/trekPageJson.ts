@@ -116,6 +116,11 @@ export type TrekDayRow = z.infer<typeof daySchema>;
 export const readPoints = (value: unknown) => listOf(value, pointSchema);
 export const readPhotoBadges = (value: unknown) => listOf(value, photoBadgeSchema);
 export const readDays = (value: unknown) => listOf(value, daySchema);
+/** One photo in the cover_* shape (a trek's introduction photo, `web_trek_pages.intro_photo`); null when none or not valid. */
+export const readCoverPhoto = (value: unknown) => {
+  const parsed = coverSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+};
 export const readGroupPrices = (value: unknown) => listOf(value, groupPriceSchema);
 
 export const readPackingGroups = (value: unknown) =>

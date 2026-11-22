@@ -22,7 +22,7 @@ export const TrekItinerary = ({ name, itinerary }: TrekItineraryProps) => (
     <div className="flex flex-col gap-4">
       <SectionHeading id="itinerary-h" eyebrow="Step-by-step route" title={itinerary.heading} isOnDark />
       {/* As wide as the section, its text and any photo or map in it (decided 2026-11-17: the intro fills the band). */}
-      {!isRichTextEmpty(itinerary.intro) && <RichText doc={itinerary.intro} photoSizes="(min-width: 1280px) 1216px, 100vw" className="flex flex-col gap-4 text-lg leading-7.5 [--text-measure:none] [&_a]:text-saffron [&_figure]:rounded-[20px] [&_strong]:text-paper" />}
+      {!isRichTextEmpty(itinerary.intro) && <RichText doc={itinerary.intro} photoSizes="(min-width: 1280px) 1216px, 100vw" className="flex flex-col gap-4 text-lg leading-7.5 [--text-measure:none] [&_a]:text-saffron [&_figure]:rounded-[20px] [&_strong]:text-paper [&_table_a]:text-maroon [&_table_strong]:text-ink" />}
     </div>
     {itinerary.days.length > 0 && (
       <ItineraryExplorer

@@ -98,6 +98,13 @@ describe("the home page's main trek", () => {
     expect(trek().packing.line.content).toEqual([{ type: "paragraph" }]);
   });
 
+  it("takes the introduction photo chosen in the trek editor; none or a broken one leaves the page its default", () => {
+    const photo = { cover_id: "p1", cover_width: 1200, cover_height: 1250, cover_variant_widths: [640, 1200], cover_file_name: "phu-village", cover_placeholder: "", cover_place: "Phu", cover_alt_text: "Phu village on its hill", cover_caption: "" };
+    expect(trek({ intro_photo: photo }).intro.photo).toMatchObject({ src: "https://photos/p1", alt: "Phu village on its hill", variantWidths: [640, 1200], fileName: "phu-village" });
+    expect(trek({ intro_photo: null }).intro.photo).toBeUndefined();
+    expect(trek({ intro_photo: { cover_id: "p1" } }).intro.photo).toBeUndefined();
+  });
+
   it("shows the company's sections unless the trek hides them", () => {
     const shared = ["founder", "consultation", "why_book", "credentials", "booking_form", "booking_cta"] as const;
     for (const section of shared) {

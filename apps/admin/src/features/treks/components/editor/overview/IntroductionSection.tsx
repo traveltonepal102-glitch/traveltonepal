@@ -1,6 +1,7 @@
 "use client";
 
 import { FormSection } from "@/components/ui/FormSection";
+import { LibraryPhotoField } from "@/features/photos/components/LibraryPhotoField";
 import { RichTextEditor } from "@/components/ui/richText/RichTextEditor";
 import type { FieldErrors } from "@/lib/forms/fieldErrors";
 
@@ -11,11 +12,16 @@ import { PageHeadingFields } from "../PageHeadingFields";
 type IntroductionSectionProps = {
   values: TrekValues;
   errors: FieldErrors;
+  /** Whether this website's trek pages show a photo beside the introduction (Nar Phu Trek, Everest Trek). */
+  hasIntroPhoto: boolean;
   onEdit: () => void;
 };
 
-/** "Introduction": its heading and the opening text under the photos (the page shows about 60 words, then “Read more”). */
-export const IntroductionSection = ({ values, errors, onEdit }: IntroductionSectionProps) => (
+/**
+ * "Introduction": its heading, the opening text under the photos (the page shows about 60 words, then “Read more”)
+ * and, on the websites whose trek pages show one, the photo beside it.
+ */
+export const IntroductionSection = ({ values, errors, hasIntroPhoto, onEdit }: IntroductionSectionProps) => (
   <>
     <PageHeadingFields
       level="H2"
@@ -31,6 +37,17 @@ export const IntroductionSection = ({ values, errors, onEdit }: IntroductionSect
         hint="About the first 60 words show before “Read more”. Press Enter for a new paragraph; select words to make them bold, italic or a link."
         onEdit={onEdit}
       />
+      {hasIntroPhoto && (
+        <LibraryPhotoField
+          name="introPhotoId"
+          label="Photo beside the introduction"
+          size="tall"
+          hint="Shown only on this website, beside the introduction."
+          emptyText="No photo chosen: the page shows one of the trek's photos."
+          initial={values.introPhoto}
+          onEdit={onEdit}
+        />
+      )}
     </FormSection>
   </>
 );

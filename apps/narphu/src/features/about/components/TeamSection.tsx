@@ -7,7 +7,7 @@ import type { TeamMember } from "../types";
 
 /** The people, each with a portrait, role and home. */
 export const TeamSection = ({ team, heading }: { team: readonly TeamMember[]; heading: { title: string; text: string } }) => (
-  <section id={ABOUT_SECTIONS.team} aria-labelledby="team-h" className="bg-cream py-14 md:py-18">
+  <section id={ABOUT_SECTIONS.team} aria-labelledby="team-h" className="bg-cream py-10 md:py-12">
     <div className="wrap flex flex-col gap-8">
       <SectionHeading id="team-h" title={heading.title || "The people who plan and lead your trek"}>
         <p className="max-w-[72ch]">{heading.text || "Licensed guides who know these valleys, and a small office that answers your messages."}</p>

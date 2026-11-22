@@ -1,0 +1,40 @@
+import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { HomeAdventures } from "@/features/home/components/HomeAdventures";
+import { HomeGuides } from "@/features/home/components/HomeGuides";
+import { OtherTreks } from "@/features/home/components/OtherTreks";
+import { TrekPageBody } from "@/features/home/components/TrekPageBody";
+import { WhyBookWithUs } from "@/features/home/components/WhyBookWithUs";
+import { showsWhyBook } from "@/features/home/trekPageSections";
+import { ROUTES } from "@/lib/routes";
+
+import { trekPageJsonLd } from "../seo";
+import type { TrekPageData } from "../types";
+
+/**
+ * One of the website's other treks at full length: the same layout as the home page's main trek, under its breadcrumbs
+ * (Home › the trek: the website has no list of treks to put between them) with its cover as the mosaic's large photo.
+ */
+export const TrekPage = ({ data }: { data: TrekPageData }) => {
+  const { top, trek, card, others, reviews, rating, company, adventures, guides } = data;
+
+  return (
+    <main id="main">
+      <JsonLd data={trekPageJsonLd(data)} />
+      <TrekPageBody
+        trek={trek}
+        company={company}
+        reviews={reviews}
+        rating={rating}
+        top={top}
+        mainPhoto={trek.photos[0]}
+        before={<Breadcrumbs items={[{ label: "Home", href: ROUTES.home }, { label: trek.name }]} />}
+      >
+        <OtherTreks current={card} treks={others} />
+        <HomeAdventures section={adventures} />
+        <HomeGuides guides={guides} />
+        {showsWhyBook(trek, company.promises.length > 0) && <WhyBookWithUs company={company} />}
+      </TrekPageBody>
+    </main>
+  );
+};

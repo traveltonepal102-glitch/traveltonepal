@@ -8,7 +8,7 @@ import { toGuideOption } from "@/features/trekking-guides/lib/guideOptions";
 import { listTrekkingGuides } from "@/features/trekking-guides/services/guidesRepository";
 import { saveTrek } from "@/features/treks/actions/saveTrek";
 import { TrekEditor } from "@/features/treks/components/editor/TrekEditor";
-import { EMPTY_TREK_VALUES, NO_TREK_PHOTOS } from "@/features/treks/constants";
+import { EMPTY_TREK_VALUES, INTRO_PHOTO_SITE_IDS, NO_TREK_PHOTOS } from "@/features/treks/constants";
 import { listRegionOptions, listSimilarTrekOptions } from "@/features/treks/services/treksRepository";
 import { todayInNepal } from "@/utils/formatDateTime";
 
@@ -38,6 +38,7 @@ const NewTrekPage = async () => {
       regions={regions}
       similarOptions={similarOptions}
       blogOptions={blogOptions}
+      hasIntroPhoto={INTRO_PHOTO_SITE_IDS.includes(site.id)}
       guideOptions={guides.map((guide) => toGuideOption(guide, today))}
       regionId={null}
       isNew

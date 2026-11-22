@@ -22,9 +22,14 @@ import { WhyBookWithUs } from "./WhyBookWithUs";
 
 type TrekSectionsProps = { trek: HomeTrek; company: HomeCompany; reviews: readonly HomeReview[]; rating: HomeRating | null };
 
-/** The bands with a fixed dark ground (design: the itinerary on ink, "Why book with us" on maroon); the others alternate cream and paper. */
-const DARK_BANDS: Partial<Record<HomeSectionKey, string>> = { itinerary: "bg-ink", why_book: "bg-maroon" };
+/**
+ * The bands with a fixed ground (design: the itinerary on ink, "Why book with us" on maroon; the question band is
+ * saffron, the band itself instead of a card on a band); the others alternate cream and paper.
+ */
+const FIXED_BANDS: Partial<Record<HomeSectionKey, string>> = { itinerary: "bg-ink", why_book: "bg-maroon", consultation: "bg-saffron" };
 const LIGHT_BANDS = ["bg-paper", "bg-cream"] as const;
+/** Short sections (one line of words and buttons) need less room above and below than a full section. */
+const COMPACT_BANDS: ReadonlySet<HomeSectionKey> = new Set(["consultation"]);
 
 /** Sections with nothing to show render nothing: their band is left out with them (see `isShown`). */
 const isShown = (section: HomeSectionKey, trek: HomeTrek, company: HomeCompany, reviews: readonly HomeReview[]) => {
@@ -44,7 +49,7 @@ const isShown = (section: HomeSectionKey, trek: HomeTrek, company: HomeCompany, 
  */
 export const TrekSections = ({ trek, company, reviews, rating }: TrekSectionsProps) => {
   const blocks: Record<HomeSectionKey, ReactNode> = {
-    intro: <TrekIntro intro={trek.intro} photo={trek.photos[1] ?? trek.photos[0]} guide={trek.guides.team.find((guide) => guide.quote)} />,
+    intro: <TrekIntro intro={trek.intro} photo={trek.intro.photo ?? trek.photos[1] ?? trek.photos[0]} guide={trek.guides.team.find((guide) => guide.quote)} />,
     founder: <FounderStory company={company} />,
     consultation: <TrekConsultation name={trek.name} />,
     highlights: <TrekHighlights highlights={trek.highlights} photos={trek.photos} />,
@@ -75,9 +80,9 @@ export const TrekSections = ({ trek, company, reviews, rating }: TrekSectionsPro
   return trek.sections
     .filter((section) => isShown(section, trek, company, reviews))
     .map((section) => {
-      const ground = DARK_BANDS[section] ?? LIGHT_BANDS[light++ % LIGHT_BANDS.length];
+      const ground = FIXED_BANDS[section] ?? LIGHT_BANDS[light++ % LIGHT_BANDS.length];
       return (
-        <div key={section} className={`${ground} py-20 max-md:py-14`}>
+        <div key={section} className={`${ground} ${COMPACT_BANDS.has(section) ? "py-8 max-md:py-6" : "py-10 max-md:py-8"}`}>
           <div className="wrap">{blocks[section]}</div>
         </div>
       );

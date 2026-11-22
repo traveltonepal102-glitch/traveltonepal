@@ -11,7 +11,7 @@ export const OpenMindSection = ({ openMind }: { openMind: AboutOpenMind }) => {
   if (!openMind.heading) return null;
 
   return (
-    <section id={ABOUT_SECTIONS.openMind} aria-labelledby="open-mind-h" className="wrap flex flex-col gap-10 py-14 md:py-18">
+    <section id={ABOUT_SECTIONS.openMind} aria-labelledby="open-mind-h" className="wrap flex flex-col gap-10 py-10 md:py-12">
       <div className="flex flex-col gap-4">
         <SectionHeading id="open-mind-h" eyebrow={openMind.card.title} title={openMind.heading} />
         <div className="grid gap-x-12 gap-y-4 lg:grid-cols-2">

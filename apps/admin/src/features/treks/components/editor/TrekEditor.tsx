@@ -35,6 +35,8 @@ type TrekEditorProps = {
   similarOptions: SimilarTrekOption[];
   /** The website's published blog posts for "Blog posts on this trek’s page"; null where trek pages show none (Travel To Nepal). */
   blogOptions?: { value: string; label: string }[] | null;
+  /** Whether the website's trek pages show a photo beside the introduction (INTRO_PHOTO_SITE_IDS). */
+  hasIntroPhoto?: boolean;
   /** Every trekking guide, to pick the trek's guides from. */
   guideOptions: GuideOption[];
   /** The region's id, to tag new uploads (null when the trek has none yet). */
@@ -54,7 +56,7 @@ type TrekEditorProps = {
  * Add or edit a trek (design: Admin-trek-editor). All sections are one form: switching sections keeps what
  * you typed, and Save sends everything, including the status. Nothing is saved until Save.
  */
-export const TrekEditor = ({ action, values, photos, trekId, topicPhotos, regions, similarOptions, guideOptions, blogOptions = null, regionId, isNew, trekFileUrls, lastSaved, isJustAdded = false, isJustCopied = false, headerActions }: TrekEditorProps) => {
+export const TrekEditor = ({ action, values, photos, trekId, topicPhotos, regions, similarOptions, guideOptions, blogOptions = null, hasIntroPhoto = false, regionId, isNew, trekFileUrls, lastSaved, isJustAdded = false, isJustCopied = false, headerActions }: TrekEditorProps) => {
   const { currency } = useSiteCurrency();
   // A copy keeps Travel To Nepal's numbers, which are US dollars: a website in another currency needs its own prices.
   const copiedLabel =
@@ -121,6 +123,7 @@ export const TrekEditor = ({ action, values, photos, trekId, topicPhotos, region
               regions={regions}
               similarOptions={similarOptions}
               blogOptions={blogOptions}
+              hasIntroPhoto={hasIntroPhoto}
               guideOptions={guideOptions}
               regionId={regionId}
               isNew={isNew}

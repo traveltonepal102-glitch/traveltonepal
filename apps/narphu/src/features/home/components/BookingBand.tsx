@@ -7,7 +7,7 @@ import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 /** The last call to book, as wide as the page, on deep maroon: WhatsApp or email (both open something). */
 export const BookingBand = ({ name, shortName }: { name: string; shortName: string }) => (
   <section aria-labelledby="booking-band-h" id="booking_cta" className="bg-maroon-deep text-snow">
-    <div className="wrap flex flex-wrap items-center justify-between gap-6 py-14">
+    <div className="wrap flex flex-wrap items-center justify-between gap-6 py-10">
       <div className="flex flex-[1_1_420px] flex-col gap-2.5">
         <span className="eyebrow eyebrow-dash text-saffron">Ready for the hidden valley?</span>
         <h2 id="booking-band-h" className="text-snow!">

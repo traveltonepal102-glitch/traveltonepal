@@ -120,6 +120,7 @@ const FIELD_SECTIONS: Record<string, TrekSectionKey> = {
   videos: "photos",
   introduction: "intro",
   introHeading: "intro",
+  introPhotoId: "intro",
   overviewHeading: "facts",
   days: "facts",
   maxAltitudeM: "facts",

@@ -17,7 +17,7 @@ export const OfficeSection = async ({ page }: OfficeSectionProps) => {
   const times = officeHoursAbroad(schedule, page.timeZones);
 
   return (
-    <section id={CONTACT_SECTIONS.office} aria-labelledby="contact-office-h" className="bg-cream py-14 md:py-18">
+    <section id={CONTACT_SECTIONS.office} aria-labelledby="contact-office-h" className="bg-cream py-10 md:py-12">
       <div className="wrap flex flex-col gap-8">
         <SectionHeading id="contact-office-h" title="Find us">
           {officeAddress && <p>{[officeAddress, page.officeDirections].filter(Boolean).join(". ")}</p>}

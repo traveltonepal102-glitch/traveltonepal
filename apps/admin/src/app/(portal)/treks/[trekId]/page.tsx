@@ -11,7 +11,7 @@ import { toGuideOption } from "@/features/trekking-guides/lib/guideOptions";
 import { listTrekkingGuides } from "@/features/trekking-guides/services/guidesRepository";
 import { deleteTrek } from "@/features/treks/actions/deleteTrek";
 import { saveTrek } from "@/features/treks/actions/saveTrek";
-import { TREKS_PATH } from "@/features/treks/constants";
+import { INTRO_PHOTO_SITE_IDS, TREKS_PATH } from "@/features/treks/constants";
 import { TrekEditor } from "@/features/treks/components/editor/TrekEditor";
 import { toTrekBlockers } from "@/features/treks/lib/trekBlockers";
 import { getTrekUsage } from "@/features/treks/services/trekDeletionRepository";
@@ -68,6 +68,7 @@ const TrekPage = async ({ params, searchParams }: TrekPageProps) => {
       regions={regions}
       similarOptions={similarOptions}
       blogOptions={blogOptions}
+      hasIntroPhoto={INTRO_PHOTO_SITE_IDS.includes(trek.siteId)}
       guideOptions={guides.map((guide) => toGuideOption(guide, today))}
       regionId={trek.regionId}
       isNew={false}

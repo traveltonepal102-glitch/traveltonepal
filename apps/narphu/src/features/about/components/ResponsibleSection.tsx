@@ -13,7 +13,7 @@ const PRACTICES: readonly { title: string; points: readonly string[] }[] = [
 
 /** "Good for the people and places you visit": four practices with their checklists. */
 export const ResponsibleSection = () => (
-  <section id={ABOUT_SECTIONS.responsible} aria-labelledby="responsible-h" className="bg-cream py-14 md:py-18">
+  <section id={ABOUT_SECTIONS.responsible} aria-labelledby="responsible-h" className="bg-cream py-10 md:py-12">
     <div className="wrap flex flex-col gap-8">
       <SectionHeading id="responsible-h" title="Good for the people and places you visit">
         <p className="max-w-[72ch]">Trekking keeps many mountain families going. We make sure the money and the respect go where they should.</p>

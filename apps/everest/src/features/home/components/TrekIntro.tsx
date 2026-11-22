@@ -9,18 +9,18 @@ import type { HomeTrek, HomeTrekGuide } from "../types";
 
 type TrekIntroProps = {
   intro: HomeTrek["intro"];
-  /** One of the trek's photos, tall beside the text. */
+  /** The photo chosen in the trek editor, else one of the trek's photos: tall beside the text. */
   photo?: SiteImageSource;
   /** The first of the trek's guides with a quote: their words over the photo. */
   guide?: HomeTrekGuide;
 };
 
-/** The trek's overview (design: Home, Overview): the introduction from the trek editor, folded after eight lines, beside a photo with a guide's words on it. */
+/** The trek's overview (design: Home, Overview): the introduction from the trek editor, folded after eight lines (fifteen beside the photo, so the text fills its height), beside a photo with a guide's words on it. */
 export const TrekIntro = ({ intro, photo, guide }: TrekIntroProps) => (
   <section aria-labelledby="intro-h" id="intro" className="flex flex-wrap items-center gap-14 max-md:gap-10">
     <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-5">
       <SectionHeading id="intro-h" eyebrow="Der Trek" title={intro.heading} />
-      <ClampedText lines={8} className="text-[18px] leading-7.5">
+      <ClampedText lines={8} className="text-[18px] leading-7.5 lg:[--clamp-lines:15]">
         <RichText doc={intro.body} className="flex flex-col gap-4" />
       </ClampedText>
     </div>

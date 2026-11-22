@@ -49,7 +49,7 @@ export const NotFoundPage = async () => {
         </div>
       </div>
       {(treks.length > 0 || canAsk) && (
-        <div className={`wrap grid items-start gap-8 py-14 md:py-18 ${treks.length > 0 && canAsk ? "lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]" : ""}`}>
+        <div className={`wrap grid items-start gap-8 py-10 md:py-12 ${treks.length > 0 && canAsk ? "lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]" : ""}`}>
           {treks.length > 0 && (
             <section aria-labelledby="not-found-treks-h" className="flex flex-col gap-6">
               <SectionHeading id="not-found-treks-h" title="Looking for a trek?" />

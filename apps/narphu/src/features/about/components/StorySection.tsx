@@ -8,7 +8,7 @@ type StorySectionProps = { story: AboutContent["story"]; founder?: Founder };
 
 /** The founder's card beside the story, what the company set out to do, and "Our voice" with the founder's quote. */
 export const StorySection = ({ story, founder }: StorySectionProps) => (
-  <section id={ABOUT_SECTIONS.story} aria-labelledby="story-h" className="wrap flex flex-col gap-10 py-14 md:py-18">
+  <section id={ABOUT_SECTIONS.story} aria-labelledby="story-h" className="wrap flex flex-col gap-10 py-10 md:py-12">
     <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.55fr)]">
       {(story.photo || founder) && (
         <figure className="flex flex-col overflow-hidden rounded-2xl border border-solid border-line bg-snow shadow-card">

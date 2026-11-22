@@ -21,10 +21,12 @@ type TileProps = { point: HomePoint; index: number; look: TileLook; photo?: Site
 
 const Tile = ({ point, index, look, photo }: TileProps) => {
   const isPhoto = look.kind === "photo" && photo;
-  const isLight = !isPhoto && look.kind !== "maroon";
+  // A photo tile without a photo (the trek has too few) falls back to maroon, so its words must be light too.
+  const ground = look.kind === "photo" ? "maroon" : look.kind;
+  const isLight = !isPhoto && ground !== "maroon";
   const isBig = index === 0;
   return (
-    <li className={`relative flex min-h-62.5 flex-col justify-end gap-1.5 overflow-hidden rounded-[20px] p-6 ${look.span} ${isPhoto ? "bg-ink text-snow" : GROUNDS[look.kind === "photo" ? "maroon" : look.kind]}`}>
+    <li className={`relative flex min-h-62.5 flex-col justify-end gap-1.5 overflow-hidden rounded-[20px] p-6 ${look.span} ${isPhoto ? "bg-ink text-snow" : GROUNDS[ground]}`}>
       {isPhoto && (
         <>
           <SiteImage image={photo} sizes={isBig ? "(min-width: 768px) 620px, 100vw" : "(min-width: 768px) 620px, 100vw"} className="object-cover" />

@@ -1119,7 +1119,8 @@ export const LANGTANG_PAGE: WebTrekPageRow = {
   "similar_heading": "Similar trekking options in Nepal",
   "similar_intro": "Treks planned with you and led by local guides.",
   "featured_guide_slug": null,
-  "guide_slugs": []
+  "guide_slugs": [],
+  "intro_photo": null
 };
 
 export const LANGTANG_PHOTOS: WebTrekPhotoRow[] = [

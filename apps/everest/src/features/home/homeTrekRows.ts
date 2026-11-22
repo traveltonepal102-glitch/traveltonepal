@@ -3,7 +3,7 @@ import { coverImage } from "@ttn/site-data/images";
 import type { SiteImageSource } from "@ttn/site-data/images";
 import type { WebTrekGuideRow, WebTrekPageRow, WebTrekPhotoRow, WebTrekRow } from "@ttn/site-data/database.types";
 import { firstText } from "@ttn/site-data/rowText";
-import { readDays, readFaqGroups, readGroupPrices, readPackingGroups, readPoints } from "@ttn/site-data/trekPageJson";
+import { readCoverPhoto, readDays, readFaqGroups, readGroupPrices, readPackingGroups, readPoints } from "@ttn/site-data/trekPageJson";
 import { orderTrekSections } from "@ttn/config/trekPageSections";
 import type { MonthRating } from "@ttn/ui/lib/bestMonths";
 import { isRichTextEmpty, toRichTextDoc } from "@ttn/ui/lib/richText";
@@ -105,6 +105,7 @@ export const toHomeTrek = ({ summary, page, photos, guides }: HomeTrekSource, ph
   const shortName = firstText(page.short_name) ?? summary.name;
   const faqGroups = readFaqGroups(page.faqs).map((group) => ({ title: group.title, icon: trailIconOf(group.icon), items: group.items.map(({ question, body, answer }) => ({ question, body, answer })) }));
   const ratings = toMonthRatings(page.region_month_ratings);
+  const introPhoto = readCoverPhoto(page.intro_photo);
   const days = readDays(page.days).map((day, index) => ({
     number: index + 1,
     title: day.title,
@@ -134,7 +135,7 @@ export const toHomeTrek = ({ summary, page, photos, guides }: HomeTrekSource, ph
     photos: toPhotos(summary, photos, photosBaseUrl),
     facts: toFacts(summary, page),
     pdfMapUrl,
-    intro: { heading: firstText(page.intro_heading, page.overview_heading) ?? `${shortName} im Überblick`, body: toRichTextDoc(page.introduction) },
+    intro: { heading: firstText(page.intro_heading, page.overview_heading) ?? `${shortName} im Überblick`, body: toRichTextDoc(page.introduction), photo: introPhoto ? coverImage(introPhoto, photosBaseUrl, shortName) : undefined },
     highlights: { heading: firstText(page.highlights_heading) ?? "Was dir in Erinnerung bleibt", points: readPoints(page.highlights) },
     suitability: { heading: firstText(page.suitability_heading) ?? `Ist der ${shortName} das Richtige für dich?`, intro: page.suitability_intro.trim(), points: readPoints(page.suitability_points) },
     itinerary: { heading: firstText(page.itinerary_heading) ?? "Reiseverlauf Tag für Tag", intro: toRichTextDoc(page.itinerary_intro), days, showsCustomization: !page.hidden_shared_sections.includes("customization") },

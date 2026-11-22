@@ -32,6 +32,7 @@ const RLS_VIOLATION = "42501";
 const TREK_COLUMNS = `*,
   trek_translations!inner(*, share:photos!trek_translations_share_photo_id_fkey(${PHOTO_COLUMNS})),
   cover:photos!treks_cover_photo_id_fkey(${PHOTO_COLUMNS}),
+  intro:photos!treks_intro_photo_id_fkey(${PHOTO_COLUMNS}),
   trek_photos(position, photo:photos(${PHOTO_COLUMNS})),
   trek_days(*, photo:photos(${PHOTO_COLUMNS}), trek_day_translations!inner(*)),
   trek_group_prices(*, trek_group_price_translations!inner(*)),
@@ -45,6 +46,7 @@ type DayQueryRow = DayRow & { photo: PhotoColumnsRow | null; trek_day_translatio
 type TrekQueryRow = TrekRow & {
   trek_translations: (TextRow & { share: PhotoColumnsRow | null })[];
   cover: PhotoColumnsRow | null;
+  intro: PhotoColumnsRow | null;
   trek_photos: { position: number; photo: PhotoColumnsRow }[];
   trek_days: DayQueryRow[];
   trek_group_prices: (PriceRow & { trek_group_price_translations: PriceTextRow[] })[];
@@ -164,6 +166,7 @@ const toTrek = (row: TrekQueryRow, regionNames: Map<string, string>, videoTitles
     accommodation: text.accommodation,
     transport: text.transport,
     introduction: richTextSchema.parse(text.introduction),
+    introPhoto: row.intro ? toPhoto(row.intro) : null,
     highlightsHeading: text.highlights_heading,
     highlights: pointsSchema.parse(text.highlights),
     suitabilityIntro: text.suitability_intro,
@@ -352,6 +355,7 @@ export const saveTrek = async (values: TrekFormValues, trekId: string | null, si
       tags: values.tags,
       is_popular: values.isPopular,
       cover_photo_id: values.photos.coverPhotoId,
+      intro_photo_id: values.introPhotoId ?? "",
       meal_budget_min_usd: values.mealBudgetMinUsd,
       meal_budget_max_usd: values.mealBudgetMaxUsd,
       map_place: values.mapPlace,

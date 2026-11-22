@@ -16,7 +16,7 @@ export const BeliefsOverview = ({ listen, honest, flexible, openMind, safetyLine
   if (cards.length === 0) return null;
 
   return (
-    <section id={ABOUT_SECTIONS.beliefs} aria-labelledby="beliefs-h" className="wrap flex flex-col gap-8 py-14 md:py-18">
+    <section id={ABOUT_SECTIONS.beliefs} aria-labelledby="beliefs-h" className="wrap flex flex-col gap-8 py-10 md:py-12">
       <SectionHeading id="beliefs-h" title="What we believe">
         {(safetyLine.lead || safetyLine.text) && (
           <p>

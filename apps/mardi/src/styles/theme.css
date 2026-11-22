@@ -1,0 +1,244 @@
+/*
+ * Mardi Trekking's own look (design: canvas "Mardi Trekking Website"; colours from the logo): forest green and sunrise
+ * ochre on the logo's warm paper, Fraunces (its soft serif) for headings and Mukta for text. Everything visual on this
+ * website comes from these tokens.
+ */
+@theme {
+  /* The logo's green: buttons, links and coloured headings (6:1 on paper, white text on it 6.7:1). */
+  --color-forest: #4b6246;
+  /* Dark bands (itinerary, safety, the plan band) and headings. */
+  --color-forest-deep: #2e4230;
+  /* Light text on forest (5.6:1). */
+  --color-on-forest-muted: #e8eee4;
+  /* The logo's sun: decoration, icons, large numbers and the selected marker; never small text on paper. */
+  --color-sun: #d8a04b;
+  --color-sun-deep: #c48a35;
+  /* Sun light enough for small text on forest (4.7:1) and forest-deep (8:1). */
+  --color-sun-light: #f3d49c;
+  --color-sun-tint: #f5e6cc;
+  --color-sun-line: #e9d3aa;
+  /* Warm accent for small text on paper and sand: labels, prices (5:1). */
+  --color-sun-ink: #8a5e20;
+  --color-ink: #26302a;
+  --color-text: #2e3530;
+  --color-muted: #5f675f;
+  --color-line: #e3ded3;
+  --color-field: #d9d3c6;
+  /* Warm panels and alternating bands. */
+  --color-sand: #f1eadc;
+  /* Cool green panels: tips, FAQ, guides. */
+  --color-mist: #ebf0e8;
+  --color-mist-line: #d6e0d1;
+  /* The logo's background: the page. */
+  --color-paper: #f7f4ee;
+  --color-snow: #ffffff;
+  --color-whatsapp: #15803d;
+  --color-whatsapp-deep: #116a32;
+  /* WhatsApp's own bright green for its buttons, with dark green words on it (8:1). */
+  --color-whatsapp-bright: #25d366;
+  --color-whatsapp-bright-deep: #1fbe5b;
+  --color-on-whatsapp: #0b2e17;
+  /* The ghost button's border: a warm grey that turns forest on hover. */
+  --color-stone: #cfc8ba;
+  /* WhatsApp's mark in a text link on the paper (design: the footer's "Talk to us"). */
+  --color-whatsapp-mark: #25a655;
+  /* Labels on the forest-deep bands (design: "Why book with us" #F3DDB4, the newsletter's #E3B66A). */
+  --color-sun-pale: #f3ddb4;
+  --color-sun-glow: #e3b66a;
+  /* A page's intro (design: .lead) and quieter body text (answers, small notes). */
+  --color-lead: #535b53;
+  --color-text-soft: #454d45;
+  /* On the dark forest ground (itinerary, footer band): labels, quiet lines, WhatsApp's green and errors bright enough to read. */
+  --color-on-ink-label: #c9d2c4;
+  --color-on-ink-muted: #a6b1a2;
+  --color-on-ink-whatsapp: #4ade80;
+  --color-on-ink-error: #ffb4ab;
+  --color-error: #b42318;
+  /* Google's own blue, only for its "G". */
+  --color-google: #4285f4;
+  /* The booking-style pattern (approved 2026-11-21, canvas page "Booking style (new)"). */
+  /* Top strip, footer and the darkest headings. */
+  --color-night: #1f2a22;
+  /* Card borders and section hairlines, and the softer lines inside cards. */
+  --color-rule: #e7e3da;
+  --color-rule-soft: #efece5;
+  /* Form fields and outline buttons. */
+  --color-control: #d5d0c5;
+  /* Icon boxes, green panels and the selected group price. */
+  --color-tint: #eef2eb;
+  --color-tint-line: #dce4d7;
+  /* Small uppercase labels (4.6:1 on white; only 4.2:1 on paper, so a label on the paper uses `muted` or `sun-ink`). */
+  --color-label: #6f776f;
+  /* Table heads and quiet panels. */
+  --color-shade: #faf9f6;
+  /* WhatsApp's round icon (the logo on a green disc, 3:1 on white as a graphic). Never behind text: white text on it is
+     only 3.1:1, so WhatsApp buttons with words use `whatsapp` (5:1). */
+  --color-wa: #1fa855;
+  --color-wa-deep: #178c46;
+  /* Included (ticks) and not included (crosses). */
+  --color-yes: #2e8a4e;
+  --color-no: #c0392b;
+  --color-focus: #2e4230;
+  /* On the night strip and footer: the strip's words (12:1), the footer's text (10:1), its labels and quiet lines
+     (6.6:1), the footer's hairline, and its form field with a border that shows (3:1). */
+  --color-on-night: #e8eee4;
+  --color-on-night-text: #d6ddd2;
+  --color-on-night-muted: #a6b1a2;
+  --color-night-line: #34413a;
+  --color-night-field: #26332a;
+  --color-night-field-line: #6b786e;
+
+  --font-display: var(--font-fraunces), "Fraunces", Georgia, serif;
+  --font-body: var(--font-mukta), "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px rgba(46, 53, 48, 0.05), 0 6px 18px rgba(46, 53, 48, 0.05);
+  --shadow-raised: 0 24px 48px -24px rgba(46, 66, 48, 0.4);
+
+  /* The small uppercase label (design: `.label`). */
+  --text-eyebrow: 12px;
+  --text-eyebrow--line-height: 16px;
+  /* The design's page h1 (40px on 1.15, 30px on a phone, below), section headings and card titles (design: `.sh`, h3). */
+  --text-h1: 40px;
+  --text-h1--line-height: 1.15;
+  --text-h2: 24px;
+  --text-h2--line-height: 1.3;
+  --text-h3: 18px;
+  --text-h3--line-height: 1.35;
+  /* Reading text (design: body 17px on 1.65), and the design's `.small` and `.xs` lines. */
+  --text-body: 17px;
+  --text-body--line-height: 1.65;
+  --text-small: 15px;
+  --text-small--line-height: 22px;
+  --text-fine: 13px;
+  --text-fine--line-height: 18px;
+}
+
+/* The space between the screen's edge and the content (design: .wrap): 32px, 16px on a phone. The header lines up with it. */
+:root {
+  --gutter: 32px;
+}
+
+/* On a phone (design: below 640px) the gutter narrows and the headings step down. */
+@media (width < 40.0625rem) {
+  :root {
+    --gutter: 16px;
+    --text-h1: 30px;
+  }
+}
+
+/* The page's width and side gutters (design: .wrap, 1232px with its padding). */
+@utility wrap {
+  width: 100%;
+  max-width: 1232px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/*
+ * A row of buttons. Below Tailwind's sm (640px) they stack, each as wide as the column: easy to tap, and no ragged rows.
+ * A group that pairs small buttons on a phone sets max-sm:grid-cols-2 and spans the wide ones (max-sm:col-span-2).
+ */
+@utility actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  @media (width < 40rem) {
+    display: grid;
+    align-items: stretch;
+  }
+}
+
+/*
+ * The box around a table. A table of four or more columns keeps its cells readable and scrolls sideways when the
+ * screen is too narrow, instead of breaking words onto one line each; a shadow at an edge shows there is more.
+ */
+@utility table-scroll {
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--color-snow) 30%, transparent) left / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--color-snow) 30%, transparent) right / 32px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(42 29 26 / 0.16), transparent) left / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(42 29 26 / 0.16), transparent) right / 12px 100% no-repeat scroll;
+  background-color: var(--color-snow);
+  & table:has(tr > :nth-child(4)) :is(th, td) {
+    min-width: 7rem;
+  }
+  & table:has(tr > :nth-child(4)) :is(th, td):first-child {
+    min-width: 4.5rem;
+  }
+}
+
+/* The small label (design: `.label`): 12px bold capitals in `label`; a page may colour it (the banners' sun-ink). */
+@utility eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-eyebrow);
+  line-height: var(--text-eyebrow--line-height);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-label);
+}
+
+/* A section's heading (design: `.sh`): Mukta bold capitals, 24px, in night. */
+@utility section-heading {
+  font-family: var(--font-body);
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--color-night);
+}
+
+/* A white card with a hairline (design: `.card`). */
+@utility card {
+  border: 1px solid var(--color-rule);
+  border-radius: 12px;
+  background: var(--color-snow);
+}
+
+/* A green box around a line icon (design: `.ficon`): 40px, forest on tint. */
+@utility icon-box {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--color-tint);
+  color: var(--color-forest);
+}
+
+/* A small rounded tag (design: `.chip`). */
+@utility chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-snow);
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* The top of an inner page (design: `.banner`): the paper band under the header with the breadcrumb, label, h1 and intro. */
+@utility banner {
+  border-bottom: 1px solid var(--color-rule);
+  background: var(--color-paper);
+  padding-block: 20px 32px;
+}
+
+/*
+ * A dark band (forest-deep): the focus ring turns sun there (design: the itinerary's days), as forest wouldn't show.
+ * Put it on the band's outermost element.
+ */
+@utility dark-band {
+  --focus-ring: var(--color-sun);
+}

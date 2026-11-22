@@ -38,7 +38,7 @@ export const ContactPage = async () => {
       {page.nextSteps.length > 0 && <NextSteps steps={page.nextSteps} />}
       <OfficeSection page={page} />
       {page.faqs.length > 0 && (
-        <section id={CONTACT_SECTIONS.faq} aria-labelledby="contact-faq-h" className="wrap flex max-w-200 flex-col gap-6 py-14 md:py-18">
+        <section id={CONTACT_SECTIONS.faq} aria-labelledby="contact-faq-h" className="wrap flex max-w-200 flex-col gap-6 py-10 md:py-12">
           <SectionHeading id="contact-faq-h" title={page.faqHeading || "Before you get in touch"} />
           <FaqList items={page.faqs.map((faq) => ({ question: faq.question, body: faq.answer }))} />
         </section>

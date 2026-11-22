@@ -57,6 +57,8 @@ type TrekSectionPanelsProps = {
   guideOptions: GuideOption[];
   /** The website's published blog posts for "Blog posts on this trek’s page"; null where trek pages show no blog posts (Travel To Nepal). */
   blogOptions: { value: string; label: string }[] | null;
+  /** Whether the website's trek pages show a photo beside the introduction. */
+  hasIntroPhoto: boolean;
   regionId: string | null;
   isNew: boolean;
   trekFileUrls: TrekFileUrls;
@@ -81,6 +83,7 @@ export const TrekSectionPanels = ({
   similarOptions,
   guideOptions,
   blogOptions,
+  hasIntroPhoto,
   regionId,
   isNew,
   trekFileUrls,
@@ -131,7 +134,7 @@ export const TrekSectionPanels = ({
         <VideosCard videos={values.videos} errors={errors} onEdit={onEdit} />
       </div>
       <div {...panel("intro")}>
-        <IntroductionSection values={values} errors={errors} onEdit={onEdit} />
+        <IntroductionSection values={values} errors={errors} hasIntroPhoto={hasIntroPhoto} onEdit={onEdit} />
       </div>
       <div {...panel("facts")}>
         <PageHeadingFields

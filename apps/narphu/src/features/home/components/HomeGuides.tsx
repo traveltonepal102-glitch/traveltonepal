@@ -15,7 +15,7 @@ export const HomeGuides = ({ guides }: { guides: readonly HomeGuide[] }) => {
   if (!featured) return null;
 
   return (
-    <section aria-labelledby="guides-h" className="wrap flex flex-col gap-7 py-22 max-md:py-14">
+    <section aria-labelledby="guides-h" className="wrap flex flex-col gap-7 py-12 max-md:py-8">
       <div className="flex flex-wrap items-end justify-between gap-4.5">
         <SectionHeading id="guides-h" eyebrow="Blogs" title="Read before you go" />
         <Link href={ROUTES.blogs} className={quietButton}>

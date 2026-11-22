@@ -12,7 +12,8 @@
     "dev:manaslu": "pnpm --filter manaslu dev",
     "dev:annapurna": "pnpm --filter annapurna dev",
     "dev:narphu": "pnpm --filter narphu dev",
-    "dev:everest": "pnpm --filter everest dev"
+    "dev:everest": "pnpm --filter everest dev",
+    "dev:mardi": "pnpm --filter mardi dev"
   },
   "devEngines": {
     "packageManager": {

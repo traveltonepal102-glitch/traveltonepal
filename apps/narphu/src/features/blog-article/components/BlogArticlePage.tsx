@@ -51,7 +51,7 @@ export const BlogArticlePage = ({ blog }: { blog: BlogArticle }) => {
       </div>
       {related.length > 0 && (
         <section aria-labelledby="keep-reading-h" className="bg-cream">
-          <div className="wrap flex flex-col gap-7 py-14 md:py-18">
+          <div className="wrap flex flex-col gap-7 py-10 md:py-12">
             <SectionHeading id="keep-reading-h" title="Keep reading" />
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {related.map((guide) => (

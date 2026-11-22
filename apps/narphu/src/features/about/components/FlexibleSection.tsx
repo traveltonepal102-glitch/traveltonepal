@@ -12,7 +12,7 @@ export const FlexibleSection = ({ flexible }: { flexible: AboutFlexible }) => {
   const { photo, limits } = flexible;
 
   return (
-    <section id={ABOUT_SECTIONS.flexible} aria-labelledby="flexible-h" className="bg-cream py-14 md:py-18">
+    <section id={ABOUT_SECTIONS.flexible} aria-labelledby="flexible-h" className="bg-cream py-10 md:py-12">
       <div className="wrap flex flex-col gap-10">
         <div className="grid items-center gap-x-12 gap-y-8 lg:grid-cols-2">
           {photo && (

@@ -40,7 +40,7 @@ export const AboutPageSkeleton = () => (
     <SkeletonMenuBar count={6} />
 
     {/* BeliefsOverview */}
-    <div className="wrap flex flex-col gap-8 py-14 md:py-18">
+    <div className="wrap flex flex-col gap-8 py-10 md:py-12">
       <SkeletonHeading hasIntro />
       <div className="grid gap-4.5 sm:grid-cols-2 lg:grid-cols-4">
         {BELIEFS.map((belief) => (
@@ -53,7 +53,7 @@ export const AboutPageSkeleton = () => (
     </div>
 
     {/* ListenSection, the first belief */}
-    <div className="bg-cream py-14 md:py-18">
+    <div className="bg-cream py-10 md:py-12">
       <div className="wrap grid items-start gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-4">
           <SkeletonHeading />

@@ -87,6 +87,8 @@ type TrekRow = {
   is_popular: boolean;
   price_from_usd: number | null;
   cover_photo_id: string | null;
+  /** The photo beside the introduction on websites that show one there (Nar Phu, Everest); null = the page's default. */
+  intro_photo_id: string | null;
   meal_budget_min_usd: number | null;
   meal_budget_max_usd: number | null;
   has_fixed_dates: boolean;
@@ -767,6 +769,7 @@ export type Database = {
         Relationships: [
           Fk<"treks_region_id_fkey", "region_id", "regions">,
           Fk<"treks_cover_photo_id_fkey", "cover_photo_id", "photos">,
+          Fk<"treks_intro_photo_id_fkey", "intro_photo_id", "photos">,
         ];
       };
       trek_translations: {

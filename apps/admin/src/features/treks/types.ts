@@ -160,6 +160,8 @@ export type TrekValues = {
   accommodation: string;
   transport: string;
   introduction: RichTextDoc;
+  /** The photo beside the introduction, on the websites whose trek pages show one there (INTRO_PHOTO_SITE_IDS); null: the page's default. */
+  introPhoto: Photo | null;
   /** Title of the highlights section, written for search. */
   highlightsHeading: string;
   highlights: TrekPoint[];
@@ -270,10 +272,11 @@ export type TrekFileUrls = Record<"pdfMap" | "gpxTrack", string | null>;
 export type TrekPhotos = PhotoSelection;
 
 /** What the editor's Save sends (checked by trekSchema). */
-export type TrekFormValues = Omit<TrekValues, "days" | "maxAltitudeM" | "itinerary" | "groupPrices" | "sharePhoto" | "videos"> & {
+export type TrekFormValues = Omit<TrekValues, "days" | "maxAltitudeM" | "itinerary" | "groupPrices" | "sharePhoto" | "introPhoto" | "videos"> & {
   /** Saved without the titles (they belong to the library). */
   videos: TrekVideoChoice[];
   sharePhotoId: string | null;
+  introPhotoId: string | null;
   groupPrices: (Omit<GroupPrice, "priceUsd"> & { priceUsd: number })[];
   /** From the day-by-day plan when it has days; otherwise typed in Basics. */
   days: number;

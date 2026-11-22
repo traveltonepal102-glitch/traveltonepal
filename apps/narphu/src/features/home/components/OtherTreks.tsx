@@ -16,7 +16,7 @@ export const OtherTreks = ({ treks, eyebrow = "More treks", title = "Other treks
 
   return (
     <section aria-labelledby="other-treks-h" id="other-treks" className="bg-cream">
-      <div className="wrap flex flex-col gap-8 py-20 max-md:py-14">
+      <div className="wrap flex flex-col gap-8 py-10 max-md:py-8">
         <SectionHeading id="other-treks-h" eyebrow={eyebrow} title={title}>
           <p className="m-0">Every trek is private and starts on the day you choose.</p>
         </SectionHeading>

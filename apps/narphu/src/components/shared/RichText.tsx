@@ -83,7 +83,7 @@ const Block = ({ block, headingLevel, photoSizes }: { block: RichTextBlock; head
     const [first, ...others] = block.content;
     const hasHead = Boolean(first?.content.every((cell) => cell.type === "tableHeader"));
     return (
-      <div role="group" aria-label="Table, scrolls sideways" tabIndex={0} className="table-scroll rounded-xl border border-solid border-line">
+      <div role="group" aria-label="Table, scrolls sideways" tabIndex={0} className="table-scroll rounded-xl border border-solid border-line text-text">
         <table className="w-full border-collapse text-[15px] leading-[22px]">
           {hasHead && first && (
             <thead className="bg-cream">

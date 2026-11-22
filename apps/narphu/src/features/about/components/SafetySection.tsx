@@ -7,7 +7,7 @@ export const SafetySection = ({ safety }: { safety: AboutSafety }) => {
   if (!safety.heading) return null;
 
   return (
-    <section aria-labelledby="safety-h" className="bg-cream py-14 md:py-18">
+    <section aria-labelledby="safety-h" className="bg-cream py-10 md:py-12">
       <div className="wrap flex flex-col gap-8">
         <div className="max-w-[72ch]">
           <SectionHeading id="safety-h" eyebrow={safety.eyebrow} title={safety.heading} />

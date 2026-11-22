@@ -19,7 +19,7 @@ export const PageSectionLinks = ({ links }: PageSectionLinksProps) => {
   }, [active]);
 
   return (
-    <nav ref={nav} aria-label="On this page" className="relative min-w-0 scroll-smooth overflow-x-auto motion-reduce:scroll-auto">
+    <nav ref={nav} aria-label="On this page" className="relative min-w-0 scroll-smooth overflow-x-auto [scrollbar-width:none] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden">
       <ul className="flex gap-1 py-3.5 text-[15px] whitespace-nowrap">
         {links.map((link) => {
           const isActive = link.id === active;

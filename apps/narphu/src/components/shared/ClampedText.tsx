@@ -8,7 +8,7 @@ type ClampedTextProps = {
   children: ReactNode;
   /** Classes for the wrapper; give it the text's size so a line (`lh`) is the text's line. */
   className?: string;
-  /** How many lines show before "Read more" (5 by default). */
+  /** How many lines show before "Read more" (5 by default); a class like `lg:[--clamp-lines:15]` changes it from a width up. */
   lines?: number;
   /** The button's colours, for a dark background (maroon by default). */
   buttonClassName?: string;
@@ -32,6 +32,7 @@ export const ClampedText = ({ children, className = "", lines = 5, buttonClassNa
     if (!box || !content || isExpanded) return;
     const observer = new ResizeObserver(() => setIsLong(content.offsetHeight > box.clientHeight + 1));
     observer.observe(content);
+    observer.observe(box);
     return () => observer.disconnect();
   }, [isExpanded]);
 
@@ -45,7 +46,7 @@ export const ClampedText = ({ children, className = "", lines = 5, buttonClassNa
 
   return (
     <div className={`flex flex-col items-start gap-1 ${className}`}>
-      <div ref={boxRef} id={contentId} style={isExpanded ? undefined : { maxHeight: `${lines}lh` }} className={`w-full ${isExpanded ? "" : "overflow-hidden"} ${fade}`}>
+      <div ref={boxRef} id={contentId} style={isExpanded ? undefined : { maxHeight: `calc(var(--clamp-lines, ${lines}) * 1lh)` }} className={`w-full ${isExpanded ? "" : "overflow-hidden"} ${fade}`}>
         <div ref={contentRef}>{children}</div>
       </div>
       {isLong && (

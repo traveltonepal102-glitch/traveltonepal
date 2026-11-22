@@ -47,7 +47,7 @@ export const LicencesSection = async ({ heading }: { heading: { title: string; t
   if (fields.length === 0 && certificates.length === 0) return null;
 
   return (
-    <section id={ABOUT_SECTIONS.licences} aria-labelledby="licences-h" className="wrap flex flex-col gap-8 py-14 md:py-18">
+    <section id={ABOUT_SECTIONS.licences} aria-labelledby="licences-h" className="wrap flex flex-col gap-8 py-10 md:py-12">
       <SectionHeading id="licences-h" title={heading.title || "Registered, licensed and insured"}>
         <p className="max-w-[72ch]">{heading.text || "You can check every number below with the Nepal Department of Tourism."}</p>
       </SectionHeading>

@@ -97,7 +97,8 @@ export type HomeTrek = {
   facts: HomeFact[];
   sections: HomeSectionKey[];
   pdfMapUrl?: string;
-  intro: { heading: string; body: RichTextDoc };
+  /** photo: the one chosen in the trek editor for beside the introduction; none = the page's default. */
+  intro: { heading: string; body: RichTextDoc; photo?: SiteImageSource };
   highlights: { heading: string; points: HomePoint[] };
   suitability: { heading: string; intro: string; points: HomePoint[] };
   itinerary: { heading: string; intro: RichTextDoc; days: HomeDay[]; showsCustomization: boolean };

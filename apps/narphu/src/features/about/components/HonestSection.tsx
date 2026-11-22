@@ -10,7 +10,7 @@ export const HonestSection = ({ honest }: { honest: AboutHonest }) => {
   if (!honest.heading) return null;
 
   return (
-    <section id={ABOUT_SECTIONS.honest} aria-labelledby="honest-h" className="wrap flex flex-col gap-10 py-14 md:py-18">
+    <section id={ABOUT_SECTIONS.honest} aria-labelledby="honest-h" className="wrap flex flex-col gap-10 py-10 md:py-12">
       <div className="grid items-center gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-4">
           <SectionHeading id="honest-h" eyebrow={honest.card.title} title={honest.heading} />
