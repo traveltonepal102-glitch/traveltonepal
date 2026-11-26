@@ -159,6 +159,19 @@ describe("the home page's main trek", () => {
     expect(trek({ distance_km: 160, transport: "Jeep", guide_ratio: "1 : 4" }).facts.map((fact) => fact.value)).toEqual(expect.arrayContaining(["160 km", "Jeep", "1 : 4"]));
   });
 
+  it("puts the short figures before the typed details", () => {
+    const facts = trek({ distance_km: 120, transport: "Flug" }).facts;
+    expect(facts.map((fact) => [fact.label, fact.kind])).toEqual([
+      ["Dauer", "figure"],
+      ["Schwierigkeit", "figure"],
+      ["Höchster Punkt", "figure"],
+      ["Strecke", "figure"],
+      ["Start/Ziel", "detail"],
+      ["Unterkunft", "detail"],
+      ["Transport", "detail"],
+    ]);
+  });
+
   it("numbers the days and drops a question without an answer", () => {
     const result = trek();
     expect(result.itinerary.days.map((day) => day.number)).toEqual([1, 2]);

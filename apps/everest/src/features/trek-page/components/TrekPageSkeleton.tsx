@@ -4,7 +4,9 @@ import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
 
 import { BookingCardSkeleton } from "./BookingCardSkeleton";
 
-const FACTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+/** TrekFacts: the four short figures in a row, the six typed details under them. */
+const FIGURES = [1, 2, 3, 4] as const;
+const DETAILS = [1, 2, 3, 4, 5, 6] as const;
 const MENU_LINKS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 /** An H1 line on the dark hero: as tall as the real heading's line (40–76px type on 1.02). */
 const TITLE_LINE = "h-10.5 bg-white/25 md:h-15 lg:h-19.5";
@@ -23,7 +25,7 @@ type TrekPageSkeletonProps = { variant: keyof typeof VARIANTS };
 
 /**
  * A trek page in outline, part for part at the real sizes (TrekTop inside TrekPageBody): the dark hero with HomeTitle and
- * the altitude ribbon beside the booking card, the ice band with TrekFacts and HomeGallery's mosaic, then the section
+ * the altitude ribbon beside the booking card, the ice band with TrekFacts (figures over details) and HomeGallery's mosaic, then the section
  * menu (with the price and the WhatsApp button from desktop width) and the first section. `/[slug]` shows the trek
  * variant for a blog post too: a post's top is the same shape.
  */
@@ -83,17 +85,29 @@ export const TrekPageSkeleton = ({ variant }: TrekPageSkeletonProps) => {
       {/* The ice band: TrekFacts and HomeGallery */}
       <div className="bg-ice">
         <div className="wrap flex flex-col gap-8 py-10">
-          <div className="grid grid-cols-2 overflow-hidden rounded-[22px] border border-line bg-snow p-1.5 sm:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] sm:p-2">
-            {FACTS.map((fact) => (
-              <div key={fact} className="flex items-center gap-3 rounded-2xl px-2.5 py-3 sm:gap-3.5 sm:p-4">
-                <SkeletonBlock className="size-9 flex-none rounded-full bg-ice sm:size-11" />
-                <div className="flex w-full flex-col gap-1.5">
-                  <SkeletonBlock className="h-3.5 w-3/5 bg-line" />
-                  <SkeletonBlock className="h-4.5 w-4/5 bg-field/30" />
-                  <SkeletonBlock className="h-4.5 w-1/2 bg-field/30" />
+          <div className="rounded-[22px] border border-line bg-snow px-5 sm:px-7">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-5 py-6 lg:grid-cols-4 lg:gap-x-10">
+              {FIGURES.map((fact) => (
+                <div key={fact} className="flex items-center gap-3.5">
+                  <SkeletonBlock className="size-11 flex-none rounded-full bg-ice" />
+                  <div className="flex w-full flex-col gap-0.5">
+                    <SkeletonBlock className="my-1 h-3 w-3/5 bg-line" />
+                    <SkeletonBlock className="my-0.5 h-5 w-4/5 bg-field/30" />
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
+            <div className="grid gap-x-10 border-t border-line lg:grid-cols-2">
+              {DETAILS.map((fact) => (
+                <div key={fact} className="flex items-start gap-3.5 border-t border-line py-5 first:border-t-0 lg:nth-2:border-t-0">
+                  <SkeletonBlock className="size-10 flex-none rounded-full bg-ice" />
+                  <div className="flex w-full flex-col gap-0.5">
+                    <SkeletonBlock className="my-1 h-3 w-1/3 bg-line" />
+                    <SkeletonBlock className="my-1 h-4 w-3/4 bg-field/30" />
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
           <div className="grid min-h-110 grid-cols-[minmax(0,2fr)_minmax(0,1fr)] grid-rows-2 gap-3 max-sm:min-h-0 max-sm:grid-cols-2 max-sm:grid-rows-[240px_150px]">
             <SkeletonBlock className="row-span-2 rounded-[22px] bg-ice-strong max-sm:col-span-2 max-sm:row-span-1" />

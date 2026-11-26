@@ -82,8 +82,10 @@ const Block = ({ block, headingLevel, photoSizes }: { block: RichTextBlock; head
     // A first row of heading cells is the table's head, so screen readers can name each column.
     const [first, ...others] = block.content;
     const hasHead = Boolean(first?.content.every((cell) => cell.type === "tableHeader"));
+    // The table is always on white, so it sets its own colours: on a dark band (the itinerary's intro) the text,
+    // bold words and links around it are light and would vanish here.
     return (
-      <div role="group" aria-label="Tabelle, seitlich scrollbar" tabIndex={0} className="table-scroll rounded-xl border border-solid border-line">
+      <div role="group" aria-label="Tabelle, seitlich scrollbar" tabIndex={0} className="table-scroll rounded-xl border border-solid border-line text-text [&_a]:text-ocean! [&_strong]:text-ink!">
         <table className="w-full border-collapse text-[15px] leading-[22px]">
           {hasHead && first && (
             <thead className="bg-ice">

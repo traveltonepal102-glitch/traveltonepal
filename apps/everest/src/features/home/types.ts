@@ -19,7 +19,8 @@ export type HomeTop = {
 
 export type HomePoint = { title: string; text: string };
 
-export type HomeFact = { icon: TrailIconName; label: string; value: string };
+/** A "figure" is a short number or word (days, difficulty, altitude, distance); a "detail" is text the editor types. */
+export type HomeFact = { icon: TrailIconName; label: string; value: string; kind: "figure" | "detail" };
 
 export type HomeDay = {
   number: number;

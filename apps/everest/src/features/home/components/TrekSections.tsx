@@ -22,8 +22,13 @@ import { WhyBookWithUs } from "./WhyBookWithUs";
 
 type TrekSectionsProps = { trek: HomeTrek; company: HomeCompany; reviews: readonly HomeReview[]; rating: HomeRating | null };
 
-/** The bands with a fixed dark ground (design: the itinerary on ink, "Why book with us" on ocean); the others alternate mist and ice. */
-const DARK_BANDS: Partial<Record<HomeSectionKey, string>> = { itinerary: "bg-ink", why_book: "bg-ocean" };
+/**
+ * The bands with a fixed dark ground (design: the itinerary on ink, "Why book with us" on ocean; the question band from
+ * deep ocean to ocean, so it doesn't merge with "Why book" when they meet); the others alternate mist and ice.
+ */
+const DARK_BANDS: Partial<Record<HomeSectionKey, string>> = { itinerary: "bg-ink", why_book: "bg-ocean", consultation: "bg-linear-to-r from-ocean-deep to-ocean" };
+/** The short question band needs less room above and below than a full section. */
+const BAND_PADDING: Partial<Record<HomeSectionKey, string>> = { consultation: "py-14 max-md:py-11" };
 const LIGHT_BANDS = ["bg-mist", "bg-ice"] as const;
 
 /** Sections with nothing to show render nothing: their band is left out with them (see `isShown`). */
@@ -77,7 +82,7 @@ export const TrekSections = ({ trek, company, reviews, rating }: TrekSectionsPro
     .map((section) => {
       const ground = DARK_BANDS[section] ?? LIGHT_BANDS[light++ % LIGHT_BANDS.length];
       return (
-        <div key={section} className={`${ground} py-20 max-md:py-14`}>
+        <div key={section} className={`${ground} ${BAND_PADDING[section] ?? "py-20 max-md:py-14"}`}>
           <div className="wrap">{blocks[section]}</div>
         </div>
       );

@@ -55,21 +55,21 @@ const toPhotos = (summary: WebTrekRow, rows: readonly WebTrekPhotoRow[], photosB
   return [...(cover ? [cover] : []), ...gallery] satisfies SiteImageSource[];
 };
 
-/** Only the facts the admin filled in. */
+/** Only the facts the admin filled in: the short figures first, then the typed details. */
 const toFacts = (summary: WebTrekRow, page: WebTrekPageRow): HomeFact[] => {
-  const facts: { icon: HomeFact["icon"]; label: string; value: string | null | undefined }[] = [
-    { icon: "calendar", label: "Dauer", value: summary.days ? formatDays(summary.days) : "" },
-    { icon: "trend", label: "Schwierigkeit", value: DIFFICULTY[summary.difficulty] },
-    { icon: "mountain", label: "Höchster Punkt", value: summary.max_altitude_m ? formatAltitude(summary.max_altitude_m) : "" },
-    { icon: "route", label: "Start/Ziel", value: page.start_finish },
-    { icon: "trend", label: "Strecke", value: page.distance_km ? `${page.distance_km} km` : "" },
-    { icon: "clock", label: "Gehzeit pro Tag", value: page.daily_walking },
-    { icon: "bed", label: "Unterkunft", value: page.accommodation },
-    { icon: "map", label: "Transport", value: page.transport },
-    { icon: "users", label: "Betreuungsschlüssel", value: page.guide_ratio },
-    { icon: "sun", label: "Beste Reisezeit", value: summary.season_label },
+  const facts: (Omit<HomeFact, "value"> & { value: string | null | undefined })[] = [
+    { kind: "figure", icon: "calendar", label: "Dauer", value: summary.days ? formatDays(summary.days) : "" },
+    { kind: "figure", icon: "trend", label: "Schwierigkeit", value: DIFFICULTY[summary.difficulty] },
+    { kind: "figure", icon: "mountain", label: "Höchster Punkt", value: summary.max_altitude_m ? formatAltitude(summary.max_altitude_m) : "" },
+    { kind: "figure", icon: "route", label: "Strecke", value: page.distance_km ? `${page.distance_km} km` : "" },
+    { kind: "detail", icon: "pin", label: "Start/Ziel", value: page.start_finish },
+    { kind: "detail", icon: "clock", label: "Gehzeit pro Tag", value: page.daily_walking },
+    { kind: "detail", icon: "bed", label: "Unterkunft", value: page.accommodation },
+    { kind: "detail", icon: "map", label: "Transport", value: page.transport },
+    { kind: "detail", icon: "users", label: "Betreuungsschlüssel", value: page.guide_ratio },
+    { kind: "detail", icon: "sun", label: "Beste Reisezeit", value: summary.season_label },
   ];
-  return facts.flatMap(({ icon, label, value }) => (value?.trim() ? [{ icon, label, value: value.trim() }] : []));
+  return facts.flatMap(({ value, ...fact }) => (value?.trim() ? [{ ...fact, value: value.trim() }] : []));
 };
 
 /** The trek editor's order, kept to the sections this design has, that have something to show and the trek doesn't hide. */

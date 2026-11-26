@@ -2,20 +2,49 @@ import { TrailIcon } from "@/components/ui/TrailIcon";
 
 import type { HomeFact } from "../types";
 
-/** The trek at a glance (design: the key-facts strip under the top): only the facts filled in, each with its round icon. */
-export const TrekFacts = ({ facts }: { facts: readonly HomeFact[] }) => (
-  <ul className="grid grid-cols-2 overflow-hidden rounded-[22px] border border-solid border-line bg-snow p-1.5 sm:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] sm:p-2">
-    {facts.map((fact) => (
-      <li key={fact.label} className="flex items-center gap-3 rounded-2xl px-2.5 py-3 sm:gap-3.5 sm:px-4 sm:py-4">
-        <span className="inline-flex size-9 flex-none items-center justify-center rounded-full bg-ice text-ocean sm:size-11">
-          <TrailIcon name={fact.icon} size={20} />
-        </span>
-        {/* One small <dl> per fact: a <dl> may hold only <dt>/<dd> pairs, not the icon beside them. */}
-        <dl className="m-0 min-w-0 leading-5">
-          <dt className="text-[13px] text-muted">{fact.label}</dt>
-          <dd className="m-0 text-[15px] leading-5 font-semibold text-ink sm:text-[17px] sm:leading-5.5">{fact.value}</dd>
-        </dl>
-      </li>
-    ))}
-  </ul>
-);
+/** One fact: its icon beside the label over the value. A <dl> per fact, as a <dl> may hold only <dt>/<dd> pairs. */
+const Fact = ({ fact }: { fact: HomeFact }) => {
+  const isFigure = fact.kind === "figure";
+  return (
+    <>
+      <span className={`inline-flex flex-none items-center justify-center rounded-full bg-ice text-ocean ${isFigure ? "size-11" : "size-10"}`}>
+        <TrailIcon name={fact.icon} size={isFigure ? 20 : 18} />
+      </span>
+      <dl className="m-0 flex min-w-0 flex-col gap-0.5">
+        <dt className="text-[13px] leading-5 text-muted">{fact.label}</dt>
+        <dd className={`m-0 text-ink ${isFigure ? "text-lg leading-6 font-semibold" : "text-[15px] leading-6 font-medium"}`}>{fact.value}</dd>
+      </dl>
+    </>
+  );
+};
+
+/**
+ * The trek at a glance on the ice band: the short figures (days, difficulty, altitude, distance) in one row, the typed
+ * details under them in two columns, so a long sentence gets a wide line instead of a narrow tower. Only the facts filled in.
+ */
+export const TrekFacts = ({ facts }: { facts: readonly HomeFact[] }) => {
+  const figures = facts.filter((fact) => fact.kind === "figure");
+  const details = facts.filter((fact) => fact.kind === "detail");
+  return (
+    <div className="rounded-[22px] border border-solid border-line bg-snow px-5 sm:px-7">
+      {figures.length > 0 && (
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-5 py-6 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:gap-0 lg:divide-x lg:divide-line">
+          {figures.map((fact) => (
+            <li key={fact.label} className="flex items-center gap-3.5 lg:px-5 lg:first:pl-0 lg:last:pr-0 xl:px-7">
+              <Fact fact={fact} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {details.length > 0 && (
+        <ul className={`grid gap-x-10 lg:grid-cols-2 ${figures.length > 0 ? "border-t border-solid border-line" : ""}`}>
+          {details.map((fact) => (
+            <li key={fact.label} className="flex items-start gap-3.5 border-t border-solid border-line py-5 first:border-t-0 lg:nth-2:border-t-0">
+              <Fact fact={fact} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};
