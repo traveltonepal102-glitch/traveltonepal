@@ -19,11 +19,3 @@ export const getPageSeoOverrides = async () => {
   return toPageSeoOverrides(data, new Set<string>([ROUTES.home, ROUTES.about, ROUTES.contact, ROUTES.blogs, ...[...treks, ...blogs].map((page) => pagePath(page.slug))]));
 };
 
-/** The trek and blog pages the sitemap lists: not hidden, and their own main version. */
-export const listListedPages = async () => {
-  const [treks, blogs, { hidden, canonicals }] = await Promise.all([listTrekPages(), listBlogPages(), getPageSeoOverrides()]);
-  return [...treks, ...blogs].flatMap(({ slug, modified }) => {
-    const path = pagePath(slug);
-    return hidden.has(path) || canonicals.has(path) ? [] : [{ path, modified }];
-  });
-};
