@@ -1,0 +1,20 @@
+/**
+ * "What is it about?" (design: Contact, topic pills): radio buttons that look like pills, the chosen one on night. Works
+ * without JavaScript; its value goes into the message.
+ */
+export const TopicPicker = ({ name, topics }: { name: string; topics: readonly string[] }) => (
+  <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0 sm:col-span-2">
+    <legend className="pb-2 text-sm font-bold text-ink">What is it about?</legend>
+    <div className="flex flex-wrap gap-2">
+      {topics.map((topic, index) => (
+        <label
+          key={topic}
+          className="inline-flex min-h-11 cursor-pointer items-center rounded-full border-[1.5px] border-solid border-line bg-snow px-4 text-[15px] font-bold text-ink has-checked:border-night has-checked:bg-night has-checked:text-snow has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
+        >
+          <input type="radio" name={name} value={topic} defaultChecked={index === 0} className="sr-only" />
+          {topic}
+        </label>
+      ))}
+    </div>
+  </fieldset>
+);

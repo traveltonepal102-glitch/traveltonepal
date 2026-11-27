@@ -1,0 +1,57 @@
+import { VARIANT_WIDTHS } from "@ttn/ui/lib/photos";
+import type { NextConfig } from "next";
+
+// Sent with every page (the same rules as Travel To Nepal's website). Pages are built ahead, so the
+// Content-Security-Policy leaves scripts alone and closes only what no page needs.
+const SECURITY_HEADERS = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+];
+
+/**
+ * treklangtang.com's old WordPress addresses (2026-11-27): this website replaces it on the same domain, so every page
+ * Google knows keeps working. Blog posts kept their addresses ("/langtang-trek-difficulty"), and a trailing slash is
+ * removed by Next itself; these are the pages whose address changed.
+ */
+const WORDPRESS_REDIRECTS = [
+  ["/about-trek-langtang", "/about"],
+  ["/trek-langtang-team", "/about"],
+  ["/sustainability-policy", "/about"],
+  ["/contact-trek-langtang", "/contact"],
+  ["/terms-conditions-trek-langtang", "/terms"],
+  ["/privacy-policy-trek-langtang", "/privacy"],
+  ["/cookie-policy-trek-langtang", "/cookies"],
+  ["/trips/langtang-gosaikunda-trek-itinerary-cost-guide", "/langtang-gosaikunda-trek"],
+  ["/trips", "/treks"],
+  ["/langtang-trek-guide", "/blogs"],
+  ["/category/:path*", "/blogs"],
+  ["/tag/:path*", "/blogs"],
+  ["/author/:path*", "/about"],
+] as const;
+
+const nextConfig: NextConfig = {
+  cacheComponents: true,
+  partialPrefetching: true,
+  poweredByHeader: false,
+  // next/image widths are the widths library photos are stored in, so each srcset entry names a real file.
+  images: { deviceSizes: VARIANT_WIDTHS, imageSizes: [], qualities: [60, 75] },
+  headers: async () => [{ source: "/:path*", headers: SECURITY_HEADERS }],
+  redirects: async () => WORDPRESS_REDIRECTS.map(([source, destination]) => ({ source, destination, permanent: true })),
+  experimental: {
+    // The stylesheet is one cached file: inlined, its 60 KB sat in the HTML and twice more in React's payload (180 KB of
+    // every page, 3 s of parsing on a phone), and the first paint on a cached visit was no faster.
+    inlineCss: false,
+    // The database's small compute plan: see apps/web/next.config.ts.
+    staticGenerationMaxConcurrency: 2,
+    staticGenerationMinPagesPerWorker: 1000,
+    staticGenerationRetryCount: 3,
+  },
+  turbopack: { rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } },
+};
+
+export default nextConfig;

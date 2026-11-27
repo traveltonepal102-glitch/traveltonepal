@@ -24,7 +24,7 @@ export const TREKS_PATH = "/treks";
  * The websites whose trek pages show a photo beside the introduction (Nar Phu Trek, Everest Trek): only their trek
  * editor offers "Photo beside the introduction". Add a website here when its design shows one.
  */
-export const INTRO_PHOTO_SITE_IDS: readonly string[] = ["narphu", "everest"];
+export const INTRO_PHOTO_SITE_IDS: readonly string[] = ["narphu", "everest", "langtang"];
 export const NEW_TREK_PATH = "/treks/new";
 export const trekPath = (trekId: string) => `${TREKS_PATH}/${trekId}`;
 

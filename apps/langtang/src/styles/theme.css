@@ -1,0 +1,129 @@
+/*
+ * Trek Langtang's own look (design: canvas "Trek Langtang Website", its design system "Trek Langtang"): the red panda's
+ * orange coat with its rust shadow and mahogany tail stripes, the glacier blues of the peak, Himalayan-night blue for dark
+ * grounds, prayer-flag paper for the page. Bricolage Grotesque for headings, DM Sans for text. Everything visual on this
+ * website comes from these tokens.
+ */
+@theme {
+  /* The coat: big fills, highlights and icons. Text on it is ink (5.4:1); white only at 24px+ bold. */
+  --color-panda: #de6528;
+  --color-panda-deep: #c95a20;
+  /* The text-safe orange: links, eyebrows and primary buttons on light grounds (4.9:1 on paper, white on it 5.3:1). */
+  --color-rust: #ba4623;
+  --color-rust-deep: #9c3a1d;
+  /* Tail stripes: pressed states, stripe dividers, errors and fine print on fur (6:1). */
+  --color-mahogany: #873526;
+  /* Dark grounds: the top strip, price band, footer (white text on it 16:1). */
+  --color-night: #13212a;
+  --color-night-raised: #1d3140;
+  --color-night-line: #2a4150;
+  --color-on-night: #f3eee6;
+  --color-on-night-muted: #a9b6be;
+  /* Text and the logo's outline. */
+  --color-ink: #14110f;
+  --color-text: #14110f;
+  --color-muted: #5e5750;
+  /* The peak's blues: glacier for fills and charts (never text), glacier-deep for blue text (5.5:1 on paper). */
+  --color-glacier: #97cce7;
+  --color-glacier-soft: #b7dcef;
+  --color-sky: #5fa5cc;
+  --color-glacier-deep: #2b6a8e;
+  --color-mist: #e7f3fa;
+  /* Warm tints: fur for cards and the price summary, amber for stars and small badges only. */
+  --color-fur: #f0d9b2;
+  --color-amber: #e6a066;
+  --color-tint: #fbeadf;
+  /* Grounds and lines. */
+  --color-paper: #fbf6ee;
+  --color-sand: #f1eadf;
+  --color-snow: #ffffff;
+  --color-line: #e6ddd0;
+  --color-field: #d8ccbb;
+  --color-error: #873526;
+  /* WhatsApp's own green, only for its logo's round mark. */
+  --color-whatsapp: #25d366;
+  /* Google's own blue, only for its "G". */
+  --color-google: #4285f4;
+  --color-focus: #2b6a8e;
+
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+  --font-body: var(--font-dm-sans), "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 24px;
+
+  --shadow-card: 0 1px 2px rgba(20, 17, 15, 0.06), 0 8px 24px rgba(20, 17, 15, 0.08);
+  --shadow-float: 0 1px 2px rgba(20, 17, 15, 0.06), 0 8px 24px rgba(20, 17, 15, 0.12);
+
+  --text-eyebrow: 13px;
+  --text-eyebrow--line-height: 18px;
+  /* Headings grow with the screen instead of jumping at one width (design: display-xl, h1, h2, h3). */
+  --text-display: clamp(42px, 5.6vw, 72px);
+  --text-display--line-height: 0.98;
+  --text-h1: clamp(36px, 4.4vw, 56px);
+  --text-h1--line-height: 1.04;
+  --text-h2: clamp(28px, 3.2vw, 40px);
+  --text-h2--line-height: 1.1;
+  --text-h3: clamp(20px, 0.4vw + 18.5px, 22px);
+  --text-h3--line-height: 1.25;
+  --text-lead: 18px;
+  --text-lead--line-height: 1.6;
+  --text-body: 16px;
+  --text-body--line-height: 1.6;
+}
+
+/* The space between the screen's edge and the content: 16px on a phone, growing to 48px. */
+:root {
+  --gutter: clamp(16px, 4vw, 48px);
+}
+
+/* The page's width and side gutters (design: 1240px for the trek, 1180px for inner pages: max-w-[1180px] on the wrap). */
+@utility wrap {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* A row of buttons. Below Tailwind's sm (640px) they stack, each as wide as the column. */
+@utility actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  @media (width < 40rem) {
+    display: grid;
+    align-items: stretch;
+  }
+}
+
+/* The box around a wide table: it scrolls sideways on a phone, with a shadow at the edge that has more. */
+@utility table-scroll {
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--color-snow) 30%, transparent) left / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--color-snow) 30%, transparent) right / 32px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(20 17 15 / 0.16), transparent) left / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(20 17 15 / 0.16), transparent) right / 12px 100% no-repeat scroll;
+  background-color: var(--color-snow);
+  & table:has(tr > :nth-child(4)) :is(th, td) {
+    min-width: 7rem;
+  }
+}
+
+/* Small capitals above a heading (design: eyebrow, 13px, 0.16em), rust on light grounds; on night use text-panda. */
+@utility eyebrow {
+  font-size: var(--text-eyebrow);
+  line-height: var(--text-eyebrow--line-height);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-rust);
+}
+
+/* The tail-stripe band under the hero and above the footer: orange and mahogany in turn. */
+@utility tail-stripe {
+  height: 6px;
+  background: repeating-linear-gradient(90deg, var(--color-panda) 0 calc(100% / 9), var(--color-mahogany) calc(100% / 9) calc(200% / 9));
+}
