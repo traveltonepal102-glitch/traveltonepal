@@ -2,10 +2,10 @@ import { isFullWidthTrekSection } from "@ttn/config/trekPageSections";
 import { Fragment } from "react";
 
 import { JsonLd } from "@/components/shared/JsonLd";
+import { reviewsForTrek } from "@/features/reviews/reviewRows";
 import { getPublishedReviews } from "@/features/reviews/services/reviewsRepository";
 
 import { defaultGroupIndex } from "../pricing";
-import { trekPageReviews } from "../reviews";
 import { fullWidthGroups, isBandSection } from "../sections";
 import { trekBreadcrumbs, trekJsonLd } from "../seo";
 import type { TrekDetail } from "../types";
@@ -26,7 +26,7 @@ import { TrekTopBar } from "./TrekTopBar";
  */
 export const TrekDetailPage = async ({ trek }: { trek: TrekDetail }) => {
   const published = await getPublishedReviews();
-  const reviews = trek.hiddenSections.includes("reviews") ? [] : trekPageReviews(published, trek.slug);
+  const reviews = trek.hiddenSections.includes("reviews") ? [] : reviewsForTrek(published, trek.slug);
   const blocks = trekSectionBlocks({ trek, reviews, rating: published.rating });
   const mainSections = trek.sectionOrder.filter((section) => !isFullWidthTrekSection(section));
 

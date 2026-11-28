@@ -3,29 +3,23 @@ import { Icon } from "@ttn/ui/icon";
 import { GoogleReviewLinks } from "@/features/reviews/components/GoogleReviewLinks";
 import { RatingBadge } from "@/features/reviews/components/RatingBadge";
 import { ReviewCarousel } from "@/features/reviews/components/ReviewCarousel";
-import { PREVIEW_COMPANY_REVIEWS, PREVIEW_RATING } from "@/features/reviews/previewReviews";
 import { ratingBadgeFor } from "@/features/reviews/ratingBadge";
 import { getPublishedReviews } from "@/features/reviews/services/reviewsRepository";
 import { HOME_SECTION_IDS } from "@/lib/navigation";
-
-const isDevelopment = process.env.NODE_ENV === "development";
 
 /** The home page carousel shows the newest ones; all of them are on Google. */
 const HOME_REVIEW_COUNT = 12;
 
 /**
  * "Trekkers tell it best" (design: Main.dc.html): the reviews the admin chose, in a carousel laid out like Google's,
- * with the Google rating. Shows real reviews only: with none yet the section
- * is left out of production builds, and `pnpm dev` shows the design's placeholders to check the layout.
+ * with the Google rating. Shows real reviews only: with none yet the section is left out.
  */
 export const ReviewsSection = async () => {
   const published = await getPublishedReviews();
-  const realReviews = published.reviews.slice(0, HOME_REVIEW_COUNT);
-  const isPreview = realReviews.length === 0 && isDevelopment;
-  const reviews = isPreview ? PREVIEW_COMPANY_REVIEWS : realReviews;
-  const rating = isPreview ? PREVIEW_RATING : published.rating && ratingBadgeFor(published.rating);
-
+  const reviews = published.reviews.slice(0, HOME_REVIEW_COUNT);
   if (reviews.length === 0) return null;
+
+  const rating = published.rating && ratingBadgeFor(published.rating);
 
   return (
     <section id={HOME_SECTION_IDS.reviews} aria-labelledby="reviews-title" className="bg-brand-tint py-16 md:py-24">

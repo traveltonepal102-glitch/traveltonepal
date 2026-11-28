@@ -49,7 +49,14 @@ describe("toPublishedReviews", () => {
       url: "https://maps.app.goo.gl/review1",
       age: "3 weeks ago",
       photo: undefined,
+      photos: [],
     });
+  });
+
+  it("gives the photos posted with the review in order, leaving out a broken one", () => {
+    const photo = (id: string) => ({ cover_id: id, cover_width: 1200, cover_height: 900, cover_variant_widths: [400, 800], cover_file_name: `langtang-${id}`, cover_placeholder: "", cover_place: "Langtang", cover_alt_text: "", cover_caption: "" });
+    const [review] = toPublishedReviews([row({ photos: [photo("b"), { cover_id: "broken" }, photo("a")] })], [], PHOTOS, NOW).reviews;
+    expect(review?.photos.map((item) => item.src)).toEqual([`${PHOTOS}/b`, `${PHOTOS}/a`]);
   });
 
   it("gives the reviewer's photo when one is picked", () => {

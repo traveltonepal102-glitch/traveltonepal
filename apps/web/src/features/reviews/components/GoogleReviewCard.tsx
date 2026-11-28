@@ -6,6 +6,7 @@ import { reviewMeta } from "../reviewRows";
 import type { Review } from "../types";
 import { ReadReviewLink } from "./ReadReviewLink";
 import { ReviewerAvatar } from "./ReviewerAvatar";
+import { ReviewPhotos } from "./ReviewPhotos";
 
 const STAR_COUNT = 5;
 
@@ -14,7 +15,7 @@ const GOOGLE_STAR = "text-[#fbbc04]";
 
 /**
  * One review laid out the way Google shows it: the reviewer (photo or initial) with the review site's mark, the
- * stars and how long ago, then the text (five lines at most) and "Read more" on the review site.
+ * stars and how long ago, then the text (five lines at most), the photos posted with it, and "Read more" on the review site.
  */
 export const GoogleReviewCard = ({ review }: { review: Review }) => {
   const meta = reviewMeta(review);
@@ -51,6 +52,7 @@ export const GoogleReviewCard = ({ review }: { review: Review }) => {
       <blockquote cite={review.url} className="m-0 line-clamp-5 text-body-sm text-text">
         {review.quote}
       </blockquote>
+      <ReviewPhotos photos={review.photos} reviewer={review.name} />
       <div className="mt-auto">
         <ReadReviewLink url={review.url} source={review.source} reviewer={review.name} />
       </div>

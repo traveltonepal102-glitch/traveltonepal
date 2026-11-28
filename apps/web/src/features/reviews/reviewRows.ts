@@ -1,3 +1,5 @@
+import { readReviewPhotos } from "@ttn/site-data/reviewPhotos";
+
 import { coverImage } from "@/lib/images";
 import type { WebReviewRatingRow, WebReviewRow } from "@/lib/supabase/database.types";
 
@@ -42,6 +44,7 @@ export const toReview = (row: WebReviewRow, photosBaseUrl: string, now: Date): R
   url: row.url,
   age: reviewAge(row.reviewed_on, now),
   photo: reviewerPhoto(row, photosBaseUrl),
+  photos: readReviewPhotos(row.photos, photosBaseUrl, row.reviewer_name.trim()),
 });
 
 /** Newest first; the overall rating of the first review site that has one (a link only when it is secure). */

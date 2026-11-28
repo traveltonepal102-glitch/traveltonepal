@@ -2,7 +2,6 @@ import { getEmailUrl, getWhatsAppUrl, isContactRedirect, mailtoUrl, whatsAppChat
 import { describe, expect, it } from "vitest";
 
 import { MAX_REQUESTS_LENGTH, buildDateCheckMessage, buildTrekRequestMessage, trekRequestSchema } from "./requestMessage";
-import { trekPageReviews } from "./reviews";
 
 const request = {
   trekName: "Langtang Valley Trek",
@@ -94,20 +93,5 @@ describe("contact links", () => {
     expect(isContactRedirect("/emails")).toBe(false);
     expect(isContactRedirect("/whatsapp-groups")).toBe(false);
     expect(isContactRedirect("/contact")).toBe(false);
-  });
-});
-
-describe("trekPageReviews", () => {
-  const NONE = { reviews: [], rating: null };
-  const review = (id: string, trekSlug?: string) => ({ id, trekSlug, quote: "Great.", name: "Anna", country: "", source: "Google" as const, url: `https://maps.app.goo.gl/${id}`, age: "a week ago" });
-
-  it("shows placeholders only in development while there are no chosen reviews", () => {
-    expect(trekPageReviews(NONE, "langtang-valley", true).length).toBeGreaterThan(0);
-    expect(trekPageReviews(NONE, "langtang-valley", false)).toEqual([]);
-  });
-
-  it("shows only this trek's reviews", () => {
-    const published = { reviews: [review("a", "langtang-valley"), review("b", "everest-base-camp"), review("c")], rating: null };
-    expect(trekPageReviews(published, "langtang-valley", false).map((item) => item.id)).toEqual(["a"]);
   });
 });

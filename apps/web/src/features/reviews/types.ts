@@ -25,6 +25,8 @@ export type Review = {
   age: string;
   /** The reviewer's photo; without one, the card shows their initial. */
   photo?: SiteImageSource;
+  /** The photos the reviewer posted with the review (the admin's "Photos from the review"), in order; [] for none. */
+  photos: SiteImageSource[];
 };
 
 /** The agency's overall rating on a public review site. */
