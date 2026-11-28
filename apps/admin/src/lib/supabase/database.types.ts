@@ -515,6 +515,8 @@ type ArticleTranslationRow = {
   help_message: string;
   /** Jan–Dec: [{ onTheTrail, crowds }], or [] */
   month_notes: Json;
+  /** Minutes to read the intro and the sections at 200 words a minute; kept by triggers (article_read_minutes), never written by the admin. */
+  read_minutes: number;
   updated_at: string;
 };
 
