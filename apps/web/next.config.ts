@@ -40,6 +40,9 @@ const nextConfig: NextConfig = {
     inlineCss: false,
     staticGenerationMaxConcurrency: 2,
     staticGenerationMinPagesPerWorker: 1000,
+    // One build worker: without it Next starts one per CPU, each reading every page's data again on its own, and
+    // several websites building at once timed the database out (2026-11-28). The pages above only queue up.
+    cpus: 1,
     staticGenerationRetryCount: 3,
   },
   turbopack: {
