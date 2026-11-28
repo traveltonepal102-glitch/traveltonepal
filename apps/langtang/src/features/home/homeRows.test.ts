@@ -28,6 +28,15 @@ describe("reviews", () => {
     expect(shown.map((item) => item.id)).not.toContain("2026-01-01");
   });
 
+  it("keeps the photos posted with a review in order, leaving out a broken one and reading none from an older view", () => {
+    const photo = (id: string) => ({ cover_id: id, cover_width: 1200, cover_height: 900, cover_variant_widths: [400, 800], cover_file_name: `kyanjin-${id}`, cover_placeholder: "", cover_place: "Kyanjin Gompa", cover_alt_text: "", cover_caption: "" });
+    const row = { ...review("Anna", "2026-10-01"), photos: [photo("b"), { cover_id: "broken" }, photo("a")] } as WebReviewRow;
+    const [shown] = toHomeReviews([row], "https://photos", new Date("2026-11-01T00:00:00Z"));
+    expect(shown?.photos.map((item) => item.src)).toEqual(["https://photos/b", "https://photos/a"]);
+    expect(shown?.photos[0]).toMatchObject({ fileName: "kyanjin-b", variantWidths: [400, 800] });
+    expect(toHomeReviews([review("Old", "2026-10-01")], "https://photos", new Date("2026-11-01T00:00:00Z"))[0]?.photos).toEqual([]);
+  });
+
   it("takes the rating from Google only", () => {
     expect(toHomeRating([{ source: "tripadvisor", rating: 4.2, review_count: 3, profile_url: "" }])).toBeNull();
     expect(toHomeRating([{ source: "google", rating: 4.9, review_count: 37, profile_url: "https://g" }])).toEqual({ rating: 4.9, count: 37, profileUrl: "https://g" });

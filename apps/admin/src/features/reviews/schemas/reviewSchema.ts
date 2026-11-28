@@ -51,6 +51,7 @@ export const reviewSchema = z.object({
   trekId: optionalId("Pick the trek from the list."),
   isShown: isOn,
   photoId: optionalId("Upload the photo again."),
+  photoIds: z.array(z.uuid("Choose the photos again.")).max(LIMIT.photos, `Choose ${LIMIT.photos} photos or fewer.`),
 }) satisfies z.ZodType<ReviewValues, unknown>;
 
 /** The review form's FormData as the schema expects it. */
@@ -66,6 +67,7 @@ export const readReviewForm = (formData: FormData) => ({
   trekId: readText(formData, "trekId"),
   isShown: readText(formData, "isShown"),
   photoId: readText(formData, "photoId"),
+  photoIds: formData.getAll("photoIds").flatMap((value) => (typeof value === "string" && value ? [value] : [])),
 });
 
 /** "4.9" or "4,9" → 4.9; one decimal, 1.0–5.0, as review sites show it. */

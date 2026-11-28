@@ -622,6 +622,9 @@ type TrekDayTranslationRow = {
 
 type TrekPhotoRow = { trek_id: string; photo_id: string; position: number };
 
+/** A photo the reviewer posted with the review (0–9, in order); written only through save_review's photo_ids. */
+type ReviewPhotoRow = { review_id: string; photo_id: string; position: number };
+
 /** A foreign key to another table's id, as supabase-js expects it in Relationships. */
 type Fk<Name extends string, Column extends string, Table extends string> = {
   foreignKeyName: Name;
@@ -879,6 +882,12 @@ export type Database = {
         Insert: Partial<ReviewRow> & Pick<ReviewRow, "url" | "reviewer_name" | "rating" | "quote" | "reviewed_on">;
         Update: Partial<ReviewRow>;
         Relationships: [Fk<"reviews_trek_id_fkey", "trek_id", "treks">, Fk<"reviews_photo_id_fkey", "photo_id", "photos">];
+      };
+      review_photos: {
+        Row: ReviewPhotoRow;
+        Insert: ReviewPhotoRow;
+        Update: Partial<ReviewPhotoRow>;
+        Relationships: [Fk<"review_photos_review_id_fkey", "review_id", "reviews">, Fk<"review_photos_photo_id_fkey", "photo_id", "photos">];
       };
       adventure_section: {
         Row: AdventureSectionRow;

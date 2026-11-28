@@ -1,14 +1,17 @@
 import { ClampedText } from "@/components/shared/ClampedText";
+import { GoogleLogo } from "@/components/ui/GoogleLogo";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 
 import type { HomeReview } from "../types";
+import { ReviewPhotos } from "./ReviewPhotos";
 
 const SITE_NAMES = { google: "Google", tripadvisor: "Tripadvisor" } as const;
 
 /**
  * One review (design: Home, a review card on a fur hairline): the reviewer's photo (else their initial), name, stars and
- * when; the words as they were written, folded after four lines; where it was written, linking to the original.
+ * when; the words as they were written, folded after four lines; the photos they posted with it; and "Read on Google",
+ * the review itself on Google (its link from the admin, in a new tab).
  */
 export const ReviewCard = ({ review }: { review: HomeReview }) => (
   <li className="flex flex-col gap-2.5 rounded-[10px] border border-solid border-fur p-4">
@@ -31,13 +34,19 @@ export const ReviewCard = ({ review }: { review: HomeReview }) => (
     <ClampedText lines={4} className="text-sm leading-[1.6] text-muted">
       <blockquote className="m-0">“{review.text}”</blockquote>
     </ClampedText>
-    {review.url ? (
-      <a href={review.url} target="_blank" rel="noopener noreferrer" className="mt-auto flex justify-between text-xs font-medium text-glacier-deep no-underline">
-        <span>{SITE_NAMES[review.source]} review</span>
-        <span className="font-bold text-muted">{review.source === "google" ? "G" : "T"}</span>
+    <ReviewPhotos photos={review.photos} reviewerName={review.name} />
+    <div className="mt-auto flex items-center justify-between gap-3 border-0 border-t border-solid border-sand pt-2.5">
+      <a
+        href={review.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Read ${review.name}'s review on ${SITE_NAMES[review.source]} (opens in a new tab)`}
+        className="inline-flex min-h-8 items-center gap-1.5 text-[13px] font-bold text-glacier-deep no-underline hover:underline"
+      >
+        Read on {SITE_NAMES[review.source]}
+        <TrailIcon name="external" size={14} />
       </a>
-    ) : (
-      <p className="mt-auto text-xs font-medium text-glacier-deep">{SITE_NAMES[review.source]} review</p>
-    )}
+      {review.source === "google" && <GoogleLogo size={18} />}
+    </div>
   </li>
 );

@@ -14,6 +14,7 @@ import { SideDrawer } from "@/components/ui/SideDrawer";
 import { REVIEWS_PATH } from "../../constants";
 import type { Review, ReviewTrekOption, ReviewValues } from "../../types";
 import { ReviewPlacementFields, ReviewTextFields } from "./ReviewFields";
+import { ReviewPhotosField } from "./ReviewPhotosField";
 
 type ReviewPanelProps = {
   /** saveReview bound to this review's id (null for a new review). */
@@ -60,6 +61,7 @@ export const ReviewPanel = ({ action, review, values, treks, removeAction }: Rev
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-5 max-tablet:px-5">
           {form.state.status === "error" && <FormAlert message={form.state.message} />}
           <ReviewTextFields values={values} photo={review?.photo ?? null} errors={form.errors} onEdit={form.markDirty} />
+          <ReviewPhotosField initial={review?.photos ?? []} reviewerName={values.reviewerName} error={form.errors.photoIds} onEdit={form.markDirty} />
           <ReviewPlacementFields values={values} treks={treks} errors={form.errors} />
         </div>
 

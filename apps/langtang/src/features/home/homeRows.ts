@@ -1,5 +1,6 @@
 import { coverImage } from "@ttn/site-data/images";
 import type { WebReviewRatingRow, WebReviewRow, WebSitePageRow, WebTravelGuideRow } from "@ttn/site-data/database.types";
+import { readReviewPhotos } from "@ttn/site-data/reviewPhotos";
 import { reviewAge } from "@ttn/site-data/reviewAge";
 import { firstText } from "@ttn/site-data/rowText";
 
@@ -45,6 +46,7 @@ export const toHomeReviews = (rows: readonly WebReviewRow[], photosBaseUrl: stri
       photo: row.photo_id && row.photo_variant_widths?.length
         ? { src: `${photosBaseUrl}/${row.photo_id}`, alt: "", variantWidths: row.photo_variant_widths, fileName: row.photo_file_name ?? undefined, placeholder: row.photo_placeholder ?? undefined }
         : undefined,
+      photos: readReviewPhotos(row.photos, photosBaseUrl, row.reviewer_name),
     }));
 
 /** Google's overall rating as typed in the admin, never one worked out from the chosen reviews. */

@@ -1,16 +1,10 @@
 "use client";
 
-import Link from "next/link";
-
-import { bookButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { formatUsdCode } from "@/lib/format";
 
-import { bookingHref } from "../bookingLink";
 import { useBooking } from "./BookingContext";
 import { SECTION_IDS } from "./sectionIds";
-
-/* The price card's two client parts (a "parts" file): the rest of the card is drawn on the server (PriceCard). */
 
 /**
  * The price card's top (design: the sticky card): the price per person for the group chosen, "See cost inclusion", and
@@ -60,16 +54,5 @@ export const PriceTiers = ({ hasInclusions }: { hasInclusions: boolean }) => {
         </ul>
       </div>
     </>
-  );
-};
-
-/** "Book this trek" to the booking page with the group (and the day, once picked) already chosen. */
-export const BookTrekLink = ({ trekSlug, trekName }: { trekSlug: string; trekName: string }) => {
-  const { prices, chosenIndex, startDate } = useBooking();
-  const chosen = prices[chosenIndex];
-  return (
-    <Link href={bookingHref({ trekSlug, groupIndex: chosenIndex, startDate })} aria-label={chosen ? `Book the ${trekName} for ${chosen.label}` : undefined} className={`${bookButton} mt-4 w-full`}>
-      Book this trek
-    </Link>
   );
 };

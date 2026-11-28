@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { readRatingsForm, reviewSchema } from "./reviewSchema";
+import { readRatingsForm, readReviewForm, reviewSchema } from "./reviewSchema";
 
 const FORM = {
   source: "google",
@@ -14,6 +14,7 @@ const FORM = {
   trekId: "",
   isShown: "on",
   photoId: "",
+  photoIds: [] as string[],
 };
 
 const formData = (fields: Record<string, string>) => {
@@ -43,6 +44,21 @@ describe("reviewSchema", () => {
     const photoId = "11111111-1111-4111-8111-111111111111";
     expect(reviewSchema.parse({ ...FORM, photoId }).photoId).toBe(photoId);
     expect(reviewSchema.safeParse({ ...FORM, photoId: "not-an-id" }).success).toBe(false);
+  });
+
+  it("keeps the photos posted with the review in order, up to ten real ids", () => {
+    const ids = Array.from({ length: 11 }, (_, index) => `11111111-1111-4111-8111-${String(index).padStart(12, "0")}`);
+    expect(reviewSchema.parse({ ...FORM, photoIds: ids.slice(0, 3) }).photoIds).toEqual(ids.slice(0, 3));
+    expect(reviewSchema.safeParse({ ...FORM, photoIds: ids }).success).toBe(false);
+    expect(reviewSchema.safeParse({ ...FORM, photoIds: ["not-an-id"] }).success).toBe(false);
+  });
+
+  it("reads every photo field of the form, in order, and none as none", () => {
+    const data = new FormData();
+    data.append("photoIds", "b");
+    data.append("photoIds", "a");
+    expect(readReviewForm(data).photoIds).toEqual(["b", "a"]);
+    expect(readReviewForm(new FormData()).photoIds).toEqual([]);
   });
 
   it("keeps a review hidden when the switch is off", () => {

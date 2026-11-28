@@ -17,11 +17,13 @@ export const listReviews = async (siteId: string): Promise<Review[]> => {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("reviews")
-    .select(`*, photo:photos!reviews_photo_id_fkey(${PHOTO_COLUMNS})`)
+    .select(`*, photo:photos!reviews_photo_id_fkey(${PHOTO_COLUMNS}), review_photos(position, photo:photos!review_photos_photo_id_fkey(${PHOTO_COLUMNS}))`)
     .eq("site_id", siteId)
     .order("reviewed_on", { ascending: false });
   if (error) throw new Error(`Could not load reviews: ${error.message}`);
-  return data.map((row) => ({
+  return data.map((row) => {
+    const photos = row.review_photos.toSorted((a, b) => a.position - b.position).flatMap((item) => (item.photo ? [toPhoto(item.photo)] : []));
+    return {
     id: row.id,
     updatedAt: row.updated_at,
     source: row.source,
@@ -36,7 +38,10 @@ export const listReviews = async (siteId: string): Promise<Review[]> => {
     isShown: row.is_shown,
     photoId: row.photo_id,
     photo: row.photo ? toPhoto(row.photo) : null,
-  }));
+    photoIds: photos.map((photo) => photo.id),
+    photos,
+    };
+  });
 };
 
 /** The website's treks a review can be about, A–Z (any status: a review of a hidden trek shows as a review of the company). */
@@ -69,6 +74,7 @@ export const saveReview = async (values: ReviewValues, reviewId: string | null, 
       trek_id: values.trekId ?? "",
       is_shown: values.isShown,
       photo_id: values.photoId ?? "",
+      photo_ids: values.photoIds,
     },
   });
   if (!error) return { ok: true, reviewId: data };

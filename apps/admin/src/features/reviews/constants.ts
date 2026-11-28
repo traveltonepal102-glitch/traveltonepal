@@ -22,6 +22,8 @@ export const REVIEW_LIMITS = {
   country: 60,
   title: 120,
   quote: 1500,
+  /** Photos posted with the review (the database takes positions 0–9). */
+  photos: 10,
 } as const;
 
 export const REVIEW_SOURCE_VALUES = ["google", "tripadvisor"] as const;
@@ -46,4 +48,5 @@ export const EMPTY_REVIEW_VALUES: ReviewValues = {
   trekId: null,
   isShown: true,
   photoId: null,
+  photoIds: [],
 };

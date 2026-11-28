@@ -11,6 +11,7 @@ const review = (id: string, overrides: Partial<Review> = {}): Review => ({
   id,
   updatedAt: "2026-10-27T00:00:00Z",
   photo: null,
+  photos: [],
   url: `https://maps.app.goo.gl/${id}`,
   reviewerName: "Anna",
   quote: "Great guide and teahouses.",

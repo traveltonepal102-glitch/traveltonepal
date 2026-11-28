@@ -3,7 +3,7 @@ import { SiteImage } from "@/components/ui/SiteImage";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
 
 import type { HomeCompany, HomeTrek } from "../types";
-import { BookTrekLink, PriceTiers } from "./PriceCardParts";
+import { PriceTiers } from "./PriceTiers";
 
 /** The number fits on one line beside the app's name: smaller words, less padding. */
 const DIRECT = "w-full px-3! text-sm! whitespace-nowrap";
@@ -15,8 +15,9 @@ const cityOf = (address: string) => address.split(",").map((part) => part.trim()
 
 /**
  * The card beside the sections (design: the sticky price card): the price for the group chosen and the groups, the
- * founder to speak to, "Book this trek", then email, WhatsApp and Viber with the number (each left out while blank in
- * Site settings). It stays in view on wide screens, under the tabs bar; below 1100px it comes before the sections.
+ * founder to speak to, then email, WhatsApp and Viber with the number (each left out while blank in Site settings);
+ * booking is "Book now" in the tabs bar (SectionTabs) and the phone bar. It stays in view on wide screens, under the tabs
+ * bar; below 1100px it comes before the sections.
  */
 export const PriceCard = async ({ trek, founder }: PriceCardProps) => {
   const { email, phoneDigits, phoneDisplay, officeAddress } = await getSiteSettings();
@@ -43,8 +44,7 @@ export const PriceCard = async ({ trek, founder }: PriceCardProps) => {
             </div>
           </>
         )}
-        <BookTrekLink trekSlug={trek.slug} trekName={trek.name} />
-        <div className="mt-2.5 flex flex-col gap-2.5">
+        <div className="mt-4 flex flex-col gap-2.5">
           <EmailLink email={email} subject={`The ${trek.name}`} className="w-full">
             Inquire by email
           </EmailLink>

@@ -24,9 +24,11 @@ export type ReviewValues = {
   isShown: boolean;
   /** The reviewer's photo in the photo library; null: the website shows their initial. */
   photoId: string | null;
+  /** The photos the reviewer posted with the review, in order (up to REVIEW_LIMITS.photos); shown under the words. */
+  photoIds: string[];
 };
 
-export type Review = ReviewValues & { id: string; updatedAt: string; photo: Photo | null };
+export type Review = ReviewValues & { id: string; updatedAt: string; photo: Photo | null; photos: Photo[] };
 
 /** A trek a review can be about. */
 export type ReviewTrekOption = { id: string; name: string };

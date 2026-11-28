@@ -472,6 +472,8 @@ export type WebReviewRow = {
   photo_variant_widths: number[] | null;
   photo_file_name?: string | null;
   photo_placeholder: string | null;
+  /** The photos the reviewer posted, in order: [{ cover_id, cover_variant_widths, … }] (readCoverPhoto); [] for none. Missing before 2026-11-28. */
+  photos?: unknown;
 };
 
 /** The overall rating on a review site, as typed in the admin, with the profile from Site settings. */

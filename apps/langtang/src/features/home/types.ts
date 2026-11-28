@@ -151,7 +151,8 @@ export type HomeTrekCard = {
   href: string;
 };
 
-export type HomeReview = { id: string; source: "google" | "tripadvisor"; name: string; when: string; rating: number; text: string; url: string; photo?: SiteImageSource };
+/** `photo`: the reviewer's own; `photos`: what they posted with the review (the admin's "Photos from the review"). */
+export type HomeReview = { id: string; source: "google" | "tripadvisor"; name: string; when: string; rating: number; text: string; url: string; photo?: SiteImageSource; photos: SiteImageSource[] };
 
 export type HomeRating = { rating: number; count: number; profileUrl: string };
 
