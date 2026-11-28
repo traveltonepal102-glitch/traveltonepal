@@ -97,6 +97,11 @@ html:has(dialog:modal) {
   overflow: hidden;
 }
 
+/* On a trek page the tabs bar stays at the top (SectionTabs, 60px): a link to a block stops below it, not under it. */
+html:has([data-section-tabs]) {
+  scroll-padding-top: 76px;
+}
+
 dialog:modal {
   overscroll-behavior: contain;
 }

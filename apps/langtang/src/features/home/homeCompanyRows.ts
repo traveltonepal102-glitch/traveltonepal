@@ -1,3 +1,4 @@
+import { titledList } from "@ttn/site-data/aboutRows";
 import { coverImage } from "@ttn/site-data/images";
 import type { WebAdventureRow, WebAdventureSectionRow, WebSitePageRow } from "@ttn/site-data/database.types";
 import { readPoints } from "@ttn/site-data/trekPageJson";
@@ -19,6 +20,7 @@ export const toHomeCompany = (about: WebSitePageRow | null, photosBaseUrl: strin
 
   return {
     storyTeaser: textOf(content, "storyTeaser"),
+    goals: titledList(content && typeof content === "object" && "goals" in content ? content.goals : []).flatMap((goal) => goal.title.trim() || []),
     founder: name
       ? {
           name,

@@ -8,7 +8,7 @@ const BASE_Y = 240;
 const TOP_Y = 50;
 const LEFT = 60;
 /** Each point needs about this much room for its labels: a long trek's chart scrolls sideways on a phone. */
-const POINT_ROOM = 95;
+const POINT_ROOM = 70;
 
 /**
  * The itinerary's altitude profile (design: Home, the chart on mist): the nights and high points as orange dots on a

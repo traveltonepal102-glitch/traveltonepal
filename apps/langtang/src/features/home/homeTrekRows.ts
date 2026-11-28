@@ -13,6 +13,7 @@ import { ROUTES, pagePath } from "@/lib/routes";
 import { toHomeFieldGuide, toHomeGuideTeam, toHomeMeals, toHomeRouteMap } from "./homeTrekExtras";
 import { topPlaceOf } from "./topPlace";
 import { trailIconOf } from "./trailIconOf";
+import { toHomeTrekTop } from "./trekTop";
 import type { HomeFact, HomeSectionKey, HomeTrek, HomeTrekCard } from "./types";
 
 const DIFFICULTY: Record<WebTrekRow["difficulty"], string> = { easy: "Easy", moderate: "Moderate", challenging: "Challenging", strenuous: "Strenuous" };
@@ -72,22 +73,25 @@ const toFacts = (summary: WebTrekRow, page: WebTrekPageRow): HomeFact[] => {
 /** The trek editor's order, kept to the sections this design has, that have something to show and the trek doesn't hide. */
 const toSections = (page: WebTrekPageRow, trek: Omit<HomeTrek, "sections">): HomeSectionKey[] => {
   const shows = (section: string) => !page.hidden_shared_sections.includes(section);
-  const hasContent: Partial<Record<string, boolean>> = {
-    intro: !isRichTextEmpty(trek.intro.body),
-    highlights: trek.highlights.points.length > 0,
+  const hasContent: Partial<Record<HomeSectionKey, boolean>> = {
+    intro: !isRichTextEmpty(trek.intro.body) || trek.highlights.points.length > 0,
+    founder: shows("founder"),
+    consultation: shows("consultation"),
     suitability: trek.suitability.points.length > 0,
     itinerary: trek.itinerary.days.length > 0,
     guides: trek.guides.team.length > 0,
     inclusions: trek.inclusions.included.length + trek.inclusions.excluded.length > 0,
-    route_map: trek.routeMap !== null,
-    pricing: trek.pricing.prices.length > 0 || trek.months !== null,
+    // The map card also holds the altitude profile and photos from the trail: shown with a map or a day-by-day plan.
+    route_map: trek.routeMap !== null || trek.itinerary.days.length > 1,
+    // The price is the card beside the sections; this block is the best months.
+    pricing: trek.months !== null,
     reviews: shows("reviews"),
-    packing: trek.packing.groups.length > 0,
-    field_guide: trek.fieldGuide.topics.length > 0,
+    field_guide: trek.fieldGuide.topics.length > 0 || trek.packing.groups.length > 0,
     faq: trek.faq.items.length > 0,
+    similar: shows("similar"),
     booking_cta: shows("booking_cta"),
   };
-  return orderTrekSections(page.section_order ?? []).flatMap((section) => (hasContent[section] ? [section as HomeSectionKey] : []));
+  return orderTrekSections(page.section_order ?? []).flatMap((section) => (hasContent[section as HomeSectionKey] ? [section as HomeSectionKey] : []));
 };
 
 export type HomeTrekSource = { summary: WebTrekRow; page: WebTrekPageRow; photos: readonly WebTrekPhotoRow[]; guides: readonly WebTrekGuideRow[] };
@@ -125,14 +129,15 @@ export const toHomeTrek = ({ summary, page, photos, guides }: HomeTrekSource, ph
     place: firstText(page.protected_area, summary.region_name) ?? "",
     photos: toPhotos(summary, photos, photosBaseUrl),
     facts: toFacts(summary, page),
+    top: toHomeTrekTop(summary, page, days),
     pdfMapUrl,
     intro: { heading: firstText(page.intro_heading, page.overview_heading) ?? `About the ${shortName}`, body: toRichTextDoc(page.introduction), photo: introPhoto ? coverImage(introPhoto, photosBaseUrl, shortName) : undefined },
     highlights: { heading: firstText(page.highlights_heading) ?? "What you’ll remember", points: readPoints(page.highlights) },
     suitability: { heading: firstText(page.suitability_heading) ?? `Is the ${shortName} for you?`, intro: page.suitability_intro.trim(), points: readPoints(page.suitability_points) },
-    itinerary: { heading: `${days.length}-day ${firstText(page.itinerary_heading) ?? "day-by-day itinerary"}`, intro: toRichTextDoc(page.itinerary_intro), days, showsCustomization: !page.hidden_shared_sections.includes("customization") },
+    itinerary: { heading: `${days.length}-day ${firstText(page.itinerary_heading) ?? "itinerary, night by night"}`, intro: toRichTextDoc(page.itinerary_intro), days, showsCustomization: !page.hidden_shared_sections.includes("customization") },
     pricing: { heading: firstText(page.pricing_heading) ?? "Prices for your group", intro: page.pricing_intro.trim(), prices },
-    guides: { heading: firstText(page.guides_heading) ?? "Meet your trek guide", intro: page.guides_intro.trim(), team: toHomeGuideTeam(guides, summary.region_name, photosBaseUrl) },
-    inclusions: { heading: firstText(page.inclusions_heading) ?? "What’s included", included: readPoints(page.included), excluded: readPoints(page.excluded) },
+    guides: { heading: firstText(page.guides_heading) ?? "Who walks with you", intro: page.guides_intro.trim(), team: toHomeGuideTeam(guides, summary.region_name, photosBaseUrl) },
+    inclusions: { heading: firstText(page.inclusions_heading) ?? "What the price covers", included: readPoints(page.included), excluded: readPoints(page.excluded) },
     meals: page.hidden_shared_sections.includes("meals") ? null : toHomeMeals(page),
     routeMap: toHomeRouteMap(page, { pdfUrl: pdfMapUrl, gpxUrl }, shortName),
     months: ratings && { heading: `Best months for the ${shortName}`, line: toRichTextDoc(page.months_line), ratings },

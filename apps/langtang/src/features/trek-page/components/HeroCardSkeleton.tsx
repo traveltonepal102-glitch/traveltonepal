@@ -1,30 +1,30 @@
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
 
-const PILLS = [1, 2, 3, 4, 5] as const;
+const TIERS = [1, 2, 3, 4, 5] as const;
+const CONTACTS = ["bg-rust/30", "bg-whatsapp/30", "bg-viber/30"] as const;
 
-/** The hero's price card in outline (HeroPriceCard): the price, the group pills, the start date, its line and "Check my date". */
+/**
+ * The price card beside the sections in outline (PriceCard): the price, "See cost inclusion", the group rows on mist,
+ * the expert, "Book this trek" and the three ways to reach us. Before the sections below 1100px, as the card is.
+ */
 export const HeroCardSkeleton = () => (
-  <div className="flex flex-[0_1_380px] flex-col gap-3.5 rounded-lg bg-snow p-6 max-sm:p-5">
-    <div className="flex items-start justify-between gap-2.5">
-      <div className="flex flex-col gap-1.5">
-        <SkeletonBlock className="h-3.5 w-32 bg-line" />
-        <SkeletonBlock className="h-9 w-36 bg-field/60" />
-      </div>
-      <SkeletonBlock className="h-7 w-30 rounded-full bg-mist" />
+  <div className="card flex max-w-93 min-w-0 flex-[1_1_320px] flex-col p-6! max-[1099px]:order-first max-[1099px]:max-w-none">
+    <SkeletonBlock className="mx-auto h-10 w-52 bg-line" />
+    <SkeletonBlock className="mx-auto mt-3.5 h-3.5 w-40 bg-mist" />
+    <div className="mt-3.5 flex flex-col gap-4 rounded-[10px] bg-mist px-4 pt-3.5 pb-4">
+      <SkeletonBlock className="h-4.5 w-full bg-glacier/40" />
+      {TIERS.map((tier) => (
+        <SkeletonBlock key={tier} className="h-5 w-full bg-glacier/25" />
+      ))}
     </div>
-    <div className="flex flex-col gap-1.5">
-      <SkeletonBlock className="h-3.5 w-28 bg-line" />
-      <div className="grid grid-cols-5 gap-1">
-        {PILLS.map((pill) => (
-          <SkeletonBlock key={pill} className="h-11 rounded-full bg-line" />
-        ))}
-      </div>
+    <SkeletonBlock className="mt-5 h-3.5 w-32 bg-sand" />
+    <div className="mt-2.5 flex items-center gap-3.5">
+      <SkeletonBlock className="size-13 rounded-full bg-sand" />
+      <SkeletonBlock className="h-9 w-28 bg-sand" />
     </div>
-    <div className="flex flex-col gap-1.5">
-      <SkeletonBlock className="h-3.5 w-20 bg-line" />
-      <SkeletonBlock className="h-11.5 w-full rounded-sm bg-sand" />
-    </div>
-    <SkeletonBlock className="h-4 w-4/5 bg-line" />
-    <SkeletonBlock className="h-12.5 w-full bg-rust/30" />
+    <SkeletonBlock className="mt-4 h-12.5 w-full rounded-full bg-panda/40" />
+    {CONTACTS.map((tone) => (
+      <SkeletonBlock key={tone} className={`mt-2.5 h-12.5 w-full ${tone}`} />
+    ))}
   </div>
 );

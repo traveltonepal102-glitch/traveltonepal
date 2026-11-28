@@ -13,8 +13,13 @@ describe("the company's words on the home page", () => {
     expect(company.founder).toBeNull();
   });
 
+  it("takes the founder's goals' titles for the tiles under the story, leaving out one without a title", () => {
+    const goals = [{ title: " Fair pay for the trail team ", text: "Why" }, { title: "", text: "Only words" }];
+    expect(toHomeCompany(about({ content: { goals } }), "https://photos").goals).toEqual(["Fair pay for the trail team"]);
+  });
+
   it("says nothing when the page has no row", () => {
-    expect(toHomeCompany(null, "https://photos")).toEqual({ storyTeaser: "", founder: null, promisesHeading: "", promisesIntro: "", promises: [] });
+    expect(toHomeCompany(null, "https://photos")).toEqual({ storyTeaser: "", goals: [], founder: null, promisesHeading: "", promisesIntro: "", promises: [] });
   });
 
   it("gives the founder a photo only with its sizes", () => {

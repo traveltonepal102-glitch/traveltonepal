@@ -5,7 +5,8 @@
  * website comes from these tokens.
  */
 @theme {
-  /* The coat: big fills, highlights and icons. Text on it is ink (5.4:1); white only at 24px+ bold. */
+  /* The coat: big fills, highlights and icons. Text on it is ink (5.4:1); white only at 24px+ bold, except the orange
+     buttons (bookButton, pandaButton), which have white words by the user's choice on 2026-11-28 (3.5:1). */
   --color-panda: #de6528;
   --color-panda-deep: #c95a20;
   /* The text-safe orange: links, eyebrows and primary buttons on light grounds (4.9:1 on paper, white on it 5.3:1). */
@@ -40,8 +41,14 @@
   --color-line: #e6ddd0;
   --color-field: #d8ccbb;
   --color-error: #873526;
-  /* WhatsApp's own green, only for its logo's round mark. */
+  /* WhatsApp's and Viber's own colours, only for the buttons that open them (design: btn-wa with ink words, btn-vb with white). */
   --color-whatsapp: #25d366;
+  --color-whatsapp-deep: #1ebe5a;
+  --color-viber: #7360f2;
+  --color-viber-deep: #5f4bd8;
+  /* The green pill (design: "season open", the day's distance): leaf ground, leaf-ink words (7.3:1). */
+  --color-leaf: #eaf4e4;
+  --color-leaf-ink: #2f5d2a;
   /* Google's own blue, only for its "G". */
   --color-google: #4285f4;
   --color-focus: #2b6a8e;
@@ -126,4 +133,24 @@
 @utility tail-stripe {
   height: 6px;
   background: repeating-linear-gradient(90deg, var(--color-panda) 0 calc(100% / 9), var(--color-mahogany) calc(100% / 9) calc(200% / 9));
+}
+
+/* A white card with a hairline border (design: .card), the trip page's blocks. */
+@utility card {
+  background: var(--color-snow);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  padding: clamp(18px, 3vw, 28px);
+}
+
+/* A small rounded label (design: .pill): mist and glacier-deep unless the class names other colours. */
+@utility pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 700;
 }

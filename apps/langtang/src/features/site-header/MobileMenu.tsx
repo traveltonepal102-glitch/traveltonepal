@@ -12,7 +12,7 @@ import type { NavMenu } from "./types";
 type MobileMenuProps = {
   menus: readonly NavMenu[];
   links: readonly { href: string; label: string }[];
-  /** At the bottom of the panel: "Plan my trek" and the email button. */
+  /** At the bottom of the panel: the WhatsApp, Viber and email buttons. */
   children: ReactNode;
 };
 
@@ -22,8 +22,7 @@ const ROW = "flex min-h-13 w-full items-center justify-between gap-3 border-0 bo
 
 /**
  * The menu on phones and tablets: a button that opens the links in a panel from the right, over the dimmed page (a modal
- * dialog: focus stays in it, Escape closes it and focus goes back to the button). "Other treks" and "Blogs" fold open
- * one at a time. A link chosen, a tap beside the panel, or the screen growing wide enough for the full menu closes it.
+ * dialog: focus stays in it, Escape closes it and focus goes back to the button). "Treks" folds open. A link chosen, a tap beside the panel, or the screen growing wide enough for the full menu closes it.
  */
 export const MobileMenu = ({ menus, links, children }: MobileMenuProps) => {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -110,7 +109,7 @@ export const MobileMenu = ({ menus, links, children }: MobileMenuProps) => {
             </ul>
           </nav>
 
-          <div className="mt-auto flex flex-col gap-2.5">{children}</div>
+          <div className="mt-auto flex flex-wrap gap-2">{children}</div>
         </div>
         )}
       </dialog>

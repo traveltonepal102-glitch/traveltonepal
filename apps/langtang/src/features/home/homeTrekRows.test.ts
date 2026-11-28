@@ -73,6 +73,13 @@ const page = {
   distance_km: null,
   transport: "",
   guide_ratio: "",
+  current_season: "",
+  days_note: "",
+  grade: 0,
+  high_point: "",
+  optional_high_point: "",
+  optional_high_point_m: null,
+  photo_badges: [],
 } as unknown as WebTrekPageRow;
 
 const trek = (overrides: Partial<WebTrekPageRow> = {}, guides: readonly WebTrekGuideRow[] = []) => toHomeTrek({ summary, page: { ...page, ...overrides }, photos: [], guides }, "https://photos", "https://files");
@@ -82,12 +89,21 @@ describe("the home page's main trek", () => {
     // The editor's order first; a section missing from it comes back where it follows by default, full-width ones last.
     const { sections } = trek();
     expect(sections.indexOf("itinerary")).toBeLessThan(sections.indexOf("intro"));
-    expect(sections.slice(-2)).toEqual(["faq", "booking_cta"]);
+    expect(sections.slice(-3)).toEqual(["faq", "booking_cta", "similar"]);
+    // The highlights sit in the introduction's card and the packing list in "Useful info": no block of their own.
     expect(sections).not.toContain("highlights");
     expect(sections).not.toContain("packing");
     expect(sections).not.toContain("guides");
-    expect(sections).not.toContain("route_map");
     expect(sections).not.toContain("field_guide");
+  });
+
+  it("shows the trip map with a map or a day-by-day plan to draw the altitude profile from", () => {
+    expect(trek().sections).toContain("route_map");
+    expect(trek({ days: [{ title: "Arrive", altitude_m: 1400, description: doc("Welcome."), is_high_point: false }] }).sections).not.toContain("route_map");
+  });
+
+  it("shows the useful info with a field guide topic or a packing list", () => {
+    expect(trek({ packing_groups: [{ title: "Clothing", icon: "apparel", items: [{ title: "Down jacket" }] }] }).sections).toContain("field_guide");
   });
 
   it("passes on the lines under the packing list's and route map's headings as rich text, links kept", () => {
@@ -106,8 +122,8 @@ describe("the home page's main trek", () => {
   });
 
   it("shows the company's sections this design has unless the trek hides them, and never the ones it has no board for", () => {
-    for (const section of ["founder", "consultation", "why_book", "credentials", "booking_form"]) expect(trek().sections).not.toContain(section);
-    const shared = ["reviews", "booking_cta"] as const;
+    for (const section of ["why_book", "credentials", "booking_form"]) expect(trek().sections).not.toContain(section);
+    const shared = ["founder", "consultation", "reviews", "booking_cta", "similar"] as const;
     for (const section of shared) {
       expect(trek().sections).toContain(section);
       expect(trek({ hidden_shared_sections: [section] }).sections).not.toContain(section);
@@ -200,7 +216,7 @@ describe("the home page's main trek", () => {
   });
 
   it("puts the number of days before the itinerary's heading, as the trek editor expects", () => {
-    expect(trek().itinerary.heading).toBe("2-day day-by-day itinerary");
+    expect(trek().itinerary.heading).toBe("2-day itinerary, night by night");
     expect(trek({ itinerary_heading: "day-by-day route" }).itinerary.heading).toBe("2-day day-by-day route");
   });
 

@@ -25,7 +25,7 @@ export const GuideTrekCard = ({ trek }: { trek: HomeTrekCard }) => {
         <span className="font-display text-[22px] leading-tight font-bold">{trek.days ? `${trek.name} · ${formatDays(trek.days)}` : trek.name}</span>
         <span className="text-[15px] text-on-night-muted">{factsLine(trek)}</span>
       </span>
-      {trek.hasPage && <span className="inline-flex min-h-12 items-center rounded-md bg-panda px-5 font-bold text-ink">See the trek</span>}
+      {trek.hasPage && <span className="inline-flex min-h-12 items-center rounded-md bg-panda px-5 font-bold text-snow">See the trek</span>}
     </>
   );
   const box = "flex flex-wrap items-center gap-x-6 gap-y-4 rounded-lg bg-night p-4 text-snow no-underline";

@@ -28,7 +28,8 @@ export const trekPageJsonLd = ({ trek, seo }: TrekPageData) => {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl(ROUTES.home) },
-          { "@type": "ListItem", position: 2, name: trek.name, item: absoluteUrl(path) },
+          { "@type": "ListItem", position: 2, name: "Langtang treks", item: absoluteUrl(ROUTES.treks) },
+          { "@type": "ListItem", position: 3, name: trek.name, item: absoluteUrl(path) },
         ],
       },
     ],

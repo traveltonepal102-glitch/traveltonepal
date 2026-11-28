@@ -1,83 +1,74 @@
 import { PageLoading } from "@/components/shared/PageLoading";
-import { SkeletonHeading, SkeletonLines } from "@/components/shared/skeleton/SkeletonParts";
+import { SkeletonLines } from "@/components/shared/skeleton/SkeletonParts";
 import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
 
 import { HeroCardSkeleton } from "./HeroCardSkeleton";
 
-const FACTS = [1, 2, 3, 4, 5] as const;
-const HIGHLIGHTS = [1, 2, 3, 4] as const;
+const FACTS = ["w-44", "w-48", "w-64", "w-72", "w-80"] as const;
+const TABS = ["w-20", "w-22", "w-18", "w-22", "w-17", "w-10"] as const;
+const THUMBS = [1, 2, 3, 4, 5, 6] as const;
 
-/** The home page's H1 runs to two lines ("Langtang Valley Trek in 8 days"); another trek's headline to three, after its breadcrumb. */
+/** The home page's H1 is one line ("Langtang Valley Trek in 8 days"); another trek's headline runs to two. */
 const VARIANTS = {
-  home: { hasBreadcrumb: false, titleWidths: ["w-full", "w-3/5"] },
-  trek: { hasBreadcrumb: true, titleWidths: ["w-full", "w-11/12", "w-2/5"] },
+  home: { titleWidths: ["w-3/5"] },
+  trek: { titleWidths: ["w-full", "w-2/5"] },
 } as const;
 
 type TrekPageSkeletonProps = { variant: keyof typeof VARIANTS };
 
 /**
- * A trek page in outline, part for part at the real sizes (TrekHero, then the first bands of TrekSections): the night
- * hero with its words, buttons and price card, the key facts across its foot and the tail stripe, then the overview
- * with its photo and the highlight cards. `/[slug]` shows the trek variant for a travel guide too.
+ * A trek page in outline, part for part at the real sizes (TrekTop, SectionTabs, then TrekPageBody's two columns): the
+ * breadcrumb and season pill, the H1 at its line height and the facts row, the white tabs bar with "Book now", then
+ * the gallery with its thumbnails and the introduction's card beside the price card. `/[slug]` shows the trek variant
+ * for a travel guide too.
  */
-export const TrekPageSkeleton = ({ variant }: TrekPageSkeletonProps) => {
-  const { hasBreadcrumb, titleWidths } = VARIANTS[variant];
-  return (
-    <PageLoading>
-      <div className="bg-night">
-        <div className="wrap flex flex-wrap items-end justify-between gap-10 pt-[clamp(40px,9vw,120px)] pb-12">
-          <div className="flex max-w-160 flex-[1_1_480px] flex-col gap-5">
-            {hasBreadcrumb && <SkeletonBlock className="h-5 w-64 bg-white/15" />}
-            <SkeletonBlock className="h-4.5 w-56 bg-white/15" />
-            {/* The H1 at its real line height (42–72px on 0.98), then the intro's three lines (19px on 1.6). */}
-            <div className="flex flex-col">
-              {titleWidths.map((width) => (
-                <div key={width} className="flex h-[clamp(41px,5.5vw,70.6px)] items-center">
-                  <SkeletonBlock className={`h-[78%] bg-white/25 ${width}`} />
-                </div>
-              ))}
-            </div>
-            <div className="max-w-130">
-              <SkeletonLines count={3} tone="dark" size="lead" />
-            </div>
-            <div className="flex gap-3">
-              <SkeletonBlock className="h-12 w-46 bg-panda/40" />
-              <SkeletonBlock className="h-12 w-34 bg-white/15" />
-            </div>
+export const TrekPageSkeleton = ({ variant }: TrekPageSkeletonProps) => (
+  <PageLoading>
+    <div className="wrap pt-7">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <SkeletonBlock className="h-5 w-72 bg-line" />
+        <SkeletonBlock className="h-8 w-80 rounded-full bg-leaf" />
+      </div>
+      <div className="mt-5.5 flex flex-col">
+        {VARIANTS[variant].titleWidths.map((width) => (
+          <div key={width} className="flex h-[clamp(34.5px,4.75vw,49.7px)] items-center">
+            <SkeletonBlock className={`h-[78%] bg-line ${width}`} />
           </div>
-          <HeroCardSkeleton />
+        ))}
+      </div>
+      <div className="mt-4 flex flex-wrap gap-x-6.5 gap-y-2.5">
+        {FACTS.map((width) => (
+          <SkeletonBlock key={width} className={`h-5.25 bg-sand ${width}`} />
+        ))}
+      </div>
+    </div>
+    <div className="mt-5.5 border-0 border-y border-solid border-line bg-snow">
+      <div className="wrap flex h-14.5 items-center justify-between gap-6">
+        <div className="flex gap-6.5 overflow-hidden">
+          {TABS.map((width) => (
+            <SkeletonBlock key={width} className={`h-3.5 flex-none bg-sand ${width}`} />
+          ))}
         </div>
-        <div className="border-t border-solid border-white/14">
-          <div className="wrap grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-x-4">
-            {FACTS.map((fact) => (
-              <div key={fact} className="flex flex-col gap-1.5 py-4">
-                <SkeletonBlock className="h-3.5 w-20 bg-white/15" />
-                <SkeletonBlock className="h-5.5 w-28 bg-white/25" />
-              </div>
+        <SkeletonBlock className="h-10 w-32 flex-none rounded-full bg-panda/40" />
+      </div>
+    </div>
+    <div className="wrap flex flex-wrap items-start gap-7 pt-7 pb-[clamp(56px,8vw,96px)]">
+      <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
+        <div className="flex flex-col gap-2.5">
+          <SkeletonBlock className="aspect-[16/8.6] w-full rounded-md bg-night/15 max-sm:aspect-4/3" />
+          <div className="grid grid-cols-6 gap-2 max-[799px]:grid-cols-3">
+            {THUMBS.map((thumb) => (
+              <SkeletonBlock key={thumb} className="aspect-4/3 rounded-[8px] bg-mist" />
             ))}
           </div>
         </div>
-      </div>
-      <div aria-hidden="true" className="tail-stripe" />
-      <div className="bg-paper py-[clamp(56px,8vw,96px)]">
-        <div className="wrap flex flex-col gap-[clamp(56px,8vw,96px)]">
-          <div className="flex flex-wrap items-center gap-12">
-            <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-4.5">
-              <SkeletonHeading />
-              <SkeletonLines count={6} size="lead" />
-            </div>
-            <SkeletonBlock className="aspect-4/3 min-w-0 flex-[1_1_440px] rounded-lg bg-sand" />
-          </div>
-          <div className="flex flex-col gap-7">
-            <SkeletonHeading />
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-4">
-              {HIGHLIGHTS.map((card) => (
-                <SkeletonBlock key={card} className="min-h-85 rounded-lg bg-night/10" />
-              ))}
-            </div>
-          </div>
+        <div className="card flex flex-col gap-4">
+          <SkeletonBlock className="h-4 w-28 bg-sand" />
+          <SkeletonBlock className="h-7.5 w-3/4 bg-line" />
+          <SkeletonLines count={6} />
         </div>
       </div>
-    </PageLoading>
-  );
-};
+      <HeroCardSkeleton />
+    </div>
+  </PageLoading>
+);

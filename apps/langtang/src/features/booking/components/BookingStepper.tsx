@@ -1,3 +1,5 @@
+import { TrailIcon } from "@/components/ui/TrailIcon";
+
 import type { BookingStep } from "../hooks/useBookingFlow";
 
 const STEPS = ["Your trek", "Your details", "Review and send"] as const;
@@ -19,7 +21,7 @@ export const BookingStepper = ({ step }: { step: BookingStep }) => (
                 isDone ? "bg-panda text-ink" : isCurrent ? "bg-night text-snow" : "border-[1.5px] border-solid border-line bg-snow text-muted"
               }`}
             >
-              {isDone ? "✓" : number}
+              {isDone ? <TrailIcon name="check" size={16} className="stroke-3" /> : number}
             </span>
             <span className={`text-[15px] font-bold max-[599px]:sr-only ${isDone || isCurrent ? "text-ink" : "text-muted"}`}>{label}</span>
             {isDone && <span className="sr-only">(done)</span>}

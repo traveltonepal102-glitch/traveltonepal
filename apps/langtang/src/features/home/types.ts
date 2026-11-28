@@ -46,21 +46,45 @@ export type HomeFaqGroup = { title: string; icon: TrailIconName; items: HomeFaq[
 
 export type HomePackingGroup = { title: string; items: HomePoint[] };
 
-/** The trek's sections this design has (canvas "Trek Langtang Website", Home), in the order the trek editor set. */
+/**
+ * The trek's sections this design has (canvas "Trek Langtang Website", Home, the trip-page layout), in the order the
+ * trek editor set: the founder's story, the questions card, the best months (pricing: the price itself is the card
+ * beside the sections) and the other treks (similar) included. The highlights sit in the introduction's card and the
+ * packing list in "Useful info", so they have no block of their own.
+ */
 export type HomeSectionKey =
   | "intro"
-  | "highlights"
+  | "founder"
+  | "consultation"
   | "suitability"
-  | "pricing"
   | "itinerary"
-  | "route_map"
   | "inclusions"
-  | "packing"
-  | "guides"
   | "reviews"
+  | "guides"
+  | "route_map"
+  | "pricing"
   | "field_guide"
   | "faq"
+  | "similar"
   | "booking_cta";
+
+/** A label on the main photo (the trek editor's "Photo badges"), in the brand's colour or green. */
+export type HomeBadge = { label: string; icon: TrailIconName; tone: "brand" | "green" };
+
+/** The facts under the trek's title (design: the title block): each left out while the trek editor leaves it blank. */
+export type HomeTrekTop = {
+  /** "2026/2027": the season the trek editor says is open. */
+  season: string;
+  /** "Moderate (grade 3 of 5)". */
+  grade: string;
+  /** "8 days (Kathmandu return)". */
+  daysText: string;
+  /** "4,984 m (Tserko Ri)": the higher of the high point and the optional one. */
+  maxAltitude: string;
+  /** "Kathmandu → Thulosyabru → Kyanjin Gompa": the start and finish, then the highest night. */
+  route: string;
+  badges: HomeBadge[];
+};
 
 export type HomeTrekGuide = {
   id: string;
@@ -76,7 +100,8 @@ export type HomeTrekGuide = {
   photo?: SiteImageSource;
 };
 
-export type HomeFieldTopic = { title: string; icon: TrailIconName; body: RichTextDoc; note?: string; photo?: SiteImageSource };
+/** `label`: the short word beside its title in "Useful info" (Food, Lodges, Permits…), from its icon. */
+export type HomeFieldTopic = { title: string; label: string; icon: TrailIconName; body: RichTextDoc; note?: string; photo?: SiteImageSource };
 
 /** The website's main trek, shown in full on the home page. */
 export type HomeTrek = {
@@ -88,6 +113,7 @@ export type HomeTrek = {
   place: string;
   photos: SiteImageSource[];
   facts: HomeFact[];
+  top: HomeTrekTop;
   sections: HomeSectionKey[];
   pdfMapUrl?: string;
   /** photo: the one chosen in the trek editor for beside the introduction; none = the page's default. */
@@ -134,6 +160,8 @@ export type HomeGuide = { slug: string; title: string; text: string; topic: stri
 /** What the trek sections say about the company, from Pages › About. */
 export type HomeCompany = {
   storyTeaser: string;
+  /** The founder's goals' titles (Pages › About), the three tiles under the story. */
+  goals: string[];
   founder: { name: string; role: string; photo?: SiteImageSource } | null;
   /** "Why book your trek with us": the heading and the line under it, blank = the page's own words. */
   promisesHeading: string;

@@ -1,65 +1,77 @@
-import { getWhatsAppUrl } from "@ttn/config/contact";
-import Image from "next/image";
+import type { SiteImageSource } from "@ttn/site-data/images";
 
-import { SectionHeading } from "@/components/shared/SectionHeading";
-import { whatsAppButton } from "@/components/ui/buttonStyles";
+import { ArrowLink } from "@/components/shared/ArrowLink";
 import { SiteImage } from "@/components/ui/SiteImage";
-import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
+import { ROUTES } from "@/lib/routes";
 
-import type { HomeCompany, HomeTrek, HomeTrekGuide } from "../types";
+import type { HomeTrek, HomeTrekGuide } from "../types";
+import { SECTION_IDS } from "./sectionIds";
+import { TripHeading } from "./TripHeading";
 
-/** A guide of this trek: their photo (the red panda without one), name, role, home and languages. */
-const GuideRow = ({ guide }: { guide: HomeTrekGuide }) => (
-  <li className="flex items-center gap-3.5 rounded-md bg-snow p-3.5">
-    <span className="relative size-14 flex-none overflow-hidden rounded-full bg-sand">
-      {guide.photo ? <SiteImage image={guide.photo} sizes="56px" className="object-cover" /> : <Image src="/brand/red-panda.png" alt="" fill sizes="56px" className="object-contain p-2" />}
-    </span>
-    <span className="flex min-w-0 flex-col leading-5.5">
-      <strong className="font-display text-lg">{guide.name}</strong>
-      <span className="text-sm font-bold text-mahogany">{guide.role}</span>
-      <span className="text-sm text-muted">{[guide.home, guide.experience, guide.languages.join(", ")].filter(Boolean).join(" · ")}</span>
-    </span>
+/** What every trek comes with (design: the three tiles of "Who walks with you"). */
+const SUPPORT = [
+  { title: "Licensed guide", text: "Ministry of Tourism licence, English-speaking, from the region" },
+  { title: "Optional porter", text: "One porter for two trekkers, 15 kg each" },
+  { title: "24/7 support", text: "Our Kathmandu office on WhatsApp, Viber and phone every day" },
+] as const;
+
+/** A guide of this trek (design: a crew card): their photo (else their initials), name, role, home and experience, and their words. */
+const CrewCard = ({ guide }: { guide: HomeTrekGuide }) => (
+  <li className="overflow-hidden rounded-[10px] border border-solid border-line bg-snow">
+    <div className="relative flex aspect-square items-center justify-center bg-mist font-display text-[28px] font-bold text-glacier-deep">
+      {guide.photo ? <SiteImage image={guide.photo} sizes="(min-width: 800px) 260px, 100vw" className="object-cover" /> : guide.name.split(" ").map((part) => part.charAt(0)).join("")}
+    </div>
+    <div className="flex flex-col gap-1 px-3.5 pt-3 pb-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[15px] leading-[1.3] font-bold">{guide.name}</p>
+        <span className="pill bg-fur px-2.5! py-1.25! text-[11px]! text-mahogany">{guide.role}</span>
+      </div>
+      <p className="text-xs text-muted">{[guide.home, guide.experience].filter(Boolean).join(" · ")}</p>
+      {guide.quote && <p className="mt-1 text-[13px] text-muted">“{guide.quote}”</p>}
+    </div>
   </li>
 );
 
-type TrekGuidesProps = { trekName: string; guides: HomeTrek["guides"]; founder: HomeCompany["founder"] };
+type TrekGuidesProps = { guides: HomeTrek["guides"]; photo?: SiteImageSource };
 
 /**
- * "Local hands, safe trails" (design: Home, the fur band): the founder's photo in the panda-drop frame, the trek
- * editor's guides heading and words, a WhatsApp button to the founder, then the trek's guides.
+ * "Who walks with you" (design: Home, our guides and porters): what every trek comes with beside a photo from the trail,
+ * then the trek's guides as cards (the trek editor's "Guides on this trek").
  */
-export const TrekGuides = ({ trekName, guides, founder }: TrekGuidesProps) => {
-  const photo = founder?.photo ?? guides.team.find((guide) => guide.photo)?.photo;
-  const firstName = founder?.name.split(" ")[0];
-
-  return (
-    <section aria-labelledby="guides-h" id="guides" className="flex flex-col gap-10">
-      <div className="flex flex-wrap items-center gap-12">
-        {photo && (
-          <div className="relative aspect-square w-[min(320px,100%)] flex-none overflow-hidden rounded-[50%_50%_50%_8px] border-3 border-solid border-ink bg-paper">
-            <SiteImage image={{ ...photo, alt: founder ? founder.name : photo.alt }} sizes="320px" className="object-cover" />
-          </div>
-        )}
-        <div className="flex min-w-0 flex-[1_1_460px] flex-col gap-4.5">
-          <SectionHeading id="guides-h" eyebrow="Local hands, safe trails" title={guides.heading}>
-            {guides.intro && <p className="text-lead text-ink">{guides.intro}</p>}
-          </SectionHeading>
-          {founder && <p className="text-[15px] text-muted">{[founder.name, founder.role].filter(Boolean).join(", ")}</p>}
-          <div className="actions">
-            <a href={getWhatsAppUrl(`Hello${firstName ? ` ${firstName}` : ""}! I have a question about the ${trekName}.`)} target="_blank" rel="nofollow noopener" className={whatsAppButton}>
-              <WhatsAppLogo />
-              {firstName ? `WhatsApp ${firstName}` : "Ask on WhatsApp"}
-            </a>
-          </div>
-        </div>
-      </div>
-      {guides.team.length > 0 && (
-        <ul aria-label={`Guides of the ${trekName}`} className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-3 p-0">
-          {guides.team.map((guide) => (
-            <GuideRow key={guide.id} guide={guide} />
+export const TrekGuides = ({ guides, photo }: TrekGuidesProps) => (
+  <section aria-labelledby="guides-h" id={SECTION_IDS.guides} className="card flex flex-col gap-4">
+    <TripHeading id="guides-h" eyebrow="Our guides and porters" title={guides.heading}>
+      {guides.intro && <p className="mt-2.5 text-[15px] leading-[1.6] text-muted">{guides.intro}</p>}
+    </TripHeading>
+    <div className={`grid items-start gap-6 ${photo ? "grid-cols-[minmax(0,1fr)_260px] max-[799px]:grid-cols-1" : ""}`}>
+      <div className="flex flex-col gap-3">
+        <ul className="m-0 grid list-none grid-cols-3 gap-3 p-0 max-[799px]:grid-cols-1">
+          {SUPPORT.map((item) => (
+            <li key={item.title} className="rounded-[10px] bg-paper p-3.5">
+              <p className="text-[15px] leading-[1.3] font-bold">{item.title}</p>
+              <p className="mt-1 text-[13px] text-muted">{item.text}</p>
+            </li>
           ))}
         </ul>
+        <ArrowLink href={ROUTES.contact} className="self-start">
+          Female guide or another language? Ask us
+        </ArrowLink>
+      </div>
+      {photo && (
+        <div className="relative aspect-4/5 overflow-hidden rounded-[10px] bg-sand max-[799px]:aspect-video">
+          <SiteImage image={photo} sizes="(min-width: 800px) 260px, 100vw" className="object-cover" />
+        </div>
       )}
-    </section>
-  );
-};
+    </div>
+    {guides.team.length > 0 && (
+      <>
+        <h3 className="mt-2 text-lg! font-bold!">Meet the guides and porters</h3>
+        <ul className="m-0 grid list-none grid-cols-3 gap-3.5 p-0 max-[799px]:grid-cols-2 max-[479px]:grid-cols-1">
+          {guides.team.map((guide) => (
+            <CrewCard key={guide.id} guide={guide} />
+          ))}
+        </ul>
+      </>
+    )}
+  </section>
+);

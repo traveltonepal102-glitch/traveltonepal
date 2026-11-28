@@ -13,7 +13,7 @@ describe("popularLinks", () => {
       trekCard: { priceFromUsd: 270 } as HomeData["trekCard"],
       allGuides: [guide("newest", false), guide("langtang-trek-difficulty", true)],
     };
-    expect(popularLinks(home).map((link) => link.href)).toEqual(["/#itinerary", "/#pricing", "/langtang-trek-difficulty", "/about"]);
+    expect(popularLinks(home).map((link) => link.href)).toEqual(["/#itinerary", "/#price", "/langtang-trek-difficulty", "/about"]);
   });
 
   it("keeps only About when the website has nothing else yet", () => {

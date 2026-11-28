@@ -1,3 +1,3 @@
-/** Class names the footer's parts share (design: orange eyebrow headings, snow-white links on night). */
-export const FOOTER_HEADING = "eyebrow m-0 mb-2.5 text-[12px]! text-panda!";
-export const FOOTER_LINK = "inline-flex min-h-9 items-center text-on-night no-underline hover:text-panda";
+/** Class names the footer's parts share (design: white bold column titles, muted links that turn white). */
+export const FOOTER_HEADING = "m-0 mb-1.5 font-body! text-sm! leading-[1.9]! font-bold! tracking-normal! text-snow!";
+export const FOOTER_LINK = "inline-flex min-h-8 items-center text-on-night-muted no-underline hover:text-snow";

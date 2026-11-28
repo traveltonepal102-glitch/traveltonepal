@@ -1,76 +1,71 @@
+import { Fragment } from "react";
 import type { ReactNode } from "react";
 
-import type { HomeCompany, HomeGuide, HomeRating, HomeReview, HomeSectionKey, HomeTrek } from "../types";
+import type { HomeCompany, HomeGuide, HomeRating, HomeReview, HomeSectionKey, HomeTrek, HomeTrekCard } from "../types";
+import { BestMonths } from "./BestMonths";
 import { HomeGuides } from "./HomeGuides";
+import { IntroCard } from "./IntroCard";
+import { OtherTreks } from "./OtherTreks";
+import { QuestionsCard } from "./QuestionsCard";
+import { StoryCard } from "./StoryCard";
+import { SuitabilityCard } from "./SuitabilityCard";
 import { TrekFaq } from "./TrekFaq";
-import { TrekFieldGuide } from "./TrekFieldGuide";
 import { TrekGuides } from "./TrekGuides";
-import { TrekHighlights } from "./TrekHighlights";
 import { TrekInclusions } from "./TrekInclusions";
 import { TrekItinerary } from "./TrekItinerary";
-import { TrekOverview } from "./TrekOverview";
-import { TrekPacking } from "./TrekPacking";
-import { TrekPriceDates } from "./TrekPriceDates";
+import { TrekMapCard } from "./TrekMapCard";
 import { TrekReviews } from "./TrekReviews";
-import { TrekRouteMap } from "./TrekRouteMap";
-import { TrekSuitability } from "./TrekSuitability";
+import { UsefulInfo } from "./UsefulInfo";
 
-type TrekSectionsProps = {
+export type TrekSectionsProps = {
   trek: HomeTrek;
   company: HomeCompany;
   reviews: readonly HomeReview[];
   rating: HomeRating | null;
-  /** "Read before you go": the posts this trek picked, just before the questions. */
+  /** "Read before you go": the posts this trek picked, after "Useful info". */
   guides: readonly HomeGuide[];
+  /** The website's other treks with a page. */
+  otherTreks: readonly HomeTrekCard[];
+  /** Whether the team card follows, for "Meet the team". */
+  hasTeam: boolean;
 };
 
-/** A band of the page: one of the trek's sections, or "Read before you go" ("blog"), which the trek editor doesn't order. */
-type BandKey = HomeSectionKey | "blog";
-
-/** The bands with their own ground (design: price and dates on night, the route on white, the guides on fur); the rest are on paper. */
-const GROUNDS: Partial<Record<BandKey, string>> = { pricing: "bg-night text-on-night", route_map: "border-y border-solid border-line bg-snow", guides: "bg-fur" };
-const PAPER = "bg-paper";
-const PADDING = "py-[clamp(56px,8vw,96px)]";
+/** The hero gallery shows the first six photos; the guides card and "From the trail" take later ones when the trek has them. */
+const laterPhotos = (photos: HomeTrek["photos"], from: number, count: number) => (photos.length > from ? photos.slice(from, from + count) : photos.slice(1, 1 + count));
 
 /**
- * A trek's sections in the order set in its editor (design: canvas "Trek Langtang Website", Home), each a band as wide as
- * the page. Paper bands that follow each other share their space: the second starts without its top padding, as the
- * design's highlights do under the overview. "Read before you go" comes just before the questions (the last of the
- * trek's sections, with the booking band after them). A section with nothing to show is left out with its band.
+ * The trek's blocks in the left column (design: Home, the trip-page layout), in the order set in its editor; "Read
+ * before you go" follows "Useful info" (or comes before the questions). The booking band is the page's foot, not a block.
  */
-export const TrekSections = ({ trek, company, reviews, rating, guides }: TrekSectionsProps) => {
-  // The hero shows the cover and the overview the next photo: the highlights take the photos after those.
-  const overviewPhoto = trek.intro.photo ?? trek.photos[1] ?? trek.photos[0];
-  const blocks: Partial<Record<BandKey, ReactNode>> = {
-    intro: <TrekOverview intro={trek.intro} promises={company.promises} photo={overviewPhoto} />,
-    highlights: <TrekHighlights highlights={trek.highlights} photos={trek.photos.filter((photo) => photo !== trek.photos[0] && photo !== overviewPhoto)} />,
-    suitability: <TrekSuitability suitability={trek.suitability} />,
-    pricing: <TrekPriceDates slug={trek.slug} name={trek.name} days={trek.days} pricing={trek.pricing} months={trek.months} facts={trek.facts} />,
-    itinerary: <TrekItinerary itinerary={trek.itinerary} />,
-    route_map: trek.routeMap && <TrekRouteMap name={trek.name} routeMap={trek.routeMap} days={trek.itinerary.days} />,
-    inclusions: <TrekInclusions inclusions={trek.inclusions} meals={trek.meals} packing={trek.packing} />,
-    packing: <TrekPacking packing={trek.packing} />,
-    guides: <TrekGuides trekName={trek.name} guides={trek.guides} founder={company.founder} />,
-    reviews: reviews.length > 0 && <TrekReviews reviews={reviews} rating={rating} />,
-    field_guide: <TrekFieldGuide fieldGuide={trek.fieldGuide} />,
-    blog: guides.length > 0 && <HomeGuides guides={guides} />,
-    faq: <TrekFaq faq={trek.faq} trekName={trek.name} />,
+export const TrekSections = ({ trek, company, reviews, rating, guides, otherTreks, hasTeam }: TrekSectionsProps) => {
+  const blocks: Partial<Record<HomeSectionKey, ReactNode>> = {
+    intro: <IntroCard intro={trek.intro} highlights={trek.highlights} />,
+    founder: <StoryCard company={company} hasTeam={hasTeam} />,
+    consultation: <QuestionsCard trekName={trek.name} />,
+    suitability: <SuitabilityCard suitability={trek.suitability} />,
+    itinerary: <TrekItinerary trekName={trek.name} itinerary={trek.itinerary} />,
+    inclusions: <TrekInclusions inclusions={trek.inclusions} meals={trek.meals} />,
+    reviews: <TrekReviews reviews={reviews} rating={rating} />,
+    guides: <TrekGuides guides={trek.guides} photo={laterPhotos(trek.photos, 6, 1)[0]} />,
+    route_map: <TrekMapCard name={trek.name} shortName={trek.shortName} routeMap={trek.routeMap} days={trek.itinerary.days} photos={laterPhotos(trek.photos, 7, 6)} />,
+    pricing: trek.months && <BestMonths months={trek.months} season={trek.facts.find((fact) => fact.label === "Best season")?.value ?? ""} />,
+    field_guide: <UsefulInfo fieldGuide={trek.fieldGuide} packing={trek.packing} />,
+    faq: <TrekFaq faq={trek.faq} />,
+    similar: <OtherTreks treks={otherTreks} />,
   };
-  // The booking band follows the bands (TrekPageBody); the questions are last of them, "Read before you go" before them.
-  const sections = trek.sections.filter((section) => section !== "booking_cta" && section !== "faq");
-  const bands: BandKey[] = [...sections, "blog", ...(trek.sections.includes("faq") ? (["faq"] as const) : [])];
+  const order = trek.sections.filter((section) => section !== "booking_cta");
+  const blogAfter = order.includes("field_guide") ? order.indexOf("field_guide") : order.indexOf("faq") - 1;
+  const blog = <HomeGuides key="blog" guides={guides} />;
 
-  let previous = "";
-  return bands
-    .filter((section) => blocks[section])
-    .map((section) => {
-      const ground = GROUNDS[section] ?? PAPER;
-      const padding = ground === PAPER && previous === PAPER ? "pb-[clamp(56px,8vw,96px)]" : PADDING;
-      previous = ground;
-      return (
-        <div key={section} className={`${ground} ${padding}`}>
-          <div className="wrap">{blocks[section]}</div>
-        </div>
-      );
-    });
+  return (
+    <>
+      {order.map((section, index) => (
+        <Fragment key={section}>
+          {blocks[section]}
+          {index === blogAfter && blog}
+        </Fragment>
+      ))}
+      {blogAfter < 0 && blog}
+    </>
+  );
 };

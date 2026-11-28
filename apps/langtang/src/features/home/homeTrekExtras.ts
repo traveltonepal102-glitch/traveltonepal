@@ -6,6 +6,7 @@ import { firstText } from "@ttn/site-data/rowText";
 import { readKnowTopics, readPoints } from "@ttn/site-data/trekPageJson";
 import { toRichTextDoc } from "@ttn/ui/lib/richText";
 
+import { topicLabelOf } from "./topicLabel";
 import { trailIconOf } from "./trailIconOf";
 import type { HomeTrek } from "./types";
 
@@ -64,6 +65,7 @@ export const toHomeFieldGuide = (page: WebTrekPageRow, trekName: string, photosB
   intro: page.know_intro.trim(),
   topics: readKnowTopics(page.know_topics).map(({ title, icon, body, note, photo }) => ({
     title,
+    label: topicLabelOf(icon),
     icon: trailIconOf(icon),
     body,
     note,
