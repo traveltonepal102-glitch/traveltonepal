@@ -10,7 +10,7 @@ import { SITE_ID } from "./site";
  * ones this website's code has words for (`SITE_CODE_LANGUAGES` in @ttn/config/sites); a page shows in one once the
  * admin offers it in Sites and the page's text in it is published.
  */
-export const { MAIN_LANGUAGE, WEBSITE_LANGUAGES, isWebsiteLanguage, languageParams, languageOfPath, readLanguagesFor, pickLanguage } = createSiteLanguages({
+export const { MAIN_LANGUAGE, WEBSITE_LANGUAGES, isWebsiteLanguage, languageOfPath, readLanguagesFor, pickLanguage } = createSiteLanguages({
   main: "de",
   languages: SITE_CODE_LANGUAGES[SITE_ID] ?? ["de"],
 });

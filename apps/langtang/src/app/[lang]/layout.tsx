@@ -6,7 +6,7 @@ import { lang } from "next/root-params";
 import { SiteDocument } from "@/components/shared/SiteDocument";
 import { offeredLanguages } from "@/features/page-versions/languageVersions";
 import { currentLanguage } from "@/lib/i18n/currentLanguage";
-import { isWebsiteLanguage, languageParams } from "@/lib/languages";
+import { isWebsiteLanguage } from "@/lib/languages";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 import "../globals.css";
@@ -23,8 +23,12 @@ export const generateMetadata = async (): Promise<Metadata> => ({
   description: DESCRIPTIONS[await currentLanguage()],
 });
 
-/** One build per language this website offers (Cache Components needs every root parameter's values ahead). */
-export const generateStaticParams = languageParams;
+/**
+ * Built ahead: the languages the website offers now (Sites; the main one always). Building every language the code has
+ * words for doubled each build's database reads and timed builds out (2026-12-01); a language offered later renders on
+ * its first visit, as a trek added after a deploy does.
+ */
+export const generateStaticParams = async () => (await offeredLanguages()).map((language) => ({ lang: language }));
 
 /**
  * Every page is under `[lang]` (several languages on one website, 2026-11-29): the main language's addresses have no
