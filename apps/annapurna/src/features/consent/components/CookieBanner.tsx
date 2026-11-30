@@ -7,27 +7,31 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { outlineButton, primaryButton } from "@/components/ui/buttonStyles";
-import { ROUTES } from "@/lib/routes";
+import { useRoutes } from "@/lib/i18n/useLanguage";
+import { useWords } from "@/lib/i18n/useWords";
 
+import { CONSENT_WORDS } from "../consentWords";
 import { useConsent } from "../useConsent";
 
 const NOTE_MS = 6000;
 
+type BannerWords = (typeof CONSENT_WORDS)["de"]["banner"];
+
 /** What we tell the visitor after they choose (announced to screen readers too). */
-const savedNote = (choices: ConsentChoices, isStored: boolean) => {
-  const what = choices.analytics ? "Alles erlaubt." : "Nur notwendige Funktionen sind aktiv. Karten und Videos fragen vor dem Laden.";
-  return isStored
-    ? `${what} Sie können das jederzeit in den Cookie-Einstellungen ändern.`
-    : `${what} Ihr Browser verhindert das Speichern, daher fragen wir beim nächsten Besuch erneut.`;
+const savedNote = (choices: ConsentChoices, isStored: boolean, words: BannerWords) => {
+  const what = choices.analytics ? words.allAllowed : words.necessaryOnly;
+  return isStored ? words.stored(what) : words.notStored(what);
 };
 
 /**
- * The first-visit cookie banner (as on Manaslu Trek's website, in German). Not modal: the page stays usable, and
+ * The first-visit cookie banner (as on Manaslu Trek's website), in the page's language. Not modal: the page stays usable, and
  * nothing optional loads until the visitor allows it. Hidden until the browser's stored choice is read, so it never
  * flashes for visitors who already decided. Single choices are made on the Cookie settings page.
  */
 export const CookieBanner = () => {
   const consent = useConsent();
+  const routes = useRoutes();
+  const words = useWords(CONSENT_WORDS).banner;
   const [note, setNote] = useState<string | null>(null);
 
   // The confirmation fades after a few seconds.
@@ -37,7 +41,7 @@ export const CookieBanner = () => {
     return () => clearTimeout(timer);
   }, [note]);
 
-  const choose = (choices: ConsentChoices) => setNote(savedNote(choices, saveConsent(choices)));
+  const choose = (choices: ConsentChoices) => setNote(savedNote(choices, saveConsent(choices), words));
 
   return (
     <div className="print:hidden">
@@ -58,20 +62,22 @@ export const CookieBanner = () => {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-8">
             <div className="flex flex-1 flex-col gap-1">
               <h2 id="cookie-banner-h" className="text-xl! leading-6.5!">
-                Ihre Privatsphäre, Ihre Wahl
+                {words.heading}
               </h2>
               <p className="text-[15px] leading-5.5">
-                Wir verwenden nur, was für den Betrieb dieser Website nötig ist. Mit Ihrer Zustimmung zählen wir außerdem Seitenaufrufe (Google Analytics, geladen über
-                den Google Tag Manager) und zeigen Karten und Videos anderer Dienste. Sie können einzeln wählen oder Ihre Entscheidung jederzeit in den{" "}
-                <Link href={ROUTES.cookies}>Cookie-Einstellungen</Link> ändern. Mehr dazu in unserer <Link href={ROUTES.privacy}>Datenschutzerklärung</Link>.
+                {words.text}
+                <Link href={routes.cookies}>{words.settingsLink}</Link>
+                {words.beforePrivacy}
+                <Link href={routes.privacy}>{words.privacyLink}</Link>
+                {words.end}
               </p>
             </div>
             <div className="flex flex-none flex-col gap-2.5 sm:flex-row">
               <button type="button" onClick={() => choose(ONLY_NECESSARY)} className={`${outlineButton} cursor-pointer`}>
-                Alle ablehnen
+                {words.rejectAll}
               </button>
               <button type="button" onClick={() => choose(ALL_ALLOWED)} className={`${primaryButton} cursor-pointer border-0`}>
-                Alle akzeptieren
+                {words.acceptAll}
               </button>
             </div>
           </div>

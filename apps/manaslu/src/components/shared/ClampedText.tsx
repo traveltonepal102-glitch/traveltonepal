@@ -3,6 +3,10 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
+import { useWords } from "@/lib/i18n/useWords";
+
+import { SHARED_COMPONENT_WORDS } from "./sharedWords";
+
 type ClampedTextProps = {
   /** The text; it sets its own colour and spacing. */
   children: ReactNode;
@@ -15,6 +19,7 @@ type ClampedTextProps = {
  * HTML from the start (only cut off), so search engines read all of it.
  */
 export const ClampedText = ({ children, className = "" }: ClampedTextProps) => {
+  const words = useWords(SHARED_COMPONENT_WORDS);
   const boxRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [isLong, setIsLong] = useState(false);
@@ -52,7 +57,7 @@ export const ClampedText = ({ children, className = "" }: ClampedTextProps) => {
           onClick={toggle}
           className="inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent p-0 text-[15px] font-semibold text-forest underline underline-offset-2 hover:text-forest-deep"
         >
-          {isExpanded ? "Read less" : "Read more"}
+          {isExpanded ? words.readLess : words.readMore}
         </button>
       )}
     </div>

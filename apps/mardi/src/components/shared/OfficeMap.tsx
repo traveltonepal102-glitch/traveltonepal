@@ -5,6 +5,9 @@ import { useState } from "react";
 import { buttonClass } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { useConsent } from "@/features/consent/useConsent";
+import { useWords } from "@/lib/i18n/useWords";
+
+import { SHARED_COMPONENT_WORDS } from "./sharedWords";
 
 type OfficeMapProps = {
   /** Google's "Embed a map" address from Site settings; "" for none. */
@@ -22,12 +25,13 @@ const FRAME = "relative h-80 overflow-hidden rounded-xl border border-solid bord
 export const OfficeMap = ({ embedUrl, label }: OfficeMapProps) => {
   const [isShown, setIsShown] = useState(false);
   const consent = useConsent();
+  const words = useWords(SHARED_COMPONENT_WORDS).map;
   if (!embedUrl) return null;
 
   if (isShown || consent?.externalMedia) {
     return (
       <div className={FRAME}>
-        <iframe src={embedUrl} title={`Google Maps: ${label}`} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" className="absolute inset-0 size-full border-0" />
+        <iframe src={embedUrl} title={words.title(label)} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" className="absolute inset-0 size-full border-0" />
       </div>
     );
   }
@@ -35,10 +39,10 @@ export const OfficeMap = ({ embedUrl, label }: OfficeMapProps) => {
   return (
     <div className={`${FRAME} flex flex-col items-center justify-center gap-2 p-6 text-center`}>
       <TrailIcon name="map" size={28} className="text-forest" />
-      <p className="font-bold text-night">Office map from Google Maps</p>
-      <p className="max-w-[40ch] text-small text-muted">Loads after a click or with “External media” allowed in the cookie settings.</p>
+      <p className="font-bold text-night">{words.heading}</p>
+      <p className="max-w-[40ch] text-small text-muted">{words.note}</p>
       <button type="button" onClick={() => setIsShown(true)} className={buttonClass("primary", "small")}>
-        Show the map
+        {words.show}
       </button>
     </div>
   );

@@ -1,3 +1,4 @@
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { PHOTO_PLACES, fieldOf, flexibleOf, honestOf, listenOf, openMindOf, paragraphsOf, photosByPlace, safetyOf, sectionObject, titledList } from "@ttn/site-data/aboutRows";
 import type { WebAboutTeamRow, WebSitePageRow } from "@ttn/site-data/database.types";
 import { coverImage } from "@ttn/site-data/images";
@@ -6,10 +7,15 @@ import { readPageRichText } from "@ttn/site-data/pageRichText";
 import { toSitePageTop } from "@/features/site-pages/sitePageRows";
 import { SITE_NAME } from "@/lib/site";
 
+import { ABOUT_WORDS } from "./aboutWords";
 import type { AboutContent, TeamMember } from "./types";
 
-/** The web_site_pages row of the About page, as the page shows it; broken or empty items are left out. */
-export const toAboutContent = (row: WebSitePageRow, photosBaseUrl: string): AboutContent => {
+/**
+ * The web_site_pages row of the About page, as the page shows it; broken or empty items are left out. `language` is the
+ * page's, for the photos' image texts it writes.
+ */
+export const toAboutContent = (row: WebSitePageRow, photosBaseUrl: string, language: SiteLanguage): AboutContent => {
+  const { photos } = ABOUT_WORDS[language];
   const content = sectionObject(row.content);
   const field = (key: string) => fieldOf(content, key);
   const photoAt = photosByPlace(row.story_photos, photosBaseUrl, SITE_NAME);
@@ -19,7 +25,7 @@ export const toAboutContent = (row: WebSitePageRow, photosBaseUrl: string): Abou
   const statLabel = field("statLabel");
 
   return {
-    top: toSitePageTop(row, photosBaseUrl, `${SITE_NAME}'s team`),
+    top: toSitePageTop(row, photosBaseUrl, photos.team(SITE_NAME)),
     trekkersGuided: field("trekkersGuided"),
     trekkingRegions: field("trekkingRegions"),
     stat: statValue && statLabel ? { value: statValue, label: statLabel } : undefined,
@@ -34,7 +40,7 @@ export const toAboutContent = (row: WebSitePageRow, photosBaseUrl: string): Abou
       body: readPageRichText(content.storyText ?? content.story),
       quote: field("quote"),
       origin: field("founderOrigin"),
-      photo: photoAt(PHOTO_PLACES.founder, founderName ? `${founderName}, ${founderRole || `founder of ${SITE_NAME}`}` : ""),
+      photo: photoAt(PHOTO_PLACES.founder, founderName ? `${founderName}, ${founderRole || photos.founderOf(SITE_NAME)}` : ""),
       goals: titledList(content.goals),
       voice: { eyebrow: field("voiceEyebrow"), heading: field("voiceHeading"), paragraphs: paragraphsOf(field("voiceText")) },
     },

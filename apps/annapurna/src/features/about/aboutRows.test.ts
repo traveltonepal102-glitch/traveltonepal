@@ -8,27 +8,35 @@ const row = (content: unknown, overrides: Partial<WebSitePageRow> = {}) =>
 
 describe("the About page", () => {
   it("still shows what it has when the content is half filled or broken", () => {
-    expect(toAboutContent(row({ listen: { heading: "We listen first" } }), "https://photos").listen.heading).toBe("We listen first");
-    expect(toAboutContent(row("broken"), "https://photos").honest.heading).toBe("");
+    expect(toAboutContent(row({ listen: { heading: "We listen first" } }), "https://photos", "de").listen.heading).toBe("We listen first");
+    expect(toAboutContent(row("broken"), "https://photos", "de").honest.heading).toBe("");
   });
 
   it("falls back to the page's own words for Google", () => {
-    expect(toAboutContent(row({}), "https://photos").top.seo).toMatchObject({ title: "About us", description: "Who we are" });
+    expect(toAboutContent(row({}), "https://photos", "de").top.seo).toMatchObject({ title: "About us", description: "Who we are" });
   });
 
   it("has the founder only with a name, and a stat only with its label", () => {
-    expect(toAboutContent(row({}), "https://photos").founder).toBeUndefined();
-    expect(toAboutContent(row({}, { founder_name: " Sandip ", founder_role: "Founder" }), "https://photos").founder).toEqual({ name: "Sandip", role: "Founder" });
-    expect(toAboutContent(row({ statValue: "All" }), "https://photos").stat).toBeUndefined();
+    expect(toAboutContent(row({}), "https://photos", "de").founder).toBeUndefined();
+    expect(toAboutContent(row({}, { founder_name: " Sandip ", founder_role: "Founder" }), "https://photos", "de").founder).toEqual({ name: "Sandip", role: "Founder" });
+    expect(toAboutContent(row({ statValue: "All" }), "https://photos", "de").stat).toBeUndefined();
   });
 
   it("reads this website's own typed number of trekking regions, empty when none is typed", () => {
-    expect(toAboutContent(row({ trekkingRegions: "3" }), "https://photos").trekkingRegions).toBe("3");
-    expect(toAboutContent(row({}), "https://photos").trekkingRegions).toBe("");
+    expect(toAboutContent(row({ trekkingRegions: "3" }), "https://photos", "de").trekkingRegions).toBe("3");
+    expect(toAboutContent(row({}), "https://photos", "de").trekkingRegions).toBe("");
   });
 
   it("splits typed text into paragraphs at the empty lines", () => {
-    expect(toAboutContent(row({ voiceHeading: "Our voice", voiceText: "One.\n\nTwo." }), "https://photos").story.voice.paragraphs).toEqual(["One.", "Two."]);
+    expect(toAboutContent(row({ voiceHeading: "Our voice", voiceText: "One.\n\nTwo." }), "https://photos", "de").story.voice.paragraphs).toEqual(["One.", "Two."]);
+  });
+
+  it("writes the photos' image texts in the page's language", () => {
+    const withPhotos = (language: "de" | "en") => toAboutContent(row({}, { cover_id: "cover", cover_variant_widths: [640], founder_name: "Dipesh", story_photos: [{ position: 1, id: "founder", variant_widths: [640], file_name: null, alt_text: null }] as unknown as WebSitePageRow["story_photos"] }), "https://photos", language);
+    expect(withPhotos("de").top.cover?.alt).toBe("Das Team von Annapurna Trekking");
+    expect(withPhotos("en").top.cover?.alt).toBe("Annapurna Trekking's team");
+    expect(withPhotos("de").story.photo?.alt).toBe("Dipesh, Gründer von Annapurna Trekking");
+    expect(withPhotos("en").story.photo?.alt).toBe("Dipesh, founder of Annapurna Trekking");
   });
 });
 

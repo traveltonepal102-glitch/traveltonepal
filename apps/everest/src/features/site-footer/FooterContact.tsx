@@ -8,13 +8,16 @@ import { FOOTER_HEADING, FOOTER_LINK } from "./footerStyles";
 
 const ICON = "mt-0.5 inline-flex size-8 flex-none items-center justify-center rounded-lg bg-white/8 text-glacier";
 
-type FooterContactProps = Pick<SiteSettings, "officeAddress" | "officeHours" | "email" | "phoneDisplay">;
+type FooterContactProps = Pick<SiteSettings, "officeAddress" | "officeHours" | "email" | "phoneDisplay"> & {
+  /** The column's heading in the page's language ("Kontakt"). */
+  heading: string;
+};
 
 /** The footer's "Kontakt" column: the office with its hours, WhatsApp and email, from Site settings; each left out while blank. */
-export const FooterContact = ({ officeAddress, officeHours, email, phoneDisplay }: FooterContactProps) =>
+export const FooterContact = ({ officeAddress, officeHours, email, phoneDisplay, heading }: FooterContactProps) =>
   (officeAddress || email || phoneDisplay) && (
     <div className="col-span-2 sm:col-span-1">
-      <h2 className={FOOTER_HEADING}>Kontakt</h2>
+      <h2 className={FOOTER_HEADING}>{heading}</h2>
       <ul className="m-0 flex list-none flex-col gap-4 p-0">
         {phoneDisplay && (
           <li className="flex gap-3">

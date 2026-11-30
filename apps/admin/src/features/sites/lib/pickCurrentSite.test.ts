@@ -13,6 +13,8 @@ const site = (id: string, kind: Site["kind"], url: string | null = null): Site =
   homeTrekId: null,
   position: 1,
   language: "en",
+  extraLanguages: [],
+  languageCurrencies: {},
   currency: "USD",
 });
 

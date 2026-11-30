@@ -5,38 +5,43 @@ import Link from "next/link";
 import { outlineOnDarkButton, primaryButton, whatsAppButton } from "@/components/ui/buttonStyles";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { OtherLanguageLabel } from "@/components/shared/OtherLanguageLabel";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { trekFacts } from "@/features/home/trekFacts";
 import type { HomeTrekCard } from "@/features/home/types";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
 
+import { BLOG_ARTICLE_WORDS } from "../blogArticleWords";
 import type { BlogTocLink } from "../types";
 
 /** "Plan this trek": the blog's trek in one small card, and the way to it. Without a page or a phone number, only its name and facts. */
 export const PlanThisTrek = async ({ trek }: { trek: HomeTrekCard }) => {
-  const { phoneDisplay } = await getSiteSettings();
+  const [{ phoneDisplay }, language] = await Promise.all([getSiteSettings(), currentLanguage()]);
+  const words = BLOG_ARTICLE_WORDS[language];
 
   return (
   <section aria-labelledby="plan-trek-h" className="flex flex-col gap-3 rounded-2xl border border-solid border-line bg-snow p-4.5">
     <div className="flex items-center gap-3">
       <span className="relative block size-16 flex-none overflow-hidden rounded-[10px] bg-sky">{trek.image && <SiteImage image={{ ...trek.image, alt: "" }} sizes="64px" className="object-cover" />}</span>
       <span className="flex min-w-0 flex-col">
-        <span className="text-sm leading-5 text-muted">Diesen Trek planen</span>
-        <h2 id="plan-trek-h" className="text-lg! leading-5.75!">
+        <span className="text-sm leading-5 text-muted">{words.planThisTrek}</span>
+        <h2 id="plan-trek-h" lang={trek.language === language ? undefined : trek.language} className="text-lg! leading-5.75!">
           {trek.name}
         </h2>
+        <OtherLanguageLabel itemLanguage={trek.language} pageLanguage={language} className="self-start" />
       </span>
     </div>
-    <p className="text-sm leading-5 text-muted">{trekFacts(trek)}</p>
+    <p className="text-sm leading-5 text-muted">{trekFacts(trek, language)}</p>
     {trek.hasPage ? (
       <Link href={trek.href} className={`${primaryButton} min-h-11!`}>
-        Zum Trek
+        {words.viewTrek}
       </Link>
     ) : (
       phoneDisplay && (
-        <a href={getWhatsAppUrl(`Hallo! Ich interessiere mich für den ${trek.name}.`)} rel="nofollow" className={`${whatsAppButton} min-h-11!`}>
+        <a href={getWhatsAppUrl(words.askMessage(trek.name))} rel="nofollow" className={`${whatsAppButton} min-h-11!`}>
           <WhatsAppLogo />
-          Jetzt anfragen
+          {words.askAboutIt}
         </a>
       )
     )}
@@ -46,8 +51,9 @@ export const PlanThisTrek = async ({ trek }: { trek: HomeTrekCard }) => {
 
 /** The help box, worded per blog in the admin; both messages start with the same words. A way left blank in Site settings is left out, and with neither so is the box. */
 export const BlogHelpBox = async ({ box, blogTitle }: { box: GuideHelpBox; blogTitle: string }) => {
-  const { phoneDisplay, email } = await getSiteSettings();
+  const [{ phoneDisplay, email }, language] = await Promise.all([getSiteSettings(), currentLanguage()]);
   if (!phoneDisplay && !email) return null;
+  const words = BLOG_ARTICLE_WORDS[language];
 
   return (
   <section aria-labelledby="blog-help-h" className="flex flex-col gap-2 rounded-2xl bg-navy-deep p-4.5 text-snow">
@@ -63,9 +69,9 @@ export const BlogHelpBox = async ({ box, blogTitle }: { box: GuideHelpBox; blogT
         </a>
       )}
       {email && (
-        <a href={getEmailUrl({ subject: `Frage zu: ${blogTitle}`, body: box.message })} rel="nofollow" className={`${outlineOnDarkButton} min-h-11! px-3!`}>
+        <a href={getEmailUrl({ subject: words.emailSubject(blogTitle), body: box.message })} rel="nofollow" className={`${outlineOnDarkButton} min-h-11! px-3!`}>
           <TrailIcon name="mail" />
-          E-Mail
+          {words.email}
         </a>
       )}
     </div>
@@ -73,11 +79,11 @@ export const BlogHelpBox = async ({ box, blogTitle }: { box: GuideHelpBox; blogT
   );
 };
 
-/** "On this page" folded at the top of the blog, where there is no room beside it. */
-export const BlogTocFolded = ({ links }: { links: readonly BlogTocLink[] }) => (
+/** "On this page" (`title`, in the page's language) folded at the top of the blog, where there is no room beside it. */
+export const BlogTocFolded = ({ links, title }: { links: readonly BlogTocLink[]; title: string }) => (
   <details className="group rounded-[14px] border border-solid border-line bg-snow lg:hidden">
     <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-3 px-4.5 font-semibold text-ink">
-      Auf dieser Seite
+      {title}
       <TrailIcon name="chevron" size={18} className="group-open:rotate-180" />
     </summary>
     <ul className="flex flex-col px-4.5 pb-3">

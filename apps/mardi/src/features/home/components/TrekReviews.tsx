@@ -1,8 +1,10 @@
 import { buttonClass } from "@/components/ui/buttonStyles";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
-import { ROUTES } from "@/lib/routes";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
+import { routesOf } from "@/lib/routes";
 
 import type { HomeRating, HomeReview } from "../types";
+import { TRUST_WORDS } from "../words/trustWords";
 import { HEADING_ROW, SECTION } from "./contentStyles";
 import { ReviewCard } from "./ReviewCard";
 import { ReviewStars } from "./ReviewStars";
@@ -16,27 +18,29 @@ type TrekReviewsProps = { reviews: readonly HomeReview[]; rating: HomeRating | n
  */
 export const TrekReviews = async ({ reviews, rating }: TrekReviewsProps) => {
   if (reviews.length === 0) return null;
-  const { googleWriteUrl, googleProfileUrl } = await getSiteSettings();
+  const language = await currentLanguage();
+  const words = TRUST_WORDS[language].reviews;
+  const { googleWriteUrl, googleProfileUrl } = await getSiteSettings(language);
   const profileUrl = googleProfileUrl || rating?.profileUrl;
-  const sites = reviews.every((review) => review.source === "google") ? "Google" : "the review sites";
+  const isAllGoogle = reviews.every((review) => review.source === "google");
 
   return (
     <section aria-labelledby="reviews-h" id="reviews" className={SECTION}>
       <div className={HEADING_ROW}>
         <h2 id="reviews-h" className="section-heading">
-          Reviews
+          {words.title}
         </h2>
         {profileUrl && (
           <a href={profileUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("outline", "small")}>
-            Read all on Google
+            {words.readAll}
           </a>
         )}
       </div>
       {rating && (
         <p className="m-0 mt-2 flex flex-wrap items-center gap-x-2 text-small text-muted">
           <ReviewStars rating={rating.rating} />
-          <strong className="font-bold text-night">{rating.rating.toFixed(1)}</strong>
-          <span>· {rating.count} reviews on Google</span>
+          <strong className="font-bold text-night">{words.rating(rating.rating)}</strong>
+          <span>{words.count(rating.count)}</span>
         </p>
       )}
       <ul className="m-0 mt-3.5 grid list-none gap-3 p-0 sm:grid-cols-2">
@@ -47,12 +51,12 @@ export const TrekReviews = async ({ reviews, rating }: TrekReviewsProps) => {
         ))}
       </ul>
       <p className="m-0 mt-2.5 text-fine text-muted">
-        Every review here is copied word for word from {sites}.
+        {words.copied(isAllGoogle)}
         {googleWriteUrl && (
           <>
             {" "}
-            <a href={ROUTES.review} target="_blank" rel="nofollow noopener noreferrer" className="font-bold">
-              Write a review
+            <a href={routesOf(language).review} target="_blank" rel="nofollow noopener noreferrer" className="font-bold">
+              {words.write}
             </a>
           </>
         )}

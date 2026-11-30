@@ -1,0 +1,77 @@
+import type { Metadata } from "next";
+import { notFound, permanentRedirect } from "next/navigation";
+
+import { BlogArticlePage } from "@/features/blog-article/components/BlogArticlePage";
+import { blogMetadata } from "@/features/blog-article/seo";
+import { getBlogArticle } from "@/features/blog-article/services/blogArticleRepository";
+import { listBlogPages } from "@/features/blogs/services/blogsRepository";
+import { getHomeData } from "@/features/home/services/homeRepository";
+import { withLanguageVersions } from "@/features/page-versions/languageVersions";
+import { PageSchemasJsonLd } from "@/features/site-pages/components/PageSchemasJsonLd";
+import { TrekPage } from "@/features/trek-page/components/TrekPage";
+import { trekPageMetadata } from "@/features/trek-page/seo";
+import { findMovedPath, getTrekPage } from "@/features/trek-page/services/trekPageRepository";
+import { listTrekPages } from "@/features/trek-page/services/trekPagesList";
+import { localRoutes } from "@/lib/i18n/currentLanguage";
+import { pagePath } from "@/lib/routes";
+
+type SlugPageProps = PageProps<"/[lang]/[slug]">;
+
+/** Cache Components needs at least one address to prerender; until a website has another trek or a blog, this one (a 404). */
+const NO_PAGE_YET = "no-page-yet";
+
+// Every trek with a page and every blog is prerendered at build time; one added later renders on its first visit.
+export const generateStaticParams = async () => {
+  const pages = [...(await listTrekPages()), ...(await listBlogPages())];
+  return (pages.length > 0 ? [...new Set(pages.map((page) => page.slug))] : [NO_PAGE_YET]).map((slug) => ({ slug }));
+};
+
+// A clicked link shows loading.tsx at once. A direct visit to an address not built yet waits for the finished page
+// instead of streaming that skeleton (which would fix the status at 200), so an unknown address answers a real 404
+// and the main trek's and a renamed trek's a real 308, also on the first visit.
+export const ensureStatic = "navigation";
+// Waiting is on purpose (see above), so the development check for "instant" navigation leaves this page alone.
+export const instant = false;
+
+export const generateMetadata = async ({ params }: SlugPageProps): Promise<Metadata> => {
+  const { slug } = await params;
+  const trek = await getTrekPage(slug);
+  // Each page names its versions in the other languages by its main slug (hreflang).
+  if (trek) return withLanguageVersions(trekPageMetadata(trek), { kind: "trek", mainSlug: trek.card.mainSlug });
+  const blog = await getBlogArticle(slug);
+  if (blog) return withLanguageVersions(blogMetadata(blog), { kind: "guide", mainSlug: blog.mainSlug });
+  return { title: "Page not found" };
+};
+
+const SlugPage = async ({ params }: SlugPageProps) => {
+  const { slug } = await params;
+  const trek = await getTrekPage(slug);
+  if (trek) {
+    return (
+      <>
+        <TrekPage data={trek} />
+        <PageSchemasJsonLd pages={[{ kind: "trek", slug: trek.card.mainSlug }]} />
+      </>
+    );
+  }
+  const blog = await getBlogArticle(slug);
+  if (blog) {
+    return (
+      <>
+        <BlogArticlePage blog={blog} />
+        <PageSchemasJsonLd pages={[{ kind: "guide", slug: blog.mainSlug }]} />
+      </>
+    );
+  }
+
+  // The main trek's page is the home page; a renamed trek's or blog's old address moves on to today's; anything else is a 404.
+  // Addresses are this language's: the main trek's German address moves to the German home page.
+  const [{ trekCard, language }, routes] = await Promise.all([getHomeData(), localRoutes()]);
+  const isMainTrek = trekCard?.language === language;
+  if (isMainTrek && trekCard?.slug === slug) permanentRedirect(routes.home);
+  const moved = await findMovedPath(slug);
+  if (moved) permanentRedirect(isMainTrek && trekCard && moved === pagePath(trekCard.slug, language) ? routes.home : moved);
+  notFound();
+};
+
+export default SlugPage;

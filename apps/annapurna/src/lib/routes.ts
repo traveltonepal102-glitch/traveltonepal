@@ -1,28 +1,18 @@
-import { blogListPagePath, sitePagePaths } from "@ttn/config/sitePagePaths";
+import { createSiteRoutes } from "@ttn/site-data/i18n/siteRoutes";
 
-import { SITE_LANGUAGE } from "./site";
-
-const PAGES = sitePagePaths(SITE_LANGUAGE);
+import { MAIN_LANGUAGE, WEBSITE_LANGUAGES } from "./languages";
 
 /**
- * This website's addresses, in German (decided 2026-11-15; @ttn/config/sitePagePaths, which the admin reads too). Flat:
- * a trek or a blog is directly under the root. The route folders in app/ have the same names.
+ * This website's addresses in each language, from the shared language base (flat: a trek or a blog is directly under the
+ * root): the shared fixed pages follow `@ttn/config/sitePagePaths`, which the admin reads too (German: /ueber-uns,
+ * /kontakt, /blog, /blog/seite/2…; English: /en/about, /en/contact, /en/blogs…). The route folders under `app/[lang]`
+ * are named in German, so next.config.ts rewrites the English words to them (/en/about → /en/ueber-uns).
  */
-export const ROUTES = {
-  home: "/",
-  blogs: PAGES.blogs,
-  about: PAGES.about,
-  contact: PAGES.contact,
-  terms: PAGES.terms,
-  privacy: PAGES.privacy,
-  impressum: PAGES.impressum,
-  cookies: PAGES.cookies,
-  /** Redirects to the "write a review" link in Site settings (a plain link, not a page). */
-  review: "/review",
-} as const;
+export const SITE_ROUTES = createSiteRoutes({ main: MAIN_LANGUAGE, languages: WEBSITE_LANGUAGES, extraPaths: {}, routeLanguage: "de" });
 
-/** A page of the blog list: the first is the blog page itself (/blog), the rest have an address of their own (/blog/seite/2), built ahead. */
-export const blogsPagePath = (page: number) => blogListPagePath(SITE_LANGUAGE, page);
+export const { routesOf, languagePrefix, blogsPagePath, pagePath } = SITE_ROUTES;
 
-/** A trek's or a blog's address. */
-export const pagePath = (slug: string) => `/${slug}`;
+export type SiteRoutes = ReturnType<typeof routesOf>;
+
+/** The main language's addresses (for code that has no language: route handlers, tests). */
+export const ROUTES = routesOf(MAIN_LANGUAGE);

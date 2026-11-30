@@ -1,0 +1,61 @@
+import { defineWords } from "@/lib/i18n/words";
+
+/** The About page's fixed words: headings used while Pages › About leaves one blank, labels, and screen-reader texts. German says "Sie". */
+export const ABOUT_WORDS = defineWords({
+  en: {
+    breadcrumb: { label: "Breadcrumb", home: "Home", page: "About us" },
+    stats: { travellers: "Travellers guided", regions: "Trekking regions", founded: "Founded" },
+    photos: { team: (site: string) => `${site}'s team`, founderOf: (site: string) => `founder of ${site}` },
+    story: { eyebrow: "Our story", heading: "Our story" },
+    promises: { eyebrow: "What makes us different", four: "Four promises we keep on every trek", some: "The promises we keep on every trek" },
+    team: { eyebrow: "Our team", heading: "The people who walk with you", speaks: (name: string) => `${name} speaks` },
+    safety: { eyebrow: "Safety first", heading: "How we keep you safe on the trail" },
+    licences: {
+      heading: "Licensed and registered in Nepal",
+      company: "Company",
+      licence: "Tourism licence",
+      licenceNumber: (number: string) => `Licence no. ${number}`,
+      registration: "Registered with",
+      pan: "Tax number (PAN)",
+      insurance: "Staff insurance",
+      memberships: "Memberships",
+      agencyLicence: "Trekking agency licence",
+      panCertificate: "PAN certificate",
+      open: (title: string) => `Open the ${title.toLowerCase()} (new tab)`,
+    },
+    cta: {
+      heading: "Come and walk the valley with us",
+      trek: (name: string, days?: number) => `${name}${days ? `, ${days} days` : ""}, private from one person. Start any day.`,
+      seeTrek: "See the trek",
+      talk: "Talk to us",
+    },
+  },
+  de: {
+    breadcrumb: { label: "Brotkrümelnavigation", home: "Startseite", page: "Über uns" },
+    stats: { travellers: "Begleitete Reisende", regions: "Trekkingregionen", founded: "Gegründet" },
+    photos: { team: (site: string) => `Das Team von ${site}`, founderOf: (site: string) => `Gründer von ${site}` },
+    story: { eyebrow: "Unsere Geschichte", heading: "Unsere Geschichte" },
+    promises: { eyebrow: "Was uns unterscheidet", four: "Vier Versprechen, die wir auf jedem Trek halten", some: "Die Versprechen, die wir auf jedem Trek halten" },
+    team: { eyebrow: "Unser Team", heading: "Die Menschen, die mit Ihnen unterwegs sind", speaks: (name: string) => `${name} spricht` },
+    safety: { eyebrow: "Sicherheit zuerst", heading: "So sorgen wir unterwegs für Ihre Sicherheit" },
+    licences: {
+      heading: "Lizenziert und registriert in Nepal",
+      company: "Unternehmen",
+      licence: "Tourismuslizenz",
+      licenceNumber: (number: string) => `Lizenz-Nr. ${number}`,
+      registration: "Registriert bei",
+      pan: "Steuernummer (PAN)",
+      insurance: "Versicherung der Mitarbeiter",
+      memberships: "Mitgliedschaften",
+      agencyLicence: "Lizenz als Trekkingagentur",
+      panCertificate: "PAN-Bescheinigung",
+      open: (title: string) => `${title} öffnen (neuer Tab)`,
+    },
+    cta: {
+      heading: "Wandern Sie mit uns durch das Tal",
+      trek: (name: string, days?: number) => `${name}${days ? `, ${days} ${days === 1 ? "Tag" : "Tage"}` : ""}, privat ab einer Person. Start an jedem Tag Ihrer Wahl.`,
+      seeTrek: "Zum Trek",
+      talk: "Sprechen Sie mit uns",
+    },
+  },
+});

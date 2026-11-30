@@ -6,6 +6,8 @@ import type { BlogArticle } from "./types";
 const doc = { type: "doc" as const, content: [{ type: "paragraph" as const, content: [{ type: "text" as const, text: "An answer" }] }] };
 const dates = { published: "2026-10-25", modified: "2026-11-02" };
 const blog = {
+  language: "en",
+  mainSlug: "manaslu-permits",
   slug: "permits",
   title: "Permits",
   image: { src: "https://photos/cover", alt: "", variantWidths: [1280] },
@@ -47,6 +49,15 @@ describe("blogJsonLd", () => {
     expect(types(data)).toEqual(["BlogPosting", "BreadcrumbList", "FAQPage"]);
     expect(data["@graph"][0]).toMatchObject({ headline: "Permits", datePublished: dates.published, dateModified: dates.modified, author: { name: "Rajan", jobTitle: "Permits manager" } });
     expect(JSON.stringify(data["@graph"][1])).toContain('"position":3,"name":"Permits"');
+    expect(data["@graph"][0]).toMatchObject({ inLanguage: "en", mainEntityOfPage: expect.stringMatching(/[^e]\/permits$/) });
+  });
+
+  it("is at the German address with a German breadcrumb for a German blog", () => {
+    const data = blogJsonLd({ ...blog, language: "de", slug: "genehmigungen" });
+    expect(data["@graph"][0]).toMatchObject({ inLanguage: "de", mainEntityOfPage: expect.stringMatching(/\/de\/genehmigungen$/) });
+    const crumbs = JSON.stringify(data["@graph"][1]);
+    expect(crumbs).toMatch(/"name":"Startseite","item":"[^"]*\/de"/);
+    expect(crumbs).toMatch(/"name":"Reiseratgeber","item":"[^"]*\/de\/blog"/);
   });
 
   it("gives the author's profile links: the main one as the address, all of them as the same person", () => {

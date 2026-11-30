@@ -1,0 +1,63 @@
+import { defineWords } from "@/lib/i18n/words";
+
+/** The cookie banner's and the Cookie settings panel's words. German addresses the visitor as "Sie". */
+export const CONSENT_WORDS = defineWords({
+  en: {
+    banner: {
+      heading: "Your privacy, your choice",
+      text: "We use only what is needed to run this site. With your permission we also count page visits (Google Analytics, loaded through Google Tag Manager) and show maps and videos from other services. Choose one by one, or change your mind at any time, under ",
+      settingsLink: "Cookie settings",
+      beforePrivacy: ". Read our ",
+      privacyLink: "privacy policy",
+      end: ".",
+      rejectAll: "Reject all",
+      acceptAll: "Accept all",
+      allAllowed: "Everything allowed.",
+      necessaryOnly: "Only necessary functions are on. Maps and videos ask before loading.",
+      stored: (what: string) => `${what} Change it any time in Cookie settings.`,
+      notStored: (what: string) => `${what} Your browser blocks saving this, so we will ask again next visit.`,
+    },
+    panel: {
+      heading: "Your choices",
+      necessary: { name: "Necessary", text: "Keeps the website working and remembers your choice on this page. Always on." },
+      analytics: { name: "Analytics", text: "Google Tag Manager and Google Analytics count page visits, so we know which pages help people." },
+      externalMedia: { name: "External media", text: "Google Maps, YouTube and other maps and videos load straight away instead of after a click." },
+      save: "Save my choices",
+      rejectAll: "Reject all",
+      acceptAll: "Accept all",
+      saved: "Your choices are saved.",
+      necessaryOnly: "Only necessary functions are on.",
+      allAllowed: "Everything is allowed.",
+      notSaved: "Applied for this visit. Your browser blocks saving it, so we will ask again next time.",
+    },
+  },
+  de: {
+    banner: {
+      heading: "Ihre Privatsphäre, Ihre Entscheidung",
+      text: "Wir verwenden nur, was für den Betrieb dieser Website nötig ist. Mit Ihrer Erlaubnis zählen wir außerdem Seitenaufrufe (Google Analytics, geladen über den Google Tag Manager) und zeigen Karten und Videos anderer Dienste. Sie können einzeln wählen oder Ihre Entscheidung jederzeit ändern, in den ",
+      settingsLink: "Cookie-Einstellungen",
+      beforePrivacy: ". Mehr dazu in unserer ",
+      privacyLink: "Datenschutzerklärung",
+      end: ".",
+      rejectAll: "Alle ablehnen",
+      acceptAll: "Alle akzeptieren",
+      allAllowed: "Alles erlaubt.",
+      necessaryOnly: "Nur notwendige Funktionen sind aktiv. Karten und Videos fragen vor dem Laden.",
+      stored: (what: string) => `${what} Sie können das jederzeit in den Cookie-Einstellungen ändern.`,
+      notStored: (what: string) => `${what} Ihr Browser verhindert das Speichern, daher fragen wir beim nächsten Besuch erneut.`,
+    },
+    panel: {
+      heading: "Ihre Auswahl",
+      necessary: { name: "Notwendig", text: "Hält die Website am Laufen und speichert Ihre Auswahl auf dieser Seite. Immer aktiv." },
+      analytics: { name: "Analyse", text: "Google Tag Manager und Google Analytics zählen Seitenaufrufe, damit wir sehen, welche Seiten weiterhelfen." },
+      externalMedia: { name: "Externe Medien", text: "Google Maps, YouTube und andere Karten und Videos werden sofort geladen statt erst nach einem Klick." },
+      save: "Auswahl speichern",
+      rejectAll: "Alle ablehnen",
+      acceptAll: "Alle akzeptieren",
+      saved: "Ihre Auswahl ist gespeichert.",
+      necessaryOnly: "Nur notwendige Funktionen sind aktiv.",
+      allAllowed: "Alles ist erlaubt.",
+      notSaved: "Für diesen Besuch übernommen. Ihr Browser verhindert das Speichern, daher fragen wir beim nächsten Mal erneut.",
+    },
+  },
+});

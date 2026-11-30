@@ -4,10 +4,19 @@ import type { SitePageTop } from "@/features/site-pages/types";
 
 export type AboutStat = { value: string; label: string };
 
+type AboutHeroProps = {
+  top: SitePageTop;
+  stats: readonly AboutStat[];
+  homeHref: string;
+  /** "About us" in the page's language, the breadcrumb's last item. */
+  crumb: string;
+};
+
 /** The banner (design: V2About): breadcrumb, label, H1, intro and the company's numbers in small cards, beside the page's 4:3 photo. */
-export const AboutHero = ({ top, stats }: { top: SitePageTop; stats: readonly AboutStat[] }) => (
+export const AboutHero = ({ top, stats, homeHref, crumb }: AboutHeroProps) => (
   <InnerPageBanner
-    crumbs={[{ label: "About us" }]}
+    homeHref={homeHref}
+    crumbs={[{ label: crumb }]}
     label={top.eyebrow}
     title={top.heading}
     intro={top.intro}

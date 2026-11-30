@@ -7,8 +7,10 @@ import type { FormEvent } from "react";
 import { outlineButton, whatsAppButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 
 import { MAX_REQUESTS_LENGTH, buildBookingMessage, formatStartDate } from "../bookingMessage";
+import { BOOKING_WORDS } from "../words/clientWords";
 import { useBooking } from "./BookingContext";
 
 type BookingRequestFormProps = { trekName: string; days: number };
@@ -22,19 +24,22 @@ const FIELD = "min-h-12 w-full rounded-[10px] border border-solid border-field b
  * the first message, on WhatsApp or by email: nothing is stored on this website.
  */
 export const BookingRequestForm = ({ trekName, days }: BookingRequestFormProps) => {
+  const language = useLanguage();
+  const words = BOOKING_WORDS[language];
   const { prices, chosenIndex, startDate } = useBooking();
   const group = prices[chosenIndex]?.label ?? "";
-  const [error, setError] = useState("");
+  const [hasError, setHasError] = useState(false);
+  const error = hasError ? words.request.nameError : "";
 
   const send = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     const name = String(fields.get("name") ?? "").trim();
     if (name.length < 2) {
-      setError("Bitte geben Sie Ihren Namen ein.");
+      setHasError(true);
       return;
     }
-    setError("");
+    setHasError(false);
     const message = buildBookingMessage({
       trekName,
       days,
@@ -43,16 +48,17 @@ export const BookingRequestForm = ({ trekName, days }: BookingRequestFormProps) 
       name,
       country: String(fields.get("country") ?? ""),
       requests: String(fields.get("requests") ?? ""),
+      language,
     });
     const isEmail = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "email";
-    window.location.href = isEmail ? getEmailUrl({ subject: `Buchungsanfrage: ${trekName}`, body: message }) : getWhatsAppUrl(message);
+    window.location.href = isEmail ? getEmailUrl({ subject: words.emailSubject(trekName), body: message }) : getWhatsAppUrl(message);
   };
 
   return (
     <form noValidate onSubmit={send} className="flex flex-col gap-4">
       <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
         <label className={LABEL}>
-          Vollständiger Name
+          {words.request.name}
           <input name="name" autoComplete="name" maxLength={80} aria-invalid={error ? true : undefined} aria-describedby={error ? "request-error" : undefined} className={FIELD} />
           {error && (
             <span id="request-error" role="alert" className="font-normal text-cream-ink">
@@ -61,31 +67,28 @@ export const BookingRequestForm = ({ trekName, days }: BookingRequestFormProps) 
           )}
         </label>
         <label className={LABEL}>
-          Land
+          {words.request.country}
           <input name="country" autoComplete="country-name" maxLength={60} className={FIELD} />
         </label>
       </div>
       <label className={LABEL}>
-        Besondere Wünsche
-        <textarea name="requests" rows={3} maxLength={MAX_REQUESTS_LENGTH} placeholder="Ein zusätzlicher Ruhetag, vegetarisches Essen, ein Abstecher …" className={`${FIELD} py-3`} />
+        {words.request.requests}
+        <textarea name="requests" rows={3} maxLength={MAX_REQUESTS_LENGTH} placeholder={words.request.placeholder} className={`${FIELD} py-3`} />
       </label>
-      <p className="text-[15px] leading-5.5 text-muted">
-        Für {group || "Ihre Gruppe"}
-        {startDate ? `, Start am ${formatStartDate(startDate)}` : ""}. Gruppe und Startdatum ändern Sie in der Buchungsbox.
-      </p>
+      <p className="text-[15px] leading-5.5 text-muted">{words.request.summary(group, startDate ? formatStartDate(startDate, language) : "")}</p>
       <div className="actions">
         <button type="submit" value="whatsapp" className={`${whatsAppButton} cursor-pointer border-0`}>
           <WhatsAppLogo />
-          Per WhatsApp senden
+          {words.request.sendWhatsApp}
         </button>
         <button type="submit" value="email" className={`${outlineButton} cursor-pointer`}>
           <TrailIcon name="mail" />
-          Per E-Mail senden
+          {words.request.sendEmail}
         </button>
       </div>
       <p className="flex items-center gap-1.5 text-sm leading-5 text-muted">
         <TrailIcon name="lock" size={14} />
-        Auf dieser Website wird nichts gespeichert.
+        {words.request.nothingStored}
       </p>
     </form>
   );

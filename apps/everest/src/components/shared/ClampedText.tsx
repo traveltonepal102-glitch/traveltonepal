@@ -3,6 +3,10 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
+import { useWords } from "@/lib/i18n/useWords";
+
+import { SHARED_COMPONENT_WORDS } from "./sharedWords";
+
 type ClampedTextProps = {
   /** The text; it sets its own colour and spacing. */
   children: ReactNode;
@@ -24,6 +28,7 @@ export const ClampedText = ({ children, className = "", lines = 5, buttonClassNa
   const [isLong, setIsLong] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const contentId = useId();
+  const words = useWords(SHARED_COMPONENT_WORDS);
 
   // Whether the text fits depends on the width (and photos loading), known only in the browser. Once open, the button stays.
   useEffect(() => {
@@ -57,7 +62,7 @@ export const ClampedText = ({ children, className = "", lines = 5, buttonClassNa
           onClick={toggle}
           className={`inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent p-0 font-[inherit] text-[15px] font-semibold underline underline-offset-2 ${buttonClassName}`}
         >
-          {isExpanded ? "Weniger anzeigen" : "Weiterlesen"}
+          {isExpanded ? words.readLess : words.readMore}
         </button>
       )}
     </div>

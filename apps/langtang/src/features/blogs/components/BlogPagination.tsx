@@ -1,9 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { useWords } from "@/lib/i18n/useWords";
 
 import { pageNumbers } from "../blogFiltering";
+import { BLOGS_WORDS } from "../blogsWords";
 
 const ITEM = "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-md border-[1.5px] border-solid px-3 font-[inherit] font-bold no-underline";
 const LINK = `${ITEM} border-line bg-snow text-ink hover:border-ink hover:text-ink`;
@@ -20,11 +24,12 @@ type BlogPaginationProps = {
 
 /** Previous, the page numbers and Next: links to the list's pages, or buttons through what a search found. Hidden with a single page. */
 export const BlogPagination = ({ page, pageCount, hrefFor, onChoose }: BlogPaginationProps) => {
+  const words = useWords(BLOGS_WORDS);
   if (pageCount <= 1) return null;
 
   const item = (target: number, children: ReactNode, rel?: "prev" | "next") => {
     const isCurrent = !rel && target === page;
-    const shared = { "aria-label": rel ? undefined : `Page ${target}`, "aria-current": isCurrent ? ("page" as const) : undefined, className: isCurrent ? CURRENT : LINK };
+    const shared = { "aria-label": rel ? undefined : words.pageLink(target), "aria-current": isCurrent ? ("page" as const) : undefined, className: isCurrent ? CURRENT : LINK };
     if (hrefFor) {
       return (
         <Link href={hrefFor(target)} rel={rel} {...shared}>
@@ -40,7 +45,7 @@ export const BlogPagination = ({ page, pageCount, hrefFor, onChoose }: BlogPagin
   };
 
   return (
-    <nav aria-label="Pages of travel guides">
+    <nav aria-label={words.pagesNav}>
       <ul className="m-0 mt-2 flex list-none flex-wrap items-center justify-center gap-2 p-0">
         {page > 1 && (
           <li>
@@ -48,7 +53,7 @@ export const BlogPagination = ({ page, pageCount, hrefFor, onChoose }: BlogPagin
               page - 1,
               <>
                 <TrailIcon name="arrow" size={16} className="rotate-180" />
-                Previous
+                {words.previous}
               </>,
               "prev",
             )}
@@ -68,7 +73,7 @@ export const BlogPagination = ({ page, pageCount, hrefFor, onChoose }: BlogPagin
             {item(
               page + 1,
               <>
-                Next
+                {words.next}
                 <TrailIcon name="arrow" size={16} />
               </>,
               "next",

@@ -4,15 +4,20 @@ import Link from "next/link";
 import type { MouseEvent, ReactNode } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { OtherLanguageLabel } from "@/components/shared/OtherLanguageLabel";
 import { quietButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { useLanguage } from "@/lib/i18n/useLanguage";
+import { useWords } from "@/lib/i18n/useWords";
+
+import { MOBILE_MENU_WORDS } from "./navWords";
 
 import type { NavMenu } from "./types";
 
 type MobileMenuProps = {
   menus: readonly NavMenu[];
   links: readonly { href: string; label: string }[];
-  /** At the bottom of the panel: "Trek planen" and the email button. */
+  /** At the bottom of the panel: the language menu, "Trek planen" and the email button. */
   children: ReactNode;
 };
 
@@ -29,6 +34,8 @@ export const MobileMenu = ({ menus, links, children }: MobileMenuProps) => {
   const dialog = useRef<HTMLDialogElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const id = useId();
+  const language = useLanguage();
+  const words = useWords(MOBILE_MENU_WORDS);
   // The panel's contents are rendered only while it is open (they would weigh on every page otherwise), so the dialog
   // opens once they are there: that is where showModal() puts the focus (the close button).
   const open = () => setIsOpen(true);
@@ -49,13 +56,13 @@ export const MobileMenu = ({ menus, links, children }: MobileMenuProps) => {
 
   return (
     <>
-      <button type="button" onClick={open} aria-label="Menü" aria-expanded={isOpen} aria-controls={id} className={`${quietButton} w-12 flex-none px-0! text-ink lg:hidden`}>
+      <button type="button" onClick={open} aria-label={words.menu} aria-expanded={isOpen} aria-controls={id} className={`${quietButton} w-12 flex-none px-0! text-ink lg:hidden`}>
         <TrailIcon name="menu" size={22} />
       </button>
       <dialog
         id={id}
         ref={dialog}
-        aria-label="Menü"
+        aria-label={words.menu}
         onClose={() => setIsOpen(false)}
         onClick={closeOnLinkOrBackdrop}
         className="m-0 ml-auto h-dvh max-h-none w-[min(24rem,calc(100%-3rem))] max-w-none overscroll-contain border-0 bg-snow p-0 text-ink transition-transform duration-200 backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-ink/50 starting:translate-x-full motion-reduce:transition-none"
@@ -63,14 +70,14 @@ export const MobileMenu = ({ menus, links, children }: MobileMenuProps) => {
         {isOpen && (
         <div className="flex min-h-full flex-col gap-6 px-5 pt-3 pb-6">
           <div className="flex items-center justify-between">
-            <p className="eyebrow">Menü</p>
+            <p className="eyebrow">{words.menu}</p>
             {/* The first thing focusable: where showModal() puts the focus. */}
-            <button type="button" onClick={close} aria-label="Menü schließen" className="inline-flex size-12 cursor-pointer items-center justify-center rounded-xl border-0 bg-transparent text-ink hover:bg-ocean-tint">
+            <button type="button" onClick={close} aria-label={words.close} className="inline-flex size-12 cursor-pointer items-center justify-center rounded-xl border-0 bg-transparent text-ink hover:bg-ocean-tint">
               <TrailIcon name="close" size={22} />
             </button>
           </div>
 
-          <nav aria-label="Hauptmenü">
+          <nav aria-label={words.mainMenu}>
             <ul className="m-0 flex list-none flex-col p-0">
               {menus
                 .filter((menu) => menu.items.length > 0)
@@ -85,7 +92,10 @@ export const MobileMenu = ({ menus, links, children }: MobileMenuProps) => {
                         {menu.items.map((item) => (
                           <li key={item.title}>
                             <Link href={item.href} className="flex min-h-11 flex-col justify-center rounded-[10px] px-2 py-1.5 no-underline hover:bg-ocean-tint">
-                              <span className="leading-5.5 font-semibold text-ink">{item.title}</span>
+                              <span lang={item.language && item.language !== language ? item.language : undefined} className="leading-5.5 font-semibold text-ink">
+                                {item.title}
+                              </span>
+                              {item.language && <OtherLanguageLabel itemLanguage={item.language} pageLanguage={language} className="self-start" />}
                               {item.text && <span className="text-sm leading-5 text-muted">{item.text}</span>}
                             </Link>
                           </li>

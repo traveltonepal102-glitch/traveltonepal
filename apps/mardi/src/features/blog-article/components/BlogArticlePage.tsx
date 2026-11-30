@@ -1,7 +1,8 @@
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
 import { JsonLd } from "@/components/shared/JsonLd";
-import { ROUTES } from "@/lib/routes";
+import { routesOf } from "@/lib/routes";
 
+import { BLOG_ARTICLE_WORDS } from "../blogArticleWords";
 import { blogJsonLd } from "../seo";
 import type { BlogArticle } from "../types";
 import { BlogBlock } from "./blocks/BlogBlock";
@@ -19,7 +20,9 @@ import { BlogTocFolded } from "./BlogTocFolded";
  * contents either the article is centred. On phones the contents fold above the reading text and the sidebar follows the article.
  */
 export const BlogArticlePage = ({ blog }: { blog: BlogArticle }) => {
-  const { toc, showSidebar, title, related } = blog;
+  const { language, toc, showSidebar, title, related } = blog;
+  const routes = routesOf(language);
+  const words = BLOG_ARTICLE_WORDS[language];
   const hasSidebar = toc.length > 0 || showSidebar;
 
   return (
@@ -27,14 +30,14 @@ export const BlogArticlePage = ({ blog }: { blog: BlogArticle }) => {
       <JsonLd data={blogJsonLd(blog)} />
       <article>
         <div className="wrap pt-4.5">
-          <Breadcrumbs items={[{ label: "Home", href: ROUTES.home }, { label: "Blog", href: ROUTES.blogs }, { label: title }]} />
+          <Breadcrumbs items={[{ label: words.home, href: routes.home }, { label: words.blog, href: routes.blogs }, { label: title }]} />
         </div>
         <div className={`wrap mt-4.5 grid items-start gap-12 pb-14 ${hasSidebar ? "lg:grid-cols-[minmax(0,1fr)_340px]" : ""}`}>
           <div className={`min-w-0 [--text-measure:none] ${hasSidebar ? "max-w-195" : "mx-auto w-full max-w-195"}`}>
             <BlogHeader blog={blog} />
             {toc.length > 0 && (
               <div className="mt-6.5">
-                <BlogTocFolded links={toc} />
+                <BlogTocFolded links={toc} label={words.onThisPage} />
               </div>
             )}
             <div className="mt-6.5 flex flex-col gap-4 text-lg leading-[1.75] text-text max-sm:text-[17px]">
@@ -43,12 +46,12 @@ export const BlogArticlePage = ({ blog }: { blog: BlogArticle }) => {
               ))}
             </div>
             <BlogFeedback slug={blog.slug} />
-            <BlogAuthor author={blog.author} />
+            <BlogAuthor author={blog.author} heading={words.aboutAuthor} />
           </div>
           {hasSidebar && <BlogSidebar blog={blog} />}
         </div>
       </article>
-      {related.length > 0 && <BlogKeepReading posts={related} />}
+      {related.length > 0 && <BlogKeepReading posts={related} language={language} />}
     </main>
   );
 };

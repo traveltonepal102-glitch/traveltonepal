@@ -12,10 +12,11 @@ import { listReadiness } from "../lib/pageReadiness";
 import { listSectionErrorsFor, listSectionsFor } from "../sections";
 import type { ListPagesValues } from "../types";
 import { PageEditorForm } from "./PageEditorForm";
+import type { PageLanguageProps } from "./PageEditorForm";
 import { PageGoogleCard } from "./PageGoogleCard";
 import { PageTopCard } from "./PageTopCard";
 
-type ListPagesEditorProps = {
+type ListPagesEditorProps = PageLanguageProps & {
   action: EditorSaveAction;
   /** The site's list pages (listPagesFor): all four on the main site, only Travel guides on a region site. */
   pages: readonly ListPage[];
@@ -34,8 +35,10 @@ type ListPagesEditorProps = {
 const FIXED_NOTE = "The lists fill themselves from your treks, regions and travel guides. Only the text and photo at the top and the Google result are edited here.";
 
 /** Pages › List pages (design: Admin-pages, "List pages"): the site's list pages, one form, one Publish. */
-export const ListPagesEditor = ({ action, pages, siteName, values, topPhotos, sharePhotos, initialPage, websiteUrl, lastSaved }: ListPagesEditorProps) => (
+export const ListPagesEditor = ({ action, pages, siteName, values, topPhotos, sharePhotos, initialPage, websiteUrl, lastSaved, languageTabs, translation }: ListPagesEditorProps) => (
   <PageEditorForm
+    languageTabs={languageTabs}
+    translation={translation}
     action={action}
     title="List pages"
     lastSaved={lastSaved}

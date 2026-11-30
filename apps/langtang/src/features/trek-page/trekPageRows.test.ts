@@ -12,6 +12,11 @@ describe("toTrekTop", () => {
     expect(toTrekTop(summary, { ...page, headline: "Tamang Heritage Trek in 7 days" }).heading).toBe("Tamang Heritage Trek in 7 days");
     expect(toTrekTop(summary, page).intro).toBe("Two hidden villages.");
   });
+
+  it("names its buttons in the page's language", () => {
+    expect(toTrekTop(summary, page)).toMatchObject({ buttonLabel: "See the itinerary", secondLabel: "Route map" });
+    expect(toTrekTop(summary, page, "de")).toMatchObject({ buttonLabel: "Zum Reiseverlauf", secondLabel: "Routenkarte" });
+  });
 });
 
 describe("toTrekSeo", () => {

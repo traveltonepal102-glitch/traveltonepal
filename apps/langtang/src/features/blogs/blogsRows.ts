@@ -1,22 +1,28 @@
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import type { WebTravelGuideRow } from "@ttn/site-data/database.types";
 import { coverImage } from "@ttn/site-data/images";
 import { firstText } from "@ttn/site-data/rowText";
 
-import { GUIDE_TOPICS, formatGuideDate } from "@/features/home/homeRows";
+import { formatDay } from "@/lib/format";
+import { guideTopicLabel, minReadLabel } from "@/lib/i18n/sharedWords";
+import { pagePath } from "@/lib/routes";
 
 import type { BlogListItem } from "./types";
 
 /** How many guides "New here? Start with these" lists. */
 export const START_HERE_COUNT = 3;
 
-/** One guide's card in the list. */
-const toBlogListItem = (row: WebTravelGuideRow, photosBaseUrl: string): BlogListItem => ({
+/** One guide's card in the list: its own words, and the topic and date line in the page's `language`. */
+const toBlogListItem = (row: WebTravelGuideRow, photosBaseUrl: string, language: SiteLanguage): BlogListItem => ({
   slug: row.slug,
+  href: pagePath(row.slug, row.locale),
+  mainSlug: row.main_slug,
+  language: row.locale,
   title: row.title,
   text: firstText(row.card_text) ?? "",
   topic: row.topic,
-  tag: GUIDE_TOPICS[row.topic],
-  meta: `${formatGuideDate(row.published_on)} · ${row.read_minutes} min read`,
+  tag: guideTopicLabel(row.topic, language),
+  meta: `${formatDay(row.published_on, language)} · ${minReadLabel(row.read_minutes, language)}`,
   image: coverImage(row, photosBaseUrl, row.title, row.cover_alt),
   isFeatured: row.is_featured,
   regionSlugs: row.region_slugs,
@@ -25,11 +31,11 @@ const toBlogListItem = (row: WebTravelGuideRow, photosBaseUrl: string): BlogList
   startHerePosition: row.start_here_position,
 });
 
-/** Every guide, newest first (the same day: A–Z, so the order never changes between builds). */
-export const toBlogListItems = (rows: readonly WebTravelGuideRow[], photosBaseUrl: string): BlogListItem[] =>
+/** Every guide, newest first (the same day: A–Z, so the order never changes between builds), for a page in `language`. */
+export const toBlogListItems = (rows: readonly WebTravelGuideRow[], photosBaseUrl: string, language: SiteLanguage): BlogListItem[] =>
   rows
     .toSorted((a, b) => b.published_on.localeCompare(a.published_on) || a.title.localeCompare(b.title))
-    .map((row) => toBlogListItem(row, photosBaseUrl));
+    .map((row) => toBlogListItem(row, photosBaseUrl, language));
 
 /**
  * "New here? Start with these": the guides given a place in the admin ("Start here", 1–6), in that order; without any,

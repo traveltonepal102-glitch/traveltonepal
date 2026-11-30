@@ -11,13 +11,14 @@ import { contactReadiness } from "../../lib/pageReadiness";
 import { CONTACT_SECTIONS, contactSectionErrors } from "../../sections";
 import type { ContactPageValues } from "../../types";
 import { PageEditorForm } from "../PageEditorForm";
+import type { PageLanguageProps } from "../PageEditorForm";
 import { PageGoogleCard } from "../PageGoogleCard";
 import { PageTopCard } from "../PageTopCard";
 import { ContactOfficeCard } from "./ContactOfficeCard";
 import { ContactStepsCard } from "./ContactStepsCard";
 import { ContactWaysCard } from "./ContactWaysCard";
 
-type ContactPageEditorProps = {
+type ContactPageEditorProps = PageLanguageProps & {
   action: EditorSaveAction;
   values: ContactPageValues;
   photo: Photo | null;
@@ -32,8 +33,10 @@ const FIXED_NOTE =
   "Fixed in the website, not edited here: the WhatsApp, email and phone boxes, the message helper, and the office address, hours and map. They come from Site settings, so they are the same on every page.";
 
 /** Pages › Contact (design: Admin-pages, "Contact"): the Contact page's sections, top to bottom. */
-export const ContactPageEditor = ({ action, values, photo, sharePhoto, websiteUrl, websitePath, lastSaved }: ContactPageEditorProps) => (
+export const ContactPageEditor = ({ action, values, photo, sharePhoto, websiteUrl, websitePath, lastSaved, languageTabs, translation }: ContactPageEditorProps) => (
   <PageEditorForm
+    languageTabs={languageTabs}
+    translation={translation}
     action={action}
     title="Contact"
     lastSaved={lastSaved}

@@ -1,6 +1,8 @@
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { localWords } from "@/lib/i18n/localWords";
 
 import type { HomeFact } from "../types";
+import { PAGE_WORDS } from "../words/pageWords";
 import { LABEL } from "./contentStyles";
 
 /**
@@ -18,18 +20,21 @@ const CELL = [
  * its small uppercase term and its value in bold; only the facts the trek has. The icon sits in the term, so the list
  * stays valid HTML.
  */
-export const TrekFacts = ({ facts }: { facts: readonly HomeFact[] }) => (
-  <dl aria-label="Key facts" className="m-0 mt-5.5 grid grid-cols-2 overflow-hidden rounded-[10px] border border-solid border-rule max-[640px]:grid-cols-1">
-    {facts.map((fact) => (
-      <div key={fact.label} className={CELL}>
-        <dt className={LABEL}>
-          <span aria-hidden="true" className="icon-box absolute top-1/2 left-4.5 -translate-y-1/2">
-            <TrailIcon name={fact.icon} size={20} />
-          </span>
-          {fact.label}
-        </dt>
-        <dd className="m-0 text-[17px] leading-[1.5] font-bold text-text">{fact.value}</dd>
-      </div>
-    ))}
-  </dl>
-);
+export const TrekFacts = async ({ facts }: { facts: readonly HomeFact[] }) => {
+  const label = (await localWords(PAGE_WORDS)).facts;
+  return (
+    <dl aria-label={label} className="m-0 mt-5.5 grid grid-cols-2 overflow-hidden rounded-[10px] border border-solid border-rule max-[640px]:grid-cols-1">
+      {facts.map((fact) => (
+        <div key={fact.label} className={CELL}>
+          <dt className={LABEL}>
+            <span aria-hidden="true" className="icon-box absolute top-1/2 left-4.5 -translate-y-1/2">
+              <TrailIcon name={fact.icon} size={20} />
+            </span>
+            {fact.label}
+          </dt>
+          <dd className="m-0 text-[17px] leading-[1.5] font-bold text-text">{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+};

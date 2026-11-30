@@ -1,4 +1,3 @@
-import { SITE_LANGUAGE } from "./site";
 import "server-only";
 import { createSiteClient } from "@ttn/site-data/siteClient";
 import { WEBSITE_CACHE_TAGS } from "@ttn/config/websiteCache";
@@ -18,6 +17,3 @@ export const CACHE_TAGS = WEBSITE_CACHE_TAGS;
  * most every 30 days: hourly rebuilds by crawlers went over Vercel's ISR write limit (see apps/web/src/lib/cacheTags.ts).
  */
 export const DATABASE_CACHE_LIFE = "max";
-
-/** The language of the rows this website reads: its own (German). */
-export const WEBSITE_LOCALE = SITE_LANGUAGE;

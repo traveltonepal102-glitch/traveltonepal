@@ -4,7 +4,7 @@ import type { HomeGuide } from "@/features/home/types";
 
 import { EMPTY_BLOG_FILTERS, blogTopics, matchesBlogSearch, pageNumbers, parseBlogFilters, serializeBlogFilters, splitFeaturedBlog, toBlogPage } from "./blogFiltering";
 
-const guide = (slug: string, topic = "planning", extra: Partial<HomeGuide> = {}): HomeGuide => ({ slug, title: `Blog ${slug}`, text: "", topic, tag: topic.toUpperCase(), meta: "", isFeatured: false, regionSlugs: [], ...extra });
+const guide = (slug: string, topic = "planning", extra: Partial<HomeGuide> = {}): HomeGuide => ({ slug, href: `/${slug}`, mainSlug: slug, language: "en", title: `Blog ${slug}`, text: "", topic, tag: topic.toUpperCase(), meta: "", isFeatured: false, regionSlugs: [], ...extra });
 const many = (count: number) => Array.from({ length: count }, (_, index) => guide(String(index + 1)));
 
 describe("matchesBlogSearch", () => {
@@ -14,6 +14,13 @@ describe("matchesBlogSearch", () => {
     expect(matchesBlogSearch(blog, "MANASLU need")).toBe(true);
     expect(matchesBlogSearch(blog, "mánaslu")).toBe(true);
     expect(matchesBlogSearch(blog, "manaslu visa")).toBe(false);
+  });
+
+  it("finds German letters written either way", () => {
+    const german = guide("y", "planning", { title: "Höhenkrankheit am Mardi", text: "Die Straße nach Pokhara", tag: "Planung" });
+    expect(matchesBlogSearch(german, "hoehenkrankheit")).toBe(true);
+    expect(matchesBlogSearch(german, "hohenkrankheit strasse")).toBe(true);
+    expect(matchesBlogSearch(german, "planung")).toBe(true);
   });
 
   it("finds the topic's name, and everything for an empty search", () => {

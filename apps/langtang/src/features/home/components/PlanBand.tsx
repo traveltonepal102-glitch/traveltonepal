@@ -1,7 +1,9 @@
 import { EmailLink, ViberLink, WhatsAppLink } from "@/components/shared/ContactLinks";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
+import { localWords } from "@/lib/i18n/localWords";
 import { SITE_NAME } from "@/lib/site";
 
+import { TREK_PAGE_WORDS } from "../words/trekPageWords";
 import { SECTION_IDS } from "./sectionIds";
 
 /**
@@ -10,7 +12,7 @@ import { SECTION_IDS } from "./sectionIds";
  * while blank).
  */
 export const PlanBand = async ({ trekName }: { trekName: string }) => {
-  const { email, phoneDigits, phoneDisplay, officeAddress, officeHours, legalName } = await getSiteSettings();
+  const [{ email, phoneDigits, phoneDisplay, officeAddress, officeHours, legalName }, { plan: words }] = await Promise.all([getSiteSettings(), localWords(TREK_PAGE_WORDS)]);
   const details = [officeAddress, officeHours, phoneDisplay && `${phoneDisplay} (WhatsApp)`, email].filter(Boolean);
 
   return (
@@ -18,16 +20,16 @@ export const PlanBand = async ({ trekName }: { trekName: string }) => {
       <div className="wrap grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] items-center gap-12 max-[799px]:grid-cols-1">
         <div>
           <h2 id="plan-h" className="text-[clamp(30px,4vw,40px)]! leading-[1.05]! font-extrabold! text-snow!">
-            Plan your Langtang trek with us
+            {words.heading}
           </h2>
-          <p className="mt-3.5 max-w-130 text-base leading-[1.65] text-on-night-muted">Tell us your dates and group size for the {trekName}. We reply quickly during Nepal office hours.</p>
+          <p className="mt-3.5 max-w-130 text-base leading-[1.65] text-on-night-muted">{words.text(trekName)}</p>
           <div className="mt-5.5 flex flex-wrap gap-3">
-            <WhatsAppLink phoneDigits={phoneDigits} message={`Hello! I'd like to plan the ${trekName}.`}>
-              Chat on WhatsApp
+            <WhatsAppLink phoneDigits={phoneDigits} message={words.whatsAppMessage(trekName)}>
+              {words.whatsApp}
             </WhatsAppLink>
-            <ViberLink phoneDigits={phoneDigits}>Message on Viber</ViberLink>
-            <EmailLink email={email} subject={`Planning the ${trekName}`}>
-              Email us
+            <ViberLink phoneDigits={phoneDigits}>{words.viber}</ViberLink>
+            <EmailLink email={email} subject={words.emailSubject(trekName)}>
+              {words.email}
             </EmailLink>
           </div>
         </div>

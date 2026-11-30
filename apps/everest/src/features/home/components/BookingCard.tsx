@@ -3,8 +3,10 @@
 import { useId } from "react";
 
 import { formatDays, formatPrice } from "@/lib/format";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 
 import { BookingContactButtons } from "./BookingContactButtons";
+import { BOOKING_WORDS } from "../words/clientWords";
 import { useBooking } from "./BookingContext";
 
 type BookingCardProps = { trekName: string; shortName: string; days: number };
@@ -19,29 +21,31 @@ const FIELD = "min-h-12 w-full rounded-xl border-[1.5px] border-solid border-fie
 export const BookingCard = ({ trekName, shortName, days }: BookingCardProps) => {
   const { prices, chosenIndex, choose, today, startDate, setStartDate } = useBooking();
   const id = useId();
+  const language = useLanguage();
+  const words = BOOKING_WORDS[language];
   const chosen = prices[chosenIndex];
 
   return (
     <div className="flex flex-col gap-3.5 rounded-[28px] border border-solid border-white/20 bg-snow px-5.5 py-6 text-text shadow-raised">
       <h2 id="book-h" className="text-center font-body! text-[13px]! leading-4.5! font-semibold tracking-[0.14em] text-muted uppercase">
-        {shortName} · {formatDays(days)}
+        {shortName} · {formatDays(days, language)}
       </h2>
       {chosen && (
         <p className="m-0 flex max-w-none flex-col items-center text-center">
           <span>
-            <strong className="font-display text-[40px] leading-11 font-extrabold tracking-[-0.02em] text-ink">{formatPrice(chosen.price, chosen.currency)}</strong>
-            <span className="text-lg text-muted"> pro Person</span>
+            <strong className="font-display text-[40px] leading-11 font-extrabold tracking-[-0.02em] text-ink">{formatPrice(chosen.price, chosen.currency, language)}</strong>
+            <span className="text-lg text-muted">{words.perPerson}</span>
           </span>
-          <span className="text-sm leading-5 text-muted">für {chosen.label} · privater Trek</span>
+          <span className="text-sm leading-5 text-muted">{words.forGroup(chosen.label)}</span>
         </p>
       )}
 
       {prices.length > 1 && (
         <fieldset className="m-0 rounded-xl border-0 bg-ice px-2.5 pt-3 pb-2">
-          <legend className="sr-only">Wähle deine Gruppengröße</legend>
+          <legend className="sr-only">{words.chooseGroup}</legend>
           <p aria-hidden="true" className="m-0 flex max-w-none justify-between border-0 border-b-[1.5px] border-solid border-ocean px-2 pb-2 text-[15px] leading-5 font-semibold text-ocean">
-            <span>Gruppengröße</span>
-            <span>Preis pro Person</span>
+            <span>{words.groupSize}</span>
+            <span>{words.pricePerPerson}</span>
           </p>
           <ul className="m-0 flex list-none flex-col p-0 pt-1">
             {prices.map((price, index) => {
@@ -55,28 +59,28 @@ export const BookingCard = ({ trekName, shortName, days }: BookingCardProps) => 
                     </span>
                     <span>{price.label}</span>
                     <span aria-hidden="true" className="flex-1 translate-y-1 border-0 border-b-2 border-dotted border-field" />
-                    <span>{formatPrice(price.price, price.currency)}</span>
+                    <span>{formatPrice(price.price, price.currency, language)}</span>
                   </label>
                 </li>
               );
             })}
           </ul>
-          <p className="m-0 px-2 pt-1.5 text-[13px] leading-4.5 text-muted">Größere Gruppen zahlen weniger pro Person.</p>
+          <p className="m-0 px-2 pt-1.5 text-[13px] leading-4.5 text-muted">{words.biggerGroups}</p>
         </fieldset>
       )}
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${id}-date`} className="text-[15px] leading-5 font-semibold text-ink">
-          Startdatum
+          {words.startDate}
         </label>
         <input id={`${id}-date`} type="date" value={startDate} min={today || undefined} onChange={(event) => setStartDate(event.target.value)} className={FIELD} />
-        <span className="text-[13px] leading-4.5 text-muted">Privater Trek: Du startest an jedem Tag, den du möchtest.</span>
+        <span className="text-[13px] leading-4.5 text-muted">{words.anyDay}</span>
       </div>
 
       <div className="flex flex-col gap-2">
         <BookingContactButtons trekName={trekName} days={days} />
       </div>
-      <p className="m-0 max-w-none text-center text-[13px] leading-4.5 text-muted">Jetzt nichts bezahlen: Damit beginnt nur das Gespräch.</p>
+      <p className="m-0 max-w-none text-center text-[13px] leading-4.5 text-muted">{words.nothingToPay}</p>
     </div>
   );
 };

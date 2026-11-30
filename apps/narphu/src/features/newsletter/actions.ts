@@ -1,6 +1,6 @@
 "use server";
 
-import { newsletterSchema } from "./schema";
+import { newsletterSchema, problemOf } from "./schema";
 import type { NewsletterResult } from "./schema";
 import { requestSubscription } from "./service";
 
@@ -8,9 +8,9 @@ import { requestSubscription } from "./service";
 export const subscribeToNewsletter = async (input: unknown): Promise<NewsletterResult> => {
   const parsed = newsletterSchema.safeParse(input);
   if (!parsed.success) {
-    return { status: "error", message: parsed.error.issues[0]?.message ?? "Please check your email address." };
+    return { status: "error", problem: problemOf(parsed.error) };
   }
   // A filled honeypot means a bot: report success so it learns nothing, and subscribe no one.
   if (parsed.data.website) return { status: "confirmation-sent" };
-  return requestSubscription({ email: parsed.data.email, name: parsed.data.name });
+  return requestSubscription({ email: parsed.data.email, name: parsed.data.name }, parsed.data.language);
 };

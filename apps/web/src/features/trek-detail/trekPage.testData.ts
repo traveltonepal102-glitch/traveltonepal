@@ -34,6 +34,7 @@ export const LANGTANG_SUMMARY: TrekSummary = {
 export const LANGTANG_PAGE: WebTrekPageRow = {
   "id": "3ca0359a-1ee6-4007-a999-6ed90f307528",
   "slug": "langtang-valley",
+  "main_slug": "langtang-valley",
   "locale": "en",
   "headline": "Langtang Valley Trek 10 Days (Itinerary, Cost, Complete Guide)",
   "short_name": "Langtang Trek",

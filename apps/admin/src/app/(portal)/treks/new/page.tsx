@@ -30,7 +30,7 @@ const NewTrekPage = async () => {
 
   return (
     <TrekEditor
-      action={saveTrek.bind(null, site.id, null)}
+      action={saveTrek.bind(null, site.id, null, site.language)}
       values={EMPTY_TREK_VALUES}
       photos={NO_TREK_PHOTOS}
       trekId={null}

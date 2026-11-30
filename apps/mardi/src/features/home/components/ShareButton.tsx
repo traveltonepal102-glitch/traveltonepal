@@ -3,7 +3,9 @@
 import { useState } from "react";
 
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { useWords } from "@/lib/i18n/useWords";
 
+import { CLIENT_WORDS } from "../words/clientWords";
 import { OUTLINE_PILL_SM } from "./contentStyles";
 
 /**
@@ -11,6 +13,7 @@ import { OUTLINE_PILL_SM } from "./contentStyles";
  * address copied, with "Link copied" for a moment (read out to screen readers too).
  */
 export const ShareButton = ({ title }: { title: string }) => {
+  const words = useWords(CLIENT_WORDS).share;
   const [isCopied, setIsCopied] = useState(false);
 
   const share = async () => {
@@ -32,7 +35,7 @@ export const ShareButton = ({ title }: { title: string }) => {
   return (
     <button type="button" onClick={share} className={OUTLINE_PILL_SM}>
       <TrailIcon name="nodes" size={16} />
-      <span aria-live="polite">{isCopied ? "Link copied" : "Share"}</span>
+      <span aria-live="polite">{isCopied ? words.copied : words.idle}</span>
     </button>
   );
 };

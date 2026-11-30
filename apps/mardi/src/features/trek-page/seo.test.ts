@@ -4,6 +4,7 @@ import { trekPageJsonLd, trekPageMetadata } from "./seo";
 import type { TrekPageData } from "./types";
 
 const data = {
+  language: "en",
   trek: { slug: "poon-hill-trek", name: "Poon Hill Trek", photos: [], pricing: { prices: [{ priceUsd: 570 }] }, faq: { items: [] } },
   seo: { title: "Mardi Trekking", description: "Two villages", isLive: true, dates: { published: "2026-10-23", modified: "2026-11-03" } },
   isHidden: false,
@@ -28,5 +29,13 @@ describe("trekPageJsonLd", () => {
     expect(text).toContain("/poon-hill-trek");
     expect(text).toContain("TouristTrip");
     expect(text).toContain('"BreadcrumbList"');
+    expect(text).toContain('"name":"Home"');
+  });
+
+  it("is at the German page's address", () => {
+    const text = JSON.stringify(trekPageJsonLd({ ...data, language: "de" }));
+    expect(text).toContain("/de/poon-hill-trek");
+    expect(text).toMatch(/"item":"[^"]*\/de"/);
+    expect(text).toContain('"name":"Startseite"');
   });
 });

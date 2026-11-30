@@ -4,6 +4,9 @@ import { useState } from "react";
 
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { useConsent } from "@/features/consent/useConsent";
+import { useWords } from "@/lib/i18n/useWords";
+
+import { SHARED_COMPONENT_WORDS } from "./sharedWords";
 
 type OfficeMapProps = {
   /** Opens the office in Google Maps; "" for none. */
@@ -21,6 +24,7 @@ const BUTTON = "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded
  * visitor's IP address); until then a panel with the ways to see it. Nothing shows while neither address is saved.
  */
 export const OfficeMap = ({ mapsUrl, embedUrl, label }: OfficeMapProps) => {
+  const words = useWords(SHARED_COMPONENT_WORDS).map;
   const [isShown, setIsShown] = useState(false);
   const consent = useConsent();
   if (!mapsUrl && !embedUrl) return null;
@@ -28,7 +32,7 @@ export const OfficeMap = ({ mapsUrl, embedUrl, label }: OfficeMapProps) => {
   if (embedUrl && (isShown || consent?.externalMedia)) {
     return (
       <div className={FRAME}>
-        <iframe src={embedUrl} title={`Google Maps: ${label}`} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" className="absolute inset-0 size-full border-0" />
+        <iframe src={embedUrl} title={words.title(label)} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" className="absolute inset-0 size-full border-0" />
       </div>
     );
   }
@@ -41,17 +45,17 @@ export const OfficeMap = ({ mapsUrl, embedUrl, label }: OfficeMapProps) => {
         {embedUrl && (
           <button type="button" onClick={() => setIsShown(true)} className={`${BUTTON} bg-snow text-ink hover:bg-stone`}>
             <TrailIcon name="map" />
-            Show the map
+            {words.show}
           </button>
         )}
         {mapsUrl && (
           <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className={`${BUTTON} bg-forest text-snow hover:bg-forest-deep hover:text-snow`}>
             <TrailIcon name="pin" />
-            Open in Google Maps
+            {words.open}
           </a>
         )}
       </div>
-      {embedUrl && <p className="max-w-100 text-sm leading-5 text-muted">Showing the map connects to Google Maps, which can see your IP address.</p>}
+      {embedUrl && <p className="max-w-100 text-sm leading-5 text-muted">{words.note}</p>}
     </div>
   );
 };

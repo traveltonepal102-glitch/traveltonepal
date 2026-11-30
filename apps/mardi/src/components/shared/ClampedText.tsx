@@ -5,7 +5,10 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { TrailIcon } from "@/components/ui/TrailIcon";
 
+import { useWords } from "@/lib/i18n/useWords";
+
 import { foldHeight } from "./foldHeight";
+import { SHARED_COMPONENT_WORDS } from "./sharedWords";
 
 type ClampedTextProps = {
   /** The text; it sets its own colour and spacing. */
@@ -18,7 +21,7 @@ type ClampedTextProps = {
   buttonClassName?: string;
   /** A chevron after the button's words (down to read more, up to read less) instead of an underline. */
   hasChevron?: boolean;
-  /** The button's words while folded ("Read more" by default; "Read full overview" on a trek page). */
+  /** The button's words while folded ("Read more" in the page's language by default; "Read full overview" on a trek page). */
   moreLabel?: string;
 };
 
@@ -47,7 +50,8 @@ const lineHeightOf = (content: HTMLElement) => {
  * (never half a line) and its last line fades, as in the design. The whole text is in the HTML from the
  * start (only cut off), so search engines read all of it.
  */
-export const ClampedText = ({ children, className = "", lines = 5, buttonClassName = "text-forest hover:text-forest-deep", hasChevron = false, moreLabel = "Read more" }: ClampedTextProps) => {
+export const ClampedText = ({ children, className = "", lines = 5, buttonClassName = "text-forest hover:text-forest-deep", hasChevron = false, moreLabel }: ClampedTextProps) => {
+  const words = useWords(SHARED_COMPONENT_WORDS);
   const contentRef = useRef<HTMLDivElement>(null);
   const [isLong, setIsLong] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -93,7 +97,7 @@ export const ClampedText = ({ children, className = "", lines = 5, buttonClassNa
           onClick={toggle}
           className={`inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent p-0 font-[inherit] font-semibold ${BUTTON_LOOKS[hasChevron ? "chevron" : "underline"]} ${buttonClassName}`}
         >
-          {isExpanded ? "Read less" : moreLabel}
+          {isExpanded ? words.readLess : (moreLabel ?? words.readMore)}
           {hasChevron && <TrailIcon name="chevron" size={18} className={isExpanded ? "rotate-180" : undefined} />}
         </button>
       )}

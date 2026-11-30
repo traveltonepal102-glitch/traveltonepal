@@ -5,6 +5,9 @@ import { outlineOnDarkButton, pandaButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
+import { localWords } from "@/lib/i18n/localWords";
+
+import { BLOG_ARTICLE_WORDS } from "../blogArticleWords";
 
 /**
  * The help box beside the article (design: Article, "Not sure the trek is for you?"), worded per guide in the admin on
@@ -12,7 +15,7 @@ import { getSiteSettings } from "@/features/site-settings/services/siteSettingsR
  * with neither so is the box.
  */
 export const BlogHelpBox = async ({ box, blogTitle }: { box: GuideHelpBox; blogTitle: string }) => {
-  const { phoneDisplay, email } = await getSiteSettings();
+  const [{ phoneDisplay, email }, words] = await Promise.all([getSiteSettings(), localWords(BLOG_ARTICLE_WORDS)]);
   if (!phoneDisplay && !email) return null;
 
   return (
@@ -25,13 +28,13 @@ export const BlogHelpBox = async ({ box, blogTitle }: { box: GuideHelpBox; blogT
         {phoneDisplay && (
           <a href={getWhatsAppUrl(box.message)} target="_blank" rel="nofollow noopener" className={`${pandaButton} w-full`}>
             <WhatsAppLogo />
-            Ask on WhatsApp
+            {words.askOnWhatsApp}
           </a>
         )}
         {email && (
-          <a href={getEmailUrl({ subject: `Question about: ${blogTitle}`, body: box.message })} rel="nofollow" className={`${outlineOnDarkButton} w-full`}>
+          <a href={getEmailUrl({ subject: words.emailSubject(blogTitle), body: box.message })} rel="nofollow" className={`${outlineOnDarkButton} w-full`}>
             <TrailIcon name="mail" />
-            Email us
+            {words.emailUs}
           </a>
         )}
       </div>

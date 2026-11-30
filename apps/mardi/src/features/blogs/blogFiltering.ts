@@ -10,13 +10,22 @@ export type BlogFilters = { q: string; topic: string | null; page: number };
 
 export const EMPTY_BLOG_FILTERS: BlogFilters = { q: "", topic: null, page: 1 };
 
-/** Lower case without accents, so "Himalaya" finds "himālaya". */
+/** Lower case without accents, so "Himalaya" finds "himālaya" and "hohe" finds "Höhe". */
 const normalize = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-/** Every word typed must appear in the blog's title, text or topic. */
+const GERMAN_LETTERS: Record<string, string> = { ä: "ae", ö: "oe", ü: "ue", ß: "ss" };
+
+/** The same, with German letters written out, so "hoehe" finds "Höhe" and "strasse" finds "Straße". */
+const spelledOut = (text: string) => normalize(text.toLowerCase().replace(/[äöüß]/g, (letter) => GERMAN_LETTERS[letter] ?? letter));
+
+/** Every word typed must appear in the blog's title, text or topic, written either way. */
 export const matchesBlogSearch = ({ title, text, tag }: HomeGuide, q: string) => {
-  const haystack = normalize(`${title} ${text} ${tag}`);
-  return normalize(q).split(/\s+/).filter(Boolean).every((word) => haystack.includes(word));
+  const words = `${title} ${text} ${tag}`;
+  const haystacks = [normalize(words), spelledOut(words)];
+  return q
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((word) => [normalize(word), spelledOut(word)].some((form) => haystacks.some((haystack) => haystack.includes(form))));
 };
 
 /** The address's values, with anything unusable replaced by the default: an unknown topic or a page that isn't a whole number above 0. */

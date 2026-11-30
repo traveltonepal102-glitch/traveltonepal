@@ -1,6 +1,8 @@
 import { getWhatsAppUrl } from "@ttn/config/contact";
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import Link from "next/link";
 
+import { OtherLanguageLabel } from "@/components/shared/OtherLanguageLabel";
 import { primaryButton, whatsAppButton } from "@/components/ui/buttonStyles";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { TrailIcon } from "@/components/ui/TrailIcon";
@@ -9,6 +11,7 @@ import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { formatAltitude, formatDays, formatPrice } from "@/lib/format";
 
 import type { HomeTrekCard } from "../types";
+import { CARD_WORDS } from "../words/cardWords";
 
 /** One of the trek's facts as a small labelled figure: its own <dl>, as a <dl> may hold only <dt>/<dd> pairs, not the icon. */
 const Fact = ({ icon, label, value }: { icon: TrailIconName; label: string; value: string }) => (
@@ -25,14 +28,16 @@ const Fact = ({ icon, label, value }: { icon: TrailIconName; label: string; valu
 
 /**
  * One of the website's other treks as a wide card (design: Other treks we guide): its photo on one side; its facts, its
- * summary, the price and the way to its page on the other. Without a page yet, it asks on WhatsApp.
+ * summary, the price and the way to its page on the other. Without a page yet, it asks on WhatsApp. Not translated
+ * into the page's language yet, it links to its German page and says so.
  */
-export const OtherTrekCard = ({ trek }: { trek: HomeTrekCard }) => {
+export const OtherTrekCard = ({ trek, pageLanguage }: { trek: HomeTrekCard; pageLanguage: SiteLanguage }) => {
+  const words = CARD_WORDS[pageLanguage].trekCard;
   const facts = [
-    trek.days ? { icon: "calendar" as const, label: "Dauer", value: formatDays(trek.days) } : null,
-    trek.maxAltitudeM ? { icon: "mountain" as const, label: "Höchster Punkt", value: formatAltitude(trek.maxAltitudeM) } : null,
-    trek.difficulty ? { icon: "trend" as const, label: "Schwierigkeit", value: trek.difficulty } : null,
-    trek.season ? { icon: "sun" as const, label: "Beste Reisezeit", value: trek.season } : null,
+    trek.days ? { icon: "calendar" as const, label: words.duration, value: formatDays(trek.days, pageLanguage) } : null,
+    trek.maxAltitudeM ? { icon: "mountain" as const, label: words.highestPoint, value: formatAltitude(trek.maxAltitudeM, pageLanguage) } : null,
+    trek.difficulty ? { icon: "trend" as const, label: words.difficulty, value: trek.difficulty } : null,
+    trek.season ? { icon: "sun" as const, label: words.bestSeason, value: trek.season } : null,
   ].filter((fact) => fact !== null);
 
   return (
@@ -48,7 +53,8 @@ export const OtherTrekCard = ({ trek }: { trek: HomeTrekCard }) => {
       </div>
       <div className="flex min-w-0 flex-[1.4_1_440px] flex-col gap-5 p-8 max-sm:p-5">
         <div className="flex flex-col gap-2">
-          <h3 className="text-[28px]! leading-8.5!">
+          <OtherLanguageLabel itemLanguage={trek.language} pageLanguage={pageLanguage} className="self-start" />
+          <h3 lang={trek.language === pageLanguage ? undefined : trek.language} className="text-[28px]! leading-8.5!">
             {trek.hasPage ? (
               <Link href={trek.href} className="text-ink no-underline hover:text-ocean">
                 {trek.name}
@@ -69,20 +75,20 @@ export const OtherTrekCard = ({ trek }: { trek: HomeTrekCard }) => {
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-0 border-t border-solid border-line pt-4.5">
           {trek.priceFrom !== null ? (
             <p className="m-0 flex items-baseline gap-1.5 text-muted">
-              ab <strong className="text-[28px] leading-8 font-semibold text-ocean">{formatPrice(trek.priceFrom, trek.currency)}</strong> pro Person
+              {words.from} <strong className="text-[28px] leading-8 font-semibold text-ocean">{formatPrice(trek.priceFrom, trek.currency, pageLanguage)}</strong> {words.perPerson}
             </p>
           ) : (
-            <span className="text-xl font-semibold text-ocean">Preis auf Anfrage</span>
+            <span className="text-xl font-semibold text-ocean">{words.onRequest}</span>
           )}
           {trek.hasPage ? (
             <Link href={trek.href} className={primaryButton}>
-              Zum Trek
+              {words.view}
               <TrailIcon name="arrow" size={16} />
             </Link>
           ) : (
-            <a href={getWhatsAppUrl(`Hallo! Ich möchte mehr über den ${trek.name} erfahren.`)} target="_blank" rel="nofollow noopener" className={whatsAppButton}>
+            <a href={getWhatsAppUrl(words.whatsAppMessage(trek.name))} target="_blank" rel="nofollow noopener" className={whatsAppButton}>
               <WhatsAppLogo />
-              Frag uns
+              {words.ask}
             </a>
           )}
         </div>

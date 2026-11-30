@@ -6,6 +6,8 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "@/features/auth/lib/currentAdmin";
 import { ADMIN_SECTIONS } from "@/features/shell/navigation";
 import { getCurrentSite } from "@/features/sites/lib/currentSite";
+import { translationStatuses } from "@/features/sites/lib/translationStatus";
+import { listTrekTranslations } from "@/features/sites/services/translationsRepository";
 import { copyTrek } from "@/features/treks/actions/copyTrek";
 import { TreksOverview } from "@/features/treks/components/list/TreksOverview";
 import { toTrekListItem } from "@/features/treks/lib/trekListItem";
@@ -19,9 +21,12 @@ const TreksPage = async () => {
   const site = await getCurrentSite();
   if (!site) notFound();
   const [treks, regions, copyOptions] = await Promise.all([listTreks(site.id), listRegionOptions(), site.kind === "region" ? listSimilarTrekOptions(MAIN_SITE_ID, null) : null]);
+  // A website with several languages shows each trek's state in the other ones (2026-11-29).
+  const translations = site.extraLanguages.length > 0 ? await listTrekTranslations(treks.map((trek) => trek.id)) : null;
+  const items = treks.map((trek) => ({ ...toTrekListItem(trek), languages: translations ? translationStatuses(site, translations.get(trek.id) ?? []) : undefined }));
   const copy = copyOptions && { options: copyOptions, regionId: site.regionId, action: copyTrek.bind(null, site.id) };
 
-  return <TreksOverview siteName={site.name} treks={treks.map(toTrekListItem)} regions={regions} copy={copy} />;
+  return <TreksOverview siteName={site.name} treks={items} regions={regions} copy={copy} />;
 };
 
 export default TreksPage;

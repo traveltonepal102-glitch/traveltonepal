@@ -7,43 +7,52 @@ import { outlineOnDarkButton, whatsAppButton } from "@/components/ui/buttonStyle
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
-import { ROUTES } from "@/lib/routes";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
+import { routesOf } from "@/lib/routes";
+import type { SiteRoutes } from "@/lib/routes";
 import { SITE_NAME } from "@/lib/site";
 
-const COLUMNS = [
+import { FOOTER_WORDS } from "./footerWords";
+
+type FooterWords = (typeof FOOTER_WORDS)["de"];
+
+/** The footer's links, in the page's language and at its addresses. */
+const columnsFor = (routes: SiteRoutes, words: FooterWords) => [
   {
-    title: "Der Trek",
+    title: words.theTrek,
     links: [
-      { label: "Reiseverlauf", href: "/#itinerary" },
-      { label: "Preise", href: "/#pricing" },
-      { label: "Leistungen", href: "/#inclusions" },
-      { label: "Fragen", href: "/#faq" },
+      { label: words.itinerary, href: `${routes.home}#itinerary` },
+      { label: words.prices, href: `${routes.home}#pricing` },
+      { label: words.inclusions, href: `${routes.home}#inclusions` },
+      { label: words.questions, href: `${routes.home}#faq` },
     ],
   },
   {
-    title: "Unternehmen",
+    title: words.company,
     links: [
-      { label: "Über uns", href: ROUTES.about },
-      { label: "Kontakt", href: ROUTES.contact },
-      { label: "Blog", href: ROUTES.blogs },
-      { label: "Bewertungen", href: "/#reviews" },
+      { label: words.about, href: routes.about },
+      { label: words.contact, href: routes.contact },
+      { label: words.blogs, href: routes.blogs },
+      { label: words.reviews, href: `${routes.home}#reviews` },
     ],
   },
   {
-    title: "Rechtliches",
+    title: words.legal,
     links: [
-      { label: "AGB", href: ROUTES.terms },
-      { label: "Datenschutz", href: ROUTES.privacy },
-      { label: "Impressum", href: ROUTES.impressum },
-      { label: "Cookie-Einstellungen", href: ROUTES.cookies },
+      { label: words.terms, href: routes.terms },
+      { label: words.privacy, href: routes.privacy },
+      { label: words.impressum, href: routes.impressum },
+      { label: words.cookies, href: routes.cookies },
     ],
   },
 ];
 
 /** The footer, in navy under the prayer-flag stripe: the website's details (those filled in), its links, and the way to ask. */
 export const SiteFooter = async () => {
-  const { officeAddress, officeHours, legalName, licence, panNumber, social, year } = await getSiteSettings();
-  const legalLine = [`© ${year} ${SITE_NAME}`, legalName, licence && `Lizenz ${licence}`, panNumber && `PAN ${panNumber}`].filter(Boolean).join(" · ");
+  const language = await currentLanguage();
+  const words = FOOTER_WORDS[language];
+  const { officeAddress, officeHours, legalName, licence, panNumber, social, year } = await getSiteSettings(language);
+  const legalLine = [`© ${year} ${SITE_NAME}`, legalName, licence && words.licence(licence), panNumber && words.pan(panNumber)].filter(Boolean).join(" · ");
 
   return (
     <footer className="bg-navy text-[15px] leading-6 text-on-navy-muted print:hidden">
@@ -55,7 +64,7 @@ export const SiteFooter = async () => {
             <span className="inline-flex self-start rounded-[14px] bg-snow px-3.5 py-2.5">
               <Image src="/brand/logo.png" alt={SITE_NAME} width={636} height={235} sizes="130px" className="h-12 w-auto" />
             </span>
-            <p>Private Treks im Annapurna-Schutzgebiet, an Ihrem Wunschtermin und in Ihrem eigenen Tempo.</p>
+            <p>{words.tagline}</p>
             {officeAddress && (
               <p className="flex items-start gap-2">
                 <TrailIcon name="pin" className="mt-0.75 text-sun" />
@@ -67,7 +76,7 @@ export const SiteFooter = async () => {
               </p>
             )}
           </div>
-          {COLUMNS.map((column) => (
+          {columnsFor(routesOf(language), words).map((column) => (
             <nav key={column.title} aria-label={column.title} className="flex flex-[1_1_150px] flex-col sm:gap-2">
               <span className="eyebrow eyebrow-on-dark text-xs">{column.title}</span>
               {column.links.map((link) => (
@@ -80,14 +89,14 @@ export const SiteFooter = async () => {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3.5 rounded-[14px] bg-white/6 px-6 py-5">
-          <span className="font-display text-[22px] leading-7 font-bold text-snow">Fragen zu Ihrem Trek?</span>
+          <span className="font-display text-[22px] leading-7 font-bold text-snow">{words.askTitle}</span>
           <span className="flex flex-wrap gap-3">
             <a href={getWhatsAppUrl()} rel="nofollow" className={`${whatsAppButton} min-h-11 rounded-full`}>
               <WhatsAppLogo />
               WhatsApp
             </a>
             <a href={getEmailUrl()} rel="nofollow" className={`${outlineOnDarkButton} min-h-11 rounded-full`}>
-              E-Mail
+              {words.email}
             </a>
           </span>
         </div>

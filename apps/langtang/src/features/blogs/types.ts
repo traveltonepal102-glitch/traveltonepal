@@ -1,3 +1,5 @@
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
+
 import type { HomeGuide, HomeTrekCard } from "@/features/home/types";
 import type { SitePageTop } from "@/features/site-pages/types";
 
@@ -6,6 +8,6 @@ export type BlogListItem = HomeGuide & { authorName: string; readMinutes: number
 
 /**
  * The travel guides page: its top and Google result from Pages › Travel guides, every guide of this website (newest
- * first), the ones a new visitor starts with, and the main trek for the closing call to action.
+ * first), the ones a new visitor starts with, and the main trek for the closing call to action, in the page's language.
  */
-export type BlogsPageData = { top: SitePageTop; guides: BlogListItem[]; startHere: BlogListItem[]; trek: HomeTrekCard | null };
+export type BlogsPageData = { language: SiteLanguage; top: SitePageTop; guides: BlogListItem[]; startHere: BlogListItem[]; trek: HomeTrekCard | null };

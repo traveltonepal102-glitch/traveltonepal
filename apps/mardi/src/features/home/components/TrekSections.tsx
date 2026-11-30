@@ -41,7 +41,7 @@ export const TrekSections = ({ blocks, trek, company, reviews, rating }: TrekSec
     guides: () => <TrekGuides guides={trek.guides} />,
     // The booking card beside the column has the group prices, so this section is when to go.
     pricing: () => trek.months && <BestMonths heading={trek.months.heading} line={trek.months.line} ratings={trek.months.ratings} />,
-    inclusions: () => <TrekInclusions inclusions={trek.inclusions} meals={trek.meals} />,
+    inclusions: () => <TrekInclusions inclusions={trek.inclusions} meals={trek.meals} currency={trek.currency} />,
     route_map: () => trek.routeMap && <TrekRouteMap name={trek.name} routeMap={trek.routeMap} />,
     credentials: () => <TrekCredentials />,
     reviews: () => <TrekReviews reviews={reviews} rating={rating} />,

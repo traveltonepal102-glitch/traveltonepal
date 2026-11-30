@@ -4,6 +4,7 @@ import { trekPageJsonLd, trekPageMetadata } from "./seo";
 import type { TrekPageData } from "./types";
 
 const data = {
+  language: "en",
   trek: { slug: "nar-phu", name: "Nar Phu", photos: [], pricing: { prices: [{ priceUsd: 570 }] }, faq: { items: [] } },
   seo: { title: "Nar Phu Trek", description: "Two villages", isLive: true, dates: { published: "2026-10-23", modified: "2026-11-03" } },
   isHidden: false,
@@ -28,5 +29,12 @@ describe("trekPageJsonLd", () => {
     expect(text).toContain("/nar-phu");
     expect(text).toContain("TouristTrip");
     expect(text).toContain('"BreadcrumbList"');
+  });
+
+  it("is at the German page's address", () => {
+    const text = JSON.stringify(trekPageJsonLd({ ...data, language: "de" }));
+    expect(text).toMatch(/\/de\/[a-z-]+"/);
+    expect(text).toMatch(/"item":"[^"]*\/de"/);
+    expect(text).toContain('"name":"Startseite"');
   });
 });

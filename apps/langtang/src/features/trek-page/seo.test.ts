@@ -4,6 +4,7 @@ import { trekPageJsonLd, trekPageMetadata } from "./seo";
 import type { TrekPageData } from "./types";
 
 const data = {
+  language: "en",
   trek: { slug: "tamang-heritage-trek", name: "Tamang Heritage Trek", photos: [], pricing: { prices: [{ priceUsd: 570 }] }, faq: { items: [] } },
   seo: { title: "Tamang Heritage Trek", description: "Two villages", isLive: true, dates: { published: "2026-10-23", modified: "2026-11-03" } },
   isHidden: false,
@@ -28,5 +29,12 @@ describe("trekPageJsonLd", () => {
     expect(text).toContain("/tamang-heritage-trek");
     expect(text).toContain("TouristTrip");
     expect(text).toContain('"BreadcrumbList"');
+  });
+
+  it("writes the German page's address and breadcrumb in German", () => {
+    const text = JSON.stringify(trekPageJsonLd({ ...data, language: "de" }));
+    expect(text).toContain("/de/tamang-heritage-trek");
+    expect(text).toContain('"name":"Startseite"');
+    expect(text).toContain('"name":"Langtang-Treks"');
   });
 });

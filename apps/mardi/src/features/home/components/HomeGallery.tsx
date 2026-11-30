@@ -4,8 +4,10 @@ import { useState } from "react";
 
 import { PhotoViewer } from "@/components/shared/photo-viewer/PhotoViewer";
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { useWords } from "@/lib/i18n/useWords";
 
 import type { PlacedPhoto } from "../types";
+import { CLIENT_WORDS } from "../words/clientWords";
 import { GalleryTile } from "./GalleryTile";
 
 type HomeGalleryProps = {
@@ -50,6 +52,7 @@ const layoutFor = (count: number) => LAYOUTS[Math.min(count, 4) as keyof typeof 
 
 /** The trek's photos at the top of its page: every tile and "View all photos" open the full-screen viewer, one photo at a time. */
 export const HomeGallery = ({ photos, title }: HomeGalleryProps) => {
+  const words = useWords(CLIENT_WORDS).gallery;
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const layout = layoutFor(photos.length);
 
@@ -62,7 +65,7 @@ export const HomeGallery = ({ photos, title }: HomeGalleryProps) => {
           <GalleryTile
             key={photo.src}
             photo={photo}
-            label={`Open photo ${index + 1} of ${photos.length}: ${photo.place ?? photo.alt}`}
+            label={words.openPhoto(index + 1, photos.length, photo.place ?? photo.alt)}
             className={placement}
             sizes={index === 0 ? layout.mainSizes : SMALL_SIZES}
             isPriority={index === 0}
@@ -75,7 +78,7 @@ export const HomeGallery = ({ photos, title }: HomeGalleryProps) => {
                 className="absolute right-3.5 bottom-3.5 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-solid border-snow/40 bg-night/72 px-4 font-body text-sm leading-none font-bold whitespace-nowrap text-snow hover:bg-night focus-visible:outline-snow"
               >
                 <TrailIcon name="image" size={16} />
-                View all photos ({photos.length})
+                {words.viewAll(photos.length)}
               </button>
             )}
           </GalleryTile>

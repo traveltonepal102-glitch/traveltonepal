@@ -5,6 +5,9 @@ import type { ConsentChoices } from "@ttn/site-data/consent";
 import { saveConsent } from "@ttn/site-data/consentStore";
 import { useId, useState } from "react";
 
+import { useWords } from "@/lib/i18n/useWords";
+
+import { CONSENT_WORDS } from "../consentWords";
 import { useConsent } from "../useConsent";
 
 const BUTTON = "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-solid border-forest px-4 text-[15px] font-semibold";
@@ -44,6 +47,7 @@ const ConsentRow = ({ name, text, isOn, onToggle }: ConsentRowProps) => {
 /** "Your current choices" on the Cookie settings page: the stored choice, editable, saved on the buttons. */
 export const CookieSettingsPanel = () => {
   const consent = useConsent();
+  const words = useWords(CONSENT_WORDS).panel;
   // The visitor's edit; until they touch the switch, the panel shows what is stored.
   const [draft, setDraft] = useState<ConsentChoices | null>(null);
   const [status, setStatus] = useState("");
@@ -52,22 +56,22 @@ export const CookieSettingsPanel = () => {
   const save = (choices: ConsentChoices) => {
     const isStored = saveConsent(choices);
     setDraft(null);
-    setStatus(isStored ? "Saved. Your choice applies right away." : "Applied for this visit. Your browser blocks saving it, so we will ask again next time.");
+    setStatus(isStored ? words.saved : words.notSaved);
   };
 
   return (
     <section aria-labelledby="cookie-choices-h" className="overflow-hidden rounded-[14px] border border-solid border-line bg-stone print:hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4">
         <h2 id="cookie-choices-h" className="text-xl! leading-6.5!">
-          Your current choices
+          {words.heading}
         </h2>
-        <p className="text-sm leading-5 text-muted">{consent === null ? "You have not chosen yet: only necessary functions are on." : "Changes apply right away"}</p>
+        <p className="text-sm leading-5 text-muted">{consent === null ? words.notChosen : words.appliesNow}</p>
       </div>
       <ul className="divide-y divide-solid divide-line border-y border-solid border-line">
-        <ConsentRow name="Necessary" text="Keeps the site working and remembers this choice. Always on." isOn />
+        <ConsentRow name={words.necessary.name} text={words.necessary.text} isOn />
         <ConsentRow
-          name="Analytics"
-          text="Google Analytics, loaded through Google Tag Manager, counts page visits so we can see which pages help people. Never used for advertising."
+          name={words.analytics.name}
+          text={words.analytics.text}
           isOn={shown.analytics}
           onToggle={() => {
             setDraft({ ...shown, analytics: !shown.analytics });
@@ -75,8 +79,8 @@ export const CookieSettingsPanel = () => {
           }}
         />
         <ConsentRow
-          name="External media"
-          text="The office map on the Contact page, and videos and embeds in blogs. They send data to Google or another service when they load, so without this each one asks first. Route maps on trek pages always load."
+          name={words.externalMedia.name}
+          text={words.externalMedia.text}
           isOn={shown.externalMedia}
           onToggle={() => {
             setDraft({ ...shown, externalMedia: !shown.externalMedia });
@@ -87,13 +91,13 @@ export const CookieSettingsPanel = () => {
       <div className="flex flex-col gap-2.5 px-5 py-4">
         <div className="grid gap-2 sm:grid-cols-3">
           <button type="button" onClick={() => save(ONLY_NECESSARY)} className={`${BUTTON} bg-transparent text-forest`}>
-            Reject all
+            {words.rejectAll}
           </button>
           <button type="button" onClick={() => save(ALL_ALLOWED)} className={`${BUTTON} bg-transparent text-forest`}>
-            Accept all
+            {words.acceptAll}
           </button>
           <button type="button" onClick={() => save(shown)} className={`${BUTTON} bg-forest text-snow`}>
-            Save my choices
+            {words.save}
           </button>
         </div>
         <p role="status" className="text-[15px] leading-5.5 font-semibold text-forest">

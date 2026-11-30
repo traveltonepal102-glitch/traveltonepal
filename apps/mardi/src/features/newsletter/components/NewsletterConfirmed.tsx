@@ -2,25 +2,26 @@ import Link from "next/link";
 
 import { InnerPageBanner } from "@/components/shared/InnerPageBanner";
 import { outlineButton, primaryButton } from "@/components/ui/buttonStyles";
-import { ROUTES } from "@/lib/routes";
+import { localRoutes } from "@/lib/i18n/currentLanguage";
+import { localWords } from "@/lib/i18n/localWords";
 
-/** Shown after a new subscriber clicks the confirm button in Brevo's email (design: the inner pages' banner on the paper, InnerPageBanner). */
-export const NewsletterConfirmed = () => (
-  <main id="main" className="pb-14">
-    <InnerPageBanner
-      crumbs={[{ label: "Newsletter" }]}
-      label="Subscription confirmed"
-      title="You’re subscribed"
-      intro="Thank you for confirming. We’ll write a few times a year with season news, trail conditions and packing tips for the Mardi Himal and the treks around Pokhara. Every email has an unsubscribe link, so you can leave any time."
-    >
-      <div className="actions mt-5">
-        <Link href={ROUTES.home} className={primaryButton}>
-          See the Mardi Himal Trek
-        </Link>
-        <Link href={ROUTES.blogs} className={outlineButton}>
-          Read the blog
-        </Link>
-      </div>
-    </InnerPageBanner>
-  </main>
-);
+import { NEWSLETTER_WORDS } from "../newsletterWords";
+
+/** Shown after a new subscriber clicks the confirm button in Brevo's email (design: the inner pages' banner on the paper, InnerPageBanner), in the page's language. */
+export const NewsletterConfirmed = async () => {
+  const [routes, { confirmed: words }] = await Promise.all([localRoutes(), localWords(NEWSLETTER_WORDS)]);
+  return (
+    <main id="main" className="pb-14">
+      <InnerPageBanner homeHref={routes.home} crumbs={[{ label: words.crumb }]} label={words.label} title={words.title} intro={words.intro}>
+        <div className="actions mt-5">
+          <Link href={routes.home} className={primaryButton}>
+            {words.seeTrek}
+          </Link>
+          <Link href={routes.blogs} className={outlineButton}>
+            {words.readBlog}
+          </Link>
+        </div>
+      </InnerPageBanner>
+    </main>
+  );
+};

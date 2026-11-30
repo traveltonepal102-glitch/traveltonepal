@@ -1,7 +1,10 @@
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import type { HomeAdventures, HomeCompany, HomeGuide, HomeRating, HomeReview, HomeSeo, HomeTop, HomeTrek, HomeTrekCard } from "@/features/home/types";
 
 /** A trek's own page: the same trek sections as the home page's, under the trek's own top. */
 export type TrekPageData = {
+  /** The page's language (its address and words). */
+  language: SiteLanguage;
   top: HomeTop;
   trek: HomeTrek;
   card: HomeTrekCard;

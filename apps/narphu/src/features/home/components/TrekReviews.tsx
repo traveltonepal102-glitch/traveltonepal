@@ -2,9 +2,11 @@ import { SectionHeading } from "@/components/shared/SectionHeading";
 import { quietButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
-import { ROUTES } from "@/lib/routes";
+import { localRoutes } from "@/lib/i18n/currentLanguage";
+import { localWords } from "@/lib/i18n/localWords";
 
 import type { HomeRating, HomeReview } from "../types";
+import { TREK_PAGE_WORDS } from "../words/trekPageWords";
 import { ReviewCard } from "./ReviewCard";
 
 type TrekReviewsProps = { reviews: readonly HomeReview[]; rating: HomeRating | null };
@@ -12,38 +14,41 @@ type TrekReviewsProps = { reviews: readonly HomeReview[]; rating: HomeRating | n
 /** The website's reviews (design: Reviews): the rating typed from Google on the left, the reviews word for word beside it. Hidden while there are none. */
 export const TrekReviews = async ({ reviews, rating }: TrekReviewsProps) => {
   if (reviews.length === 0) return null;
-  const { googleWriteUrl, googleProfileUrl } = await getSiteSettings();
+  const [{ googleWriteUrl, googleProfileUrl }, routes, pageWords] = await Promise.all([getSiteSettings(), localRoutes(), localWords(TREK_PAGE_WORDS)]);
+  const words = pageWords.reviews;
+  const ratingText = rating ? pageWords.top.rating(rating.rating) : "";
   const isAllGoogle = reviews.every((review) => review.source === "google");
 
   return (
     <section aria-labelledby="reviews-h" id="reviews" className="flex flex-wrap gap-12">
       <div className="flex flex-[1_1_300px] flex-col gap-5">
-        <SectionHeading id="reviews-h" eyebrow={isAllGoogle ? "Google reviews" : "Reviews"} title="What trekkers say" />
+        <SectionHeading id="reviews-h" eyebrow={words.eyebrow(isAllGoogle)} title={words.title} />
         {rating && (
           <p className="m-0 flex items-center gap-4">
-            <strong className="text-[64px] leading-none font-semibold text-ink">{rating.rating.toFixed(1)}</strong>
+            <strong className="text-[64px] leading-none font-semibold text-ink">{ratingText}</strong>
             <span className="leading-6">
-              <span role="img" aria-label={`${rating.rating.toFixed(1)} out of 5 stars`} className="flex gap-0.5 text-saffron">
+              <span role="img" aria-label={pageWords.top.stars(ratingText)} className="flex gap-0.5 text-saffron">
                 {Array.from({ length: 5 }, (_, star) => (
                   <TrailIcon key={star} name="star" size={18} className="fill-saffron" />
                 ))}
               </span>
               <span className="text-[15px] text-muted">
-                {rating.count} reviews on <strong className="font-[Arial,sans-serif] text-google">Google</strong>
+                {words.count(rating.count)}
+                <strong className="font-[Arial,sans-serif] text-google">Google</strong>
               </span>
             </span>
           </p>
         )}
-        <p className="m-0 text-[15px] leading-6 text-muted">Copied word for word from {isAllGoogle ? "our Google profile" : "the review sites"}.</p>
+        <p className="m-0 text-[15px] leading-6 text-muted">{words.copied(isAllGoogle)}</p>
         <div className="actions">
           {googleProfileUrl && (
             <a href={googleProfileUrl} target="_blank" rel="noopener noreferrer" className={quietButton}>
-              See all on Google
+              {words.seeAll}
             </a>
           )}
           {(googleWriteUrl || googleProfileUrl) && (
-            <a href={ROUTES.review} target="_blank" rel="nofollow noopener noreferrer" className="inline-flex min-h-11 items-center px-2 text-[15px] font-semibold">
-              Write a review
+            <a href={routes.review} target="_blank" rel="nofollow noopener noreferrer" className="inline-flex min-h-11 items-center px-2 text-[15px] font-semibold">
+              {words.write}
             </a>
           )}
         </div>

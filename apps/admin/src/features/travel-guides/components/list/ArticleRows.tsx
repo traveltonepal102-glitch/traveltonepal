@@ -7,6 +7,8 @@ import { formatDateTime } from "@/utils/formatDateTime";
 import { ARTICLE_TOPICS, articlePath } from "../../constants";
 import type { ArticleListItem } from "../../lib/articleListItem";
 import { feedbackSummary } from "../../lib/guideFeedback";
+import { LanguageStatusChips } from "@/components/editor/LanguageStatusChips";
+
 import { ArticleStatusLine } from "../ArticleStatusLine";
 
 type ArticleRowsProps = {
@@ -43,6 +45,7 @@ export const ArticleRows = ({ articles, authorName, today }: ArticleRowsProps) =
           <span className="truncate text-caption max-tablet:hidden">{authorName(article.authorId) || "No author yet"}</span>
           <span className="flex flex-col gap-0.5">
             <ArticleStatusLine article={article} today={today} />
+            <LanguageStatusChips statuses={article.languages} />
             {article.feedback && <span className="text-xs font-semibold text-ink">{feedbackSummary(article.feedback)}</span>}
             <span className="text-xs text-muted-foreground">Edited {formatDateTime(article.updatedAt)}</span>
           </span>

@@ -1,13 +1,15 @@
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import type { TrailIconName } from "@/components/ui/TrailIcon";
+import { localWords } from "@/lib/i18n/localWords";
 
 import type { HomePoint, HomeTrek } from "../types";
+import { SECTION_WORDS } from "../words/sectionWords";
 import { TrekMeals } from "./TrekMeals";
 
 type TrekInclusionsProps = Pick<HomeTrek, "inclusions" | "meals">;
 
-/** An icon for an included point by its usual (German) title in the trek editor; a tick for any other. */
+/** An icon for an included point by its usual title in the trek editor (German or English); a tick for any other. */
 const ICONS: Record<string, TrailIconName> = {
   transport: "route",
   "transport vor ort": "route",
@@ -24,16 +26,28 @@ const ICONS: Record<string, TrailIconName> = {
   sicherheitsausrüstung: "shield",
   verpflegung: "heart",
   mahlzeiten: "heart",
+  "airport transfers": "route",
+  "domestic flights": "route",
+  "local transport": "route",
+  "licensed guide and porter": "users",
+  permits: "doc",
+  accommodation: "bed",
+  "teahouse stays": "bed",
+  "lodge stays": "bed",
+  safety: "shield",
+  "safety gear": "shield",
+  meals: "heart",
+  food: "heart",
 };
 const iconOf = (title: string): TrailIconName => ICONS[title.trim().toLowerCase()] ?? "check";
 
-type PointGridProps = { title: string; points: readonly HomePoint[]; isIncluded: boolean };
+type PointGridProps = { title: string; points: readonly HomePoint[]; isIncluded: boolean; count: (count: number) => string };
 
 /**
  * One list as a card (design: what's covered, decided 2026-11-18): a header with its mark and count, then the points
  * one under the other, parted by hairlines.
  */
-const PointGrid = ({ title, points, isIncluded }: PointGridProps) => (
+const PointGrid = ({ title, points, isIncluded, count }: PointGridProps) => (
   <div className={`h-full overflow-hidden rounded-3xl border border-solid border-line ${isIncluded ? "bg-snow" : "bg-mist"}`}>
     <h3 className="flex items-center justify-between gap-3 border-0 border-b border-solid border-line px-6 py-4.5 text-[22px]! leading-7! max-sm:px-4.5">
       <span className="flex items-center gap-3">
@@ -43,7 +57,7 @@ const PointGrid = ({ title, points, isIncluded }: PointGridProps) => (
         {title}
       </span>
       <span className="rounded-full bg-ice px-2.5 text-[13px] leading-6 font-semibold text-muted">
-        {points.length} {points.length === 1 ? "Punkt" : "Punkte"}
+        {count(points.length)}
       </span>
     </h3>
     <ul className="m-0 flex list-none flex-col divide-y divide-solid divide-line p-0">
@@ -63,13 +77,16 @@ const PointGrid = ({ title, points, isIncluded }: PointGridProps) => (
 );
 
 /** What the price covers and what it doesn't, two lists side by side on a laptop, then why meals are extra and how food works on the trail. */
-export const TrekInclusions = ({ inclusions, meals }: TrekInclusionsProps) => (
-  <section aria-labelledby="inclusions-h" id="inclusions" className="flex flex-col gap-6">
-    <SectionHeading id="inclusions-h" eyebrow="Ein klarer Preis" title={inclusions.heading} />
-    <div className="grid items-start gap-6 lg:grid-cols-2">
-      {inclusions.included.length > 0 && <PointGrid title="Im Preis enthalten" points={inclusions.included} isIncluded />}
-      {inclusions.excluded.length > 0 && <PointGrid title="Nicht enthalten" points={inclusions.excluded} isIncluded={false} />}
-    </div>
-    {meals && <TrekMeals meals={meals} />}
-  </section>
-);
+export const TrekInclusions = async ({ inclusions, meals }: TrekInclusionsProps) => {
+  const words = (await localWords(SECTION_WORDS)).inclusions;
+  return (
+    <section aria-labelledby="inclusions-h" id="inclusions" className="flex flex-col gap-6">
+      <SectionHeading id="inclusions-h" eyebrow={words.eyebrow} title={inclusions.heading} />
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        {inclusions.included.length > 0 && <PointGrid title={words.included} points={inclusions.included} count={words.count} isIncluded />}
+        {inclusions.excluded.length > 0 && <PointGrid title={words.excluded} points={inclusions.excluded} count={words.count} isIncluded={false} />}
+      </div>
+      {meals && <TrekMeals meals={meals} />}
+    </section>
+  );
+};

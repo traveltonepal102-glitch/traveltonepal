@@ -9,6 +9,7 @@ const NOW = new Date("2026-10-28T09:00:00Z");
 
 const row = (overrides: Partial<WebReviewRow> = {}): WebReviewRow => ({
   id: "r1",
+  trek_names: {},
   source: "google",
   url: "https://maps.app.goo.gl/review1",
   reviewer_name: " Anna Schmidt ",

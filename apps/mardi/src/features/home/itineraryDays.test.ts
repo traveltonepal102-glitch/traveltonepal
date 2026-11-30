@@ -10,6 +10,11 @@ describe("routeOf", () => {
     expect(routeOf("Tadapani to Dobato")).toBe("Tadapani to Dobato");
   });
 
+  it("leaves out altitudes written the German way", () => {
+    expect(routeOf("Von Pothana nach Forest Camp (2.550 m)")).toBe("Von Pothana nach Forest Camp");
+    expect(routeOf("Aufstieg zum Aussichtspunkt (ca. 4.500 m), Abstieg nach Low Camp")).toBe("Aufstieg zum Aussichtspunkt, Abstieg nach Low Camp");
+  });
+
   it("keeps other words in brackets", () => {
     expect(routeOf("Khopra Danda (Ridge) to Swanta")).toBe("Khopra Danda (Ridge) to Swanta");
   });

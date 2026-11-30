@@ -4,6 +4,9 @@ import type { SiteImageSource } from "@ttn/site-data/images";
 import { useEffect, useRef } from "react";
 
 import { SiteImage } from "@/components/ui/SiteImage";
+import { useWords } from "@/lib/i18n/useWords";
+
+import { PHOTO_VIEWER_WORDS } from "./photoViewerWords";
 
 type ViewerThumbnailsProps = {
   photos: readonly SiteImageSource[];
@@ -14,6 +17,7 @@ type ViewerThumbnailsProps = {
 /** Strip of thumbnails under the viewer; the current one is outlined and kept in view. */
 export const ViewerThumbnails = ({ photos, currentIndex, onSelect }: ViewerThumbnailsProps) => {
   const stripRef = useRef<HTMLUListElement>(null);
+  const words = useWords(PHOTO_VIEWER_WORDS);
 
   useEffect(() => {
     const current = stripRef.current?.children[currentIndex];
@@ -32,7 +36,7 @@ export const ViewerThumbnails = ({ photos, currentIndex, onSelect }: ViewerThumb
             <button
               type="button"
               onClick={() => onSelect(index)}
-              aria-label={`Show photo ${index + 1}: ${photo.alt}`}
+              aria-label={words.showPhoto(index + 1, photo.alt)}
               aria-current={isCurrent || undefined}
               className={`relative block h-10.5 w-14 cursor-pointer overflow-hidden rounded-md border-solid bg-white/10 p-0 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-snow md:h-13 md:w-18 ${
                 isCurrent ? "scale-108 border-3 border-saffron opacity-100" : "border-2 border-transparent opacity-45 hover:opacity-80"

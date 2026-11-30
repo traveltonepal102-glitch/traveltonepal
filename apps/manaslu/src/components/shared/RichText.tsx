@@ -6,6 +6,9 @@ import type { ReactNode } from "react";
 
 import { SiteImage } from "@/components/ui/SiteImage";
 import { photosPublicBaseUrl } from "@/env";
+import { localWords } from "@/lib/i18n/localWords";
+
+import { SHARED_COMPONENT_WORDS } from "./sharedWords";
 
 const LINK = "font-semibold underline underline-offset-2";
 
@@ -45,7 +48,11 @@ const Photo = ({ image }: { image: RichTextImage }) => {
 /** The level of the text's headings: one below the heading the text sits under (h3 under an h2, h4 under an h3). */
 type HeadingLevel = 3 | 4;
 
-const Block = ({ block, headingLevel }: { block: RichTextBlock; headingLevel: HeadingLevel }) => {
+/** How every block of a text is shown: its headings' level and its tables' label in the page's language. */
+type BlockOptions = { headingLevel: HeadingLevel; tableLabel: string };
+
+const Block = ({ block, options }: { block: RichTextBlock; options: BlockOptions }) => {
+  const { headingLevel, tableLabel } = options;
   if (block.type === "paragraph") {
     return block.content?.length ? (
       <p>
@@ -67,7 +74,7 @@ const Block = ({ block, headingLevel }: { block: RichTextBlock; headingLevel: He
     const [first, ...others] = block.content;
     const hasHead = Boolean(first?.content.every((cell) => cell.type === "tableHeader"));
     return (
-      <div role="group" aria-label="Table, scrolls sideways" tabIndex={0} className="table-scroll rounded-xl border border-solid border-line">
+      <div role="group" aria-label={tableLabel} tabIndex={0} className="table-scroll rounded-xl border border-solid border-line">
         <table className="w-full border-collapse text-[15px] leading-[22px]">
           {hasHead && first && (
             <thead className="bg-stone">
@@ -75,7 +82,7 @@ const Block = ({ block, headingLevel }: { block: RichTextBlock; headingLevel: He
                 {first.content.map((cell, cellIndex) => (
                   <th key={cellIndex} scope="col" className="p-3 text-left align-top font-semibold text-ink">
                     {cell.content.map((child, childIndex) => (
-                      <Block key={childIndex} block={child} headingLevel={headingLevel} />
+                      <Block key={childIndex} block={child} options={options} />
                     ))}
                   </th>
                 ))}
@@ -90,7 +97,7 @@ const Block = ({ block, headingLevel }: { block: RichTextBlock; headingLevel: He
                   return (
                     <Cell key={cellIndex} className="p-3 text-left align-top">
                       {cell.content.map((child, childIndex) => (
-                        <Block key={childIndex} block={child} headingLevel={headingLevel} />
+                        <Block key={childIndex} block={child} options={options} />
                       ))}
                     </Cell>
                   );
@@ -108,7 +115,7 @@ const Block = ({ block, headingLevel }: { block: RichTextBlock; headingLevel: He
       {block.content.map((item, index) => (
         <li key={index} className="space-y-1.5">
           {item.content.map((child, childIndex) => (
-            <Block key={childIndex} block={child} headingLevel={headingLevel} />
+            <Block key={childIndex} block={child} options={options} />
           ))}
         </li>
       ))}
@@ -124,10 +131,13 @@ type RichTextProps = {
 };
 
 /** Text written in the admin's rich text editor, as plain HTML on the server, in this website's look. */
-export const RichText = ({ doc, className = "flex flex-col gap-3.5", headingLevel = 3 }: RichTextProps) => (
-  <div className={className}>
-    {doc.content.map((block, index) => (
-      <Block key={index} block={block} headingLevel={headingLevel} />
-    ))}
-  </div>
-);
+export const RichText = async ({ doc, className = "flex flex-col gap-3.5", headingLevel = 3 }: RichTextProps) => {
+  const options = { headingLevel, tableLabel: (await localWords(SHARED_COMPONENT_WORDS)).table };
+  return (
+    <div className={className}>
+      {doc.content.map((block, index) => (
+        <Block key={index} block={block} options={options} />
+      ))}
+    </div>
+  );
+};

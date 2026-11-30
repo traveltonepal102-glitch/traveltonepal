@@ -1,9 +1,11 @@
+import { toSlugText } from "@ttn/config/slugText";
+
 import type { HomeTrek } from "../types";
 import { SECTION } from "./contentStyles";
 import { FaqGroupCard } from "./FaqGroupCard";
 
-/** "Trek Basics" → "faq-trek-basics" */
-const groupAnchor = (title: string) => `faq-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+/** "Trek Basics" → "faq-trek-basics", "Höhe und Gesundheit" → "faq-hoehe-und-gesundheit" */
+const groupAnchor = (title: string) => `faq-${toSlugText(title)}`;
 
 /**
  * The trek's questions (design: FAQ): the editor's heading, then every question as a bordered accordion, the first

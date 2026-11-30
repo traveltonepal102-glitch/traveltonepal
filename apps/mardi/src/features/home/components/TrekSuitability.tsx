@@ -1,4 +1,7 @@
+import { localWords } from "@/lib/i18n/localWords";
+
 import type { HomeTrek } from "../types";
+import { SECTION_WORDS } from "../words/sectionWords";
 import { Accordion } from "./Accordion";
 import { PointList } from "./PointList";
 
@@ -7,19 +10,22 @@ const GRADES = 5;
 const BAR_HEIGHTS = ["h-2.5", "h-3.25", "h-4", "h-4.75", "h-5.5"] as const;
 
 /** The trek's grade as five rising bars, the ones up to it filled, and its words ("Moderate · grade 3 of 5"). */
-const DifficultyScale = ({ grade, difficulty }: { grade: number; difficulty: string }) => (
-  <div className="flex flex-wrap items-end gap-x-3.5 gap-y-2">
-    <span aria-hidden="true" className="flex items-end gap-1">
-      {BAR_HEIGHTS.map((height, index) => (
-        <span key={height} className={`w-1.5 rounded-[2px] ${height} ${index < grade ? "bg-forest" : "bg-control"}`} />
-      ))}
-    </span>
-    <p className="m-0 text-small font-bold text-night">
-      <span className="sr-only">Difficulty: </span>
-      {difficulty ? `${difficulty} · grade ${grade} of ${GRADES}` : `Grade ${grade} of ${GRADES}`}
-    </p>
-  </div>
-);
+const DifficultyScale = async ({ grade, difficulty }: { grade: number; difficulty: string }) => {
+  const words = (await localWords(SECTION_WORDS)).suitability;
+  return (
+    <div className="flex flex-wrap items-end gap-x-3.5 gap-y-2">
+      <span aria-hidden="true" className="flex items-end gap-1">
+        {BAR_HEIGHTS.map((height, index) => (
+          <span key={height} className={`w-1.5 rounded-[2px] ${height} ${index < grade ? "bg-forest" : "bg-control"}`} />
+        ))}
+      </span>
+      <p className="m-0 text-small font-bold text-night">
+        <span className="sr-only">{words.difficulty}</span>
+        {words.grade(difficulty, grade, GRADES)}
+      </p>
+    </div>
+  );
+};
 
 type TrekSuitabilityProps = {
   suitability: HomeTrek["suitability"];

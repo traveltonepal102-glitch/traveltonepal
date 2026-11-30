@@ -1,3 +1,7 @@
+import { useWords } from "@/lib/i18n/useWords";
+
+import { BLOGS_WORDS } from "../blogsWords";
+
 type Topic = { id: string | null; label: string };
 
 type BlogTopicsProps = {
@@ -7,13 +11,17 @@ type BlogTopicsProps = {
   onTopic?: (topic: string | null) => void;
 };
 
-/** The topic pills (design: `.pill`): buttons that narrow the list in the browser only, never links. Hidden with a single topic. */
+/**
+ * The topic pills (design: `.pill`): buttons that narrow the list in the browser only, never links. Hidden with a single
+ * topic. Rendered only inside BlogExplorer (a client component), so it reads its words from the address.
+ */
 export const BlogTopics = ({ topics, topic, onTopic }: BlogTopicsProps) => {
+  const words = useWords(BLOGS_WORDS);
   if (topics.length < 2) return null;
 
   return (
-    <div role="group" aria-label="Topics" className="-mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:thin]">
-      {[{ id: null, label: "All posts" }, ...topics].map(({ id, label }) => (
+    <div role="group" aria-label={words.topics} className="-mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:thin]">
+      {[{ id: null, label: words.allPosts }, ...topics].map(({ id, label }) => (
         <button
           key={label}
           type="button"

@@ -1,19 +1,30 @@
 "use client";
 
-import { useActiveSection } from "@/hooks/useActiveSection";
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 
+import { useActiveSection } from "@/hooks/useActiveSection";
+import { useWords } from "@/lib/i18n/useWords";
+
+import { LEGAL_WORDS } from "../legalWords";
 import type { LegalSection } from "../types";
 
+type LegalTocProps = {
+  sections: readonly Pick<LegalSection, "id" | "heading">[];
+  /** The headings' language while the text isn't translated into the page's. */
+  textLang?: SiteLanguage;
+};
+
 /** "On this page" beside the text (design: `.toc`): the numbered sections on a left hairline, the one being read on tint and in bold. Stays in view on wide screens. */
-export const LegalToc = ({ sections }: { sections: readonly Pick<LegalSection, "id" | "heading">[] }) => {
+export const LegalToc = ({ sections, textLang }: LegalTocProps) => {
+  const words = useWords(LEGAL_WORDS);
   const { active, jumpTo } = useActiveSection(sections.map((section) => section.id));
 
   return (
     <nav aria-labelledby="legal-toc-h" className="lg:sticky lg:top-4 print:hidden">
       <p id="legal-toc-h" className="eyebrow px-3 pb-2">
-        On this page
+        {words.onThisPage}
       </p>
-      <ol>
+      <ol lang={textLang}>
         {sections.map((section, index) => {
           const isActive = section.id === active;
           return (

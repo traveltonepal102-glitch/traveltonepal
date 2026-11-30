@@ -4,13 +4,13 @@ import { useActiveSection } from "@/hooks/useActiveSection";
 
 import type { BlogTocLink } from "../types";
 
-/** "On this page" beside the blog: jumps to each section and marks the one being read. */
-export const BlogToc = ({ links }: { links: readonly BlogTocLink[] }) => {
+/** "On this page" beside the blog (`title`, in the page's language): jumps to each section and marks the one being read. */
+export const BlogToc = ({ links, title }: { links: readonly BlogTocLink[]; title: string }) => {
   const { active, jumpTo } = useActiveSection(links.map((link) => link.id));
 
   return (
-    <nav aria-label="Auf dieser Seite" className="flex flex-col gap-2.5">
-      <p className="font-display text-xl leading-6.5 font-semibold text-ink">Auf dieser Seite</p>
+    <nav aria-label={title} className="flex flex-col gap-2.5">
+      <p className="font-display text-xl leading-6.5 font-semibold text-ink">{title}</p>
       <ul className="flex flex-col border-0 border-l-2 border-solid border-line">
         {links.map((link) => {
           const isActive = link.id === active;

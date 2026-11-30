@@ -1,11 +1,14 @@
 import type { Photo } from "@/features/photos/types";
 import { formatDateTime } from "@/utils/formatDateTime";
+import type { TranslationStatus } from "@/features/sites/lib/translationStatus";
 
 import type { Trek, TrekDifficulty, TrekStatus } from "../types";
 
 /** One row of the Treks list (design: Admin-treks). Plain data, so the list can filter in the browser. */
 export type TrekListItem = {
   id: string;
+  /** Its state in the website's other languages (none for a website with one language). */
+  languages?: TranslationStatus[];
   name: string;
   /** The main region, and the regions the route passes through after it. */
   regionId: string;

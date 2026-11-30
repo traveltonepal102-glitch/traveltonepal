@@ -2,8 +2,10 @@ import type { SiteImageSource } from "@ttn/site-data/images";
 import type { ReactNode } from "react";
 
 import { SiteImage } from "@/components/ui/SiteImage";
+import { localWords } from "@/lib/i18n/localWords";
 
 import type { HomeRating, HomeTop, HomeTrek } from "../types";
+import { TREK_PAGE_WORDS } from "../words/trekPageWords";
 import { BookingCard } from "./BookingCard";
 import { HeroAltitudeRibbon } from "./HeroAltitudeRibbon";
 import { HomeGallery } from "./HomeGallery";
@@ -33,7 +35,8 @@ const HERO_SIZES = "(min-width: 1024px) 100vw, 50vw";
  * mosaic. The photo is the page's largest picture (LCP): preloaded and fetched first. Without a trek (a website still
  * being set up), only the words on the photo.
  */
-export const TrekTop = ({ top, trek, rating, hasReviews, mainPhoto, before }: TrekTopProps) => {
+export const TrekTop = async ({ top, trek, rating, hasReviews, mainPhoto, before }: TrekTopProps) => {
+  const words = (await localWords(TREK_PAGE_WORDS)).top;
   const heroPhoto = mainPhoto ?? top.photo ?? trek?.photos[0];
   const galleryPhotos = (trek?.photos ?? []).filter((photo) => photo.src !== heroPhoto?.src);
 
@@ -62,7 +65,7 @@ export const TrekTop = ({ top, trek, rating, hasReviews, mainPhoto, before }: Tr
         </div>
       </section>
       {trek && (trek.facts.length > 0 || galleryPhotos.length > 0) && (
-        <section aria-label="Der Trek auf einen Blick" className="bg-ice">
+        <section aria-label={words.atAGlance} className="bg-ice">
           <div className="wrap flex flex-col gap-8 py-10">
             {trek.facts.length > 0 && <TrekFacts facts={trek.facts} />}
             <HomeGallery photos={galleryPhotos} title={trek.name} />

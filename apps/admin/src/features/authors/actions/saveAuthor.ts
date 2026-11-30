@@ -1,5 +1,6 @@
 "use server";
 
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { WEBSITE_CACHE_TAGS } from "@ttn/config/websiteCache";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -8,6 +9,7 @@ import { z } from "zod";
 import type { EditorSaveState } from "@/components/editor/types";
 import { requireAdmin } from "@/features/auth/lib/currentAdmin";
 import { checkCurrentSite } from "@/features/sites/lib/checkCurrentSite";
+import { checkEditorLanguage } from "@/features/sites/lib/editorLanguage";
 import type { FieldErrors } from "@/lib/forms/fieldErrors";
 import { toFieldErrors } from "@/lib/forms/fieldErrors";
 import { refreshSiteWebsite } from "@/lib/website/refreshWebsite";
@@ -26,14 +28,17 @@ const FAILURE_MESSAGES = {
 } as const;
 
 /**
- * Saves the author form. authorId null adds an author to the website `siteId` and opens them; otherwise updates them.
- * Both are bound by the page; the save is refused when "Working on" changed since, and access is enforced by RLS.
+ * Saves the author form in `language` (the job title and bio are that language's; the rest is shared). authorId null
+ * adds an author to the website `siteId` and opens them; otherwise updates them. All three are bound by the page; the save is refused when "Working on" changed since, and access is enforced by RLS.
  */
-export const saveAuthor = async (siteId: string, authorId: string | null, _previous: EditorSaveState, formData: FormData): Promise<EditorSaveState> => {
+export const saveAuthor = async (siteId: string, authorId: string | null, language: SiteLanguage, _previous: EditorSaveState, formData: FormData): Promise<EditorSaveState> => {
   await requireAdmin();
   if (authorId !== null && !z.uuid().safeParse(authorId).success) return failure(FAILURE_MESSAGES.not_found);
   const wrongSite = await checkCurrentSite(siteId);
   if (wrongSite) return wrongSite;
+  // The panel's language (bound by the page); a new author starts in the main language.
+  const editorLanguage = await checkEditorLanguage(siteId, language);
+  if (!editorLanguage || (authorId === null && editorLanguage.isExtra)) return failure(FAILURE_MESSAGES.failed);
 
   const parsed = authorSchema.safeParse(readAuthorForm(formData));
   if (!parsed.success) {
@@ -42,7 +47,7 @@ export const saveAuthor = async (siteId: string, authorId: string | null, _previ
     return failure(`${count} field${count === 1 ? " needs" : "s need"} fixing before saving.`, fieldErrors);
   }
 
-  const result = await saveAuthorToDatabase(parsed.data, authorId, siteId);
+  const result = await saveAuthorToDatabase(parsed.data, authorId, siteId, language);
   if (!result.ok) {
     if (result.reason === "guide_taken") return failure("That guide is already an author.", { guideId: "This trekking guide already has an author profile." });
     if (result.reason === "guide_not_agreed") {

@@ -21,6 +21,11 @@ describe("group sizes", () => {
     expect(groupRanges([{ label: "Up to 4" }, { label: "5+" }])).toEqual([{ min: 1, max: 4 }, { min: 5, max: 20 }]);
   });
 
+  it("reads group sizes typed in German", () => {
+    expect(groupRanges([{ label: "2 bis 4 Personen" }, { label: "ab 5 Personen" }])).toEqual([{ min: 2, max: 4 }, { min: 5, max: 20 }]);
+    expect(groupRanges([{ label: "Bis zu 4 Personen" }, { label: "3–5 Personen" }])).toEqual([{ min: 1, max: 4 }, { min: 3, max: 5 }]);
+  });
+
   it("follows the group before when a label has no number", () => {
     expect(groupRanges([{ label: "2 people" }, { label: "A bigger group" }])).toEqual([{ min: 2, max: 2 }, { min: 3, max: 3 }]);
   });
@@ -37,8 +42,10 @@ describe("group sizes", () => {
   });
 
   it("counts travellers in words", () => {
-    expect(travellersText(1)).toBe("1 traveller");
-    expect(travellersText(3)).toBe("3 travellers");
+    expect(travellersText(1, "en")).toBe("1 traveller");
+    expect(travellersText(3, "en")).toBe("3 travellers");
+    expect(travellersText(1, "de")).toBe("1 Reisender");
+    expect(travellersText(3, "de")).toBe("3 Reisende");
   });
 
   it("writes a group's size short, for the price card's pills", () => {

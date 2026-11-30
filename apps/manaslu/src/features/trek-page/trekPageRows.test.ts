@@ -8,9 +8,14 @@ const page = { headline: "", seo_title: "", seo_description: "", share_id: null 
 
 describe("toTrekTop", () => {
   it("uses the headline, else the name", () => {
-    expect(toTrekTop(summary, page).heading).toBe("Nar Phu Trek");
-    expect(toTrekTop(summary, { ...page, headline: "Nar Phu in 10 days" }).heading).toBe("Nar Phu in 10 days");
-    expect(toTrekTop(summary, page).intro).toBe("Two hidden villages.");
+    expect(toTrekTop(summary, page, "en").heading).toBe("Nar Phu Trek");
+    expect(toTrekTop(summary, { ...page, headline: "Nar Phu in 10 days" }, "en").heading).toBe("Nar Phu in 10 days");
+    expect(toTrekTop(summary, page, "en").intro).toBe("Two hidden villages.");
+  });
+
+  it("labels its buttons in the page's language", () => {
+    expect(toTrekTop(summary, page, "en")).toMatchObject({ buttonLabel: "Plan my trek", secondLabel: "See the itinerary" });
+    expect(toTrekTop(summary, page, "de")).toMatchObject({ buttonLabel: "Trek planen", secondLabel: "Zum Reiseverlauf" });
   });
 });
 

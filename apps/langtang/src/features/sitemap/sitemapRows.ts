@@ -1,15 +1,18 @@
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import type { SitePageSlug, WebPageSeoOverrideRow, WebSitePageRow, WebTravelGuideRow, WebTrekRow } from "@ttn/site-data/database.types";
+import { withLanguageAlternates } from "@ttn/site-data/i18n/languageLinks";
+import type { LanguageEntry } from "@ttn/site-data/i18n/languageLinks";
 import { latestOf, toPageDates } from "@ttn/site-data/pageDates";
 
 import { LEGAL_PAGES } from "@/features/legal/legalPages";
 import { toPageSeoOverrides } from "@/features/site-pages/pageSeoOverrides";
-import { ROUTES, pagePath } from "@/lib/routes";
+import { pagePath, routesOf } from "@/lib/routes";
 
-/** The fixed pages the sitemap lists, by their row in the admin's Pages. */
+/** The fixed pages the sitemap lists, by their row in the admin's Pages and their route. */
 const FIXED_PAGES = [
-  { slug: "about", path: ROUTES.about },
-  { slug: "contact", path: ROUTES.contact },
-  { slug: "travel-guides", path: ROUTES.blogs },
+  { slug: "about", route: "about" },
+  { slug: "contact", route: "contact" },
+  { slug: "travel-guides", route: "blogs" },
 ] as const;
 
 const LISTED_LEGAL_PAGES = LEGAL_PAGES.filter((page) => page.isListed);
@@ -17,16 +20,21 @@ const LISTED_LEGAL_PAGES = LEGAL_PAGES.filter((page) => page.isListed);
 /** The fixed pages' rows the sitemap reads: Home, the pages above and the listed legal pages. */
 export const SITEMAP_PAGE_SLUGS: readonly SitePageSlug[] = ["home", ...FIXED_PAGES.map((page) => page.slug), ...LISTED_LEGAL_PAGES.map((page) => page.slug)];
 
-/** What the sitemap is made of, read straight from the database (sitemapSource.ts). */
+/** What the sitemap is made of, read straight from the database (sitemapSource.ts): every language's rows. */
 export type SitemapSource = {
   homeTrekSlug: string | null;
-  pages: readonly Pick<WebSitePageRow, "slug" | "published_at" | "updated_at" | "content">[];
-  treks: readonly Pick<WebTrekRow, "slug" | "updated_at" | "has_page">[];
-  blogs: readonly Pick<WebTravelGuideRow, "slug" | "published_on" | "updated_on">[];
+  /** The languages the website offers, the main one first (web_site.languages). */
+  languages: readonly SiteLanguage[];
+  pages: readonly Pick<WebSitePageRow, "slug" | "locale" | "published_at" | "updated_at" | "content">[];
+  treks: readonly Pick<WebTrekRow, "slug" | "main_slug" | "locale" | "updated_at" | "has_page">[];
+  blogs: readonly Pick<WebTravelGuideRow, "slug" | "main_slug" | "locale" | "published_on" | "updated_on">[];
   seoOverrides: readonly WebPageSeoOverrideRow[];
 };
 
-export type SitemapEntry = { path: string; modified?: string };
+/** A page Google may list; `alternates`: the same page in each language it exists in (hreflang), itself included. */
+export type SitemapEntry = { path: string; modified?: string; alternates?: Partial<Record<SiteLanguage, string>> };
+
+/** An entry before its versions are joined: `key` names the page the same way in every language. */
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -37,34 +45,51 @@ const lastUpdatedOf = (content: unknown) => {
 };
 
 /**
- * The pages Google may list, each dated as its page dates itself: Home (its top or its main trek, whichever was saved
- * last; the main trek's own address redirects to it), About, Contact, Blogs, Treks, Book, the other treks with a page and the blogs
- * (less the ones hidden from Google or naming another page as their main version), and the listed legal pages.
+ * One language's pages Google may list, each dated as its page dates itself: Home (its top or its main trek, whichever
+ * was saved last; the main trek's own address redirects to it), About, Contact, Blogs, Treks, Book, the other treks with
+ * a page and the blogs (less the ones hidden from Google or naming another page as their main version), and the listed
+ * legal pages. A page with a row (Home, the fixed pages, treks, blogs) is listed only in a language it is published in;
+ * the Treks and booking pages, which have none, in every language the website offers.
  */
-export const toSitemapEntries = ({ homeTrekSlug, pages, treks, blogs, seoOverrides }: SitemapSource): SitemapEntry[] => {
-  const pageRow = (slug: string) => pages.find((row) => row.slug === slug);
+const languageEntries = ({ homeTrekSlug, pages, treks, blogs, seoOverrides }: SitemapSource, language: SiteLanguage): LanguageEntry[] => {
+  const routes = routesOf(language);
+  const inLanguage = <Row extends { locale: string }>(rows: readonly Row[]) => rows.filter((row) => row.locale === language);
+  const ownPages = inLanguage(pages);
+  const ownTreks = inLanguage(treks);
+  const pageRow = (slug: string) => ownPages.find((row) => row.slug === slug);
   const datesOf = (slug: string, modifiedAt?: string) => {
     const row = pageRow(slug);
     return row ? toPageDates(row.published_at, modifiedAt ?? row.updated_at)?.modified : undefined;
   };
+  const entry = (key: string, path: string, modified?: string): LanguageEntry => ({ key, language, path, modified });
 
   const homeRow = pageRow("home");
-  const homeTrek = treks.find((trek) => trek.slug === homeTrekSlug);
-  const home: SitemapEntry = { path: ROUTES.home, modified: homeRow ? datesOf("home", latestOf(homeRow.updated_at, homeTrek?.updated_at)) : undefined };
-  const fixed = FIXED_PAGES.map((page) => ({ path: page.path, modified: datesOf(page.slug) }));
+  const homeTrek = ownTreks.find((trek) => trek.main_slug === homeTrekSlug);
+  const home = homeRow && homeTrek ? [entry("home", routes.home, datesOf("home", latestOf(homeRow.updated_at, homeTrek.updated_at)))] : [];
+  const fixed = FIXED_PAGES.flatMap((page) => (pageRow(page.slug) ? [entry(`page:${page.slug}`, routes[page.route], datesOf(page.slug))] : []));
 
   const content = [
-    ...treks.filter((trek) => trek.has_page && trek.slug !== homeTrekSlug).map((trek) => ({ path: pagePath(trek.slug), modified: trek.updated_at })),
-    ...blogs.map((blog) => ({ path: pagePath(blog.slug), modified: blog.updated_on ?? blog.published_on })),
+    ...ownTreks.filter((trek) => trek.has_page && trek.main_slug !== homeTrekSlug).map((trek) => entry(`trek:${trek.main_slug}`, pagePath(trek.slug, language), trek.updated_at)),
+    ...inLanguage(blogs).map((blog) => entry(`guide:${blog.main_slug}`, pagePath(blog.slug, language), blog.updated_on ?? blog.published_on)),
   ];
-  const { hidden, canonicals } = toPageSeoOverrides(seoOverrides, new Set([home.path, ...fixed.map((page) => page.path), ...content.map((page) => page.path)]));
+  const { hidden, canonicals } = toPageSeoOverrides(
+    inLanguage(seoOverrides),
+    new Set([...home, ...fixed, ...content].map((page) => page.path)),
+  );
   const listed = content.filter((page) => !hidden.has(page.path) && !canonicals.has(page.path));
 
-  const legal = LISTED_LEGAL_PAGES.map((page) => {
+  const legal = LISTED_LEGAL_PAGES.flatMap((page) => {
     const row = pageRow(page.slug);
-    return { path: page.path, modified: row ? toPageDates(row.published_at, lastUpdatedOf(row.content) || row.updated_at)?.modified : undefined };
+    return row ? [entry(`page:${page.slug}`, routes[page.slug], toPageDates(row.published_at, lastUpdatedOf(row.content) || row.updated_at)?.modified)] : [];
   });
 
   // The Treks and booking pages have no row in Pages: they are listed undated.
-  return [home, ...fixed, { path: ROUTES.treks }, { path: ROUTES.book }, ...listed, ...legal];
+  return [...home, ...fixed, entry("treks", routes.treks), entry("book", routes.book), ...listed, ...legal];
 };
+
+/**
+ * The sitemap: every offered language's pages (the main language's first), each with its versions in the other
+ * languages as hreflang alternates when it has any (Google asks for each version to list all of them, itself too).
+ */
+export const toSitemapEntries = (source: SitemapSource): SitemapEntry[] =>
+  withLanguageAlternates(source.languages.flatMap((language) => languageEntries(source, language)));

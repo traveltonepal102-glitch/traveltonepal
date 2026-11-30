@@ -4,8 +4,9 @@ import { Fragment } from "react";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { BlogPostCard } from "@/features/blogs/components/BlogPostCard";
-import { ROUTES } from "@/lib/routes";
+import { routesOf } from "@/lib/routes";
 
+import { BLOG_ARTICLE_WORDS } from "../blogArticleWords";
 import { blogJsonLd } from "../seo";
 import type { BlogArticle } from "../types";
 import { BlogBlock } from "./blocks/BlogBlock";
@@ -24,7 +25,8 @@ import { GuideTrekCard } from "./GuideTrekCard";
  * trek comes just before its questions, else after its text; then the feedback, the author and "Keep reading".
  */
 export const BlogArticlePage = ({ blog }: { blog: BlogArticle }) => {
-  const { toc, showSidebar, trek, helpBox, title, related, blocks } = blog;
+  const { language, toc, showSidebar, trek, helpBox, title, related, blocks } = blog;
+  const words = BLOG_ARTICLE_WORDS[language];
   const faqIndex = blocks.findIndex((block) => block.type === "faq");
   const trekCard = showSidebar && trek ? <GuideTrekCard trek={trek} /> : null;
   const hasRail = toc.length > 0 || showSidebar;
@@ -45,11 +47,12 @@ export const BlogArticlePage = ({ blog }: { blog: BlogArticle }) => {
               </Fragment>
             ))}
             {faqIndex < 0 && trekCard}
-            <BlogFeedback slug={blog.slug} />
+            {/* Votes are counted per guide by its main slug, the same in every language (record_guide_feedback). */}
+            <BlogFeedback slug={blog.mainSlug} />
             <BlogAuthor author={blog.author} checker={blog.checker} />
           </div>
           {hasRail && (
-            <aside aria-label="In this guide" className="flex min-w-0 flex-[1_1_280px] flex-col gap-4 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-112px)] lg:overflow-y-auto lg:[scrollbar-width:thin]">
+            <aside aria-label={words.inThisGuide} className="flex min-w-0 flex-[1_1_280px] flex-col gap-4 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-112px)] lg:overflow-y-auto lg:[scrollbar-width:thin]">
               {toc.length > 0 && (
                 <div className="max-lg:hidden">
                   <BlogToc links={toc} />
@@ -65,16 +68,16 @@ export const BlogArticlePage = ({ blog }: { blog: BlogArticle }) => {
           <div className="wrap flex flex-col gap-6">
             <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
               <h2 id="keep-reading-h" className="text-[clamp(26px,3vw,34px)]!">
-                Keep reading
+                {words.keepReading}
               </h2>
-              <Link href={ROUTES.blogs} className="inline-flex min-h-11 items-center gap-1.5 font-bold">
-                All travel guides
+              <Link href={routesOf(language).blogs} className="inline-flex min-h-11 items-center gap-1.5 font-bold">
+                {words.allTravelGuides}
                 <TrailIcon name="arrow" size={18} />
               </Link>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((guide) => (
-                <BlogPostCard key={guide.slug} guide={guide} />
+                <BlogPostCard key={guide.slug} guide={guide} pageLanguage={language} />
               ))}
             </div>
           </div>

@@ -16,7 +16,11 @@ export type Site = {
   position: number;
   /** The language its content is typed in and its currency for prices; fixed once the site is live. */
   language: SiteLanguage;
+  /** Languages offered besides the main one, each at /<language>/… (2026-11-29); a live site keeps the ones it has. */
+  extraLanguages: SiteLanguage[];
   currency: SiteCurrency;
+  /** Each extra language's currency (2026-11-30: prices are typed in each); a language not listed uses `currency`. */
+  languageCurrencies: Partial<Record<SiteLanguage, SiteCurrency>>;
 };
 
 /** A site's edit form. The id and region never change; the main site is always live. */
@@ -28,6 +32,10 @@ export type EditSiteValues = {
   /** Sent only while the site isn't live (a live site's language and currency never change). */
   language?: SiteLanguage;
   currency?: SiteCurrency;
+  /** The other languages ticked (never the main one: the save leaves it out); none for "One language". */
+  extraLanguages: SiteLanguage[];
+  /** The currency chosen for each of them. */
+  languageCurrencies: Partial<Record<SiteLanguage, SiteCurrency>>;
 };
 
 /** The "Add a site" form. A new site is always a region site and starts as a draft. */

@@ -3,6 +3,7 @@ import { RichText } from "@/components/shared/RichText";
 import { CompareTreks } from "@/features/home/components/CompareTreks";
 
 import { FAQ_ID, QUICK_ANSWER_ID } from "../../blogArticleRows";
+import { BLOG_ARTICLE_WORDS } from "../../blogArticleWords";
 import type { BlogArticle, BlogBlock as Block } from "../../types";
 import { BlogCostTable, BlogTable } from "./BlogTableParts";
 import { BlogEmbed } from "./BlogEmbed";
@@ -28,7 +29,7 @@ export const BlogBlock = ({ block, blog }: { block: Block; blog: BlogArticle }) 
       return (
         <section id={QUICK_ANSWER_ID} aria-labelledby="quick-answer-h" className="flex scroll-mt-6 flex-col gap-1.5 rounded-[10px] border-0 border-l-4 border-solid border-forest bg-tint px-5 py-4.5">
           <h2 id="quick-answer-h" className="eyebrow text-forest">
-            Quick answer
+            {BLOG_ARTICLE_WORDS[blog.language].quickAnswer}
           </h2>
           <RichText doc={block.body} className="flex flex-col gap-3" />
         </section>
@@ -37,7 +38,7 @@ export const BlogBlock = ({ block, blog }: { block: Block; blog: BlogArticle }) 
       return (
         <section id={FAQ_ID} aria-labelledby="faq-h" className={SECTION}>
           <h2 id="faq-h" className={H2}>
-            Questions
+            {BLOG_ARTICLE_WORDS[blog.language].questions}
           </h2>
           <FaqRows items={blog.faqs} />
         </section>

@@ -1,13 +1,19 @@
+import { localWords } from "@/lib/i18n/localWords";
+
+import { BLOG_BLOCK_WORDS } from "./blogBlockWords";
+
 const SCROLLER = "table-scroll rounded-[14px] border border-solid border-line";
 const CELL = "p-3 text-left align-top";
 
 type BlogTableProps = { heading: string; header: readonly string[]; rows: readonly (readonly string[])[]; footer: readonly string[]; hasRowHeadings: boolean };
 
 /** The admin's table. It scrolls sideways on a phone, and can be reached by keyboard to do so. */
-export const BlogTable = ({ heading, header, rows, footer, hasRowHeadings }: BlogTableProps) => (
-  <section aria-label={heading || "Table"} className="flex flex-col gap-3">
+export const BlogTable = async ({ heading, header, rows, footer, hasRowHeadings }: BlogTableProps) => {
+  const words = await localWords(BLOG_BLOCK_WORDS);
+  return (
+  <section aria-label={heading || words.table} className="flex flex-col gap-3">
     {heading && <h3>{heading}</h3>}
-    <div role="group" aria-label="Table, scrolls sideways" tabIndex={0} className={SCROLLER}>
+    <div role="group" aria-label={words.tableScrolls} tabIndex={0} className={SCROLLER}>
       <table className="w-full border-collapse text-[15px] leading-5.5">
         {header.length > 0 && (
           <thead className="bg-cream">
@@ -51,15 +57,18 @@ export const BlogTable = ({ heading, header, rows, footer, hasRowHeadings }: Blo
       </table>
     </div>
   </section>
-);
+  );
+};
 
 type BlogCostTableProps = { heading: string; rows: readonly { item: string; price: string }[]; totalLabel: string; total: string };
 
 /** A list of costs, with a total when there is one. */
-export const BlogCostTable = ({ heading, rows, totalLabel, total }: BlogCostTableProps) => (
-  <section aria-label={heading || "Costs"} className="flex flex-col gap-3">
+export const BlogCostTable = async ({ heading, rows, totalLabel, total }: BlogCostTableProps) => {
+  const words = await localWords(BLOG_BLOCK_WORDS);
+  return (
+  <section aria-label={heading || words.costs} className="flex flex-col gap-3">
     {heading && <h3>{heading}</h3>}
-    <div role="group" aria-label="Costs, scrolls sideways" tabIndex={0} className={SCROLLER}>
+    <div role="group" aria-label={words.costsScroll} tabIndex={0} className={SCROLLER}>
       <table className="w-full border-collapse text-[15px] leading-5.5">
         <tbody>
           {rows.map((row) => (
@@ -84,4 +93,5 @@ export const BlogCostTable = ({ heading, rows, totalLabel, total }: BlogCostTabl
       </table>
     </div>
   </section>
-);
+  );
+};

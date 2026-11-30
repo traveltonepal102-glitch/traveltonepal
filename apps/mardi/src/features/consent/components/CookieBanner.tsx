@@ -7,16 +7,20 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { buttonClass } from "@/components/ui/buttonStyles";
-import { ROUTES } from "@/lib/routes";
+import { useRoutes } from "@/lib/i18n/useLanguage";
+import { useWords } from "@/lib/i18n/useWords";
 
+import { CONSENT_WORDS } from "../consentWords";
 import { useConsent } from "../useConsent";
+
+type BannerWords = (typeof CONSENT_WORDS)["en"]["banner"];
 
 const NOTE_MS = 6000;
 
 /** What we tell the visitor after they choose (announced to screen readers too). */
-const savedNote = (choices: ConsentChoices, isStored: boolean) => {
-  const what = choices.analytics ? "Everything allowed." : "Only necessary functions are on. Maps and videos ask before loading.";
-  return isStored ? `${what} Change it any time in Cookie settings.` : `${what} Your browser blocks saving this, so we will ask again next visit.`;
+const savedNote = (choices: ConsentChoices, isStored: boolean, words: BannerWords) => {
+  const what = choices.analytics ? words.allAllowed : words.necessaryOnly;
+  return isStored ? words.stored(what) : words.notStored(what);
 };
 
 /**
@@ -25,6 +29,8 @@ const savedNote = (choices: ConsentChoices, isStored: boolean) => {
  * choices are made on the Cookie settings page.
  */
 export const CookieBanner = () => {
+  const routes = useRoutes();
+  const words = useWords(CONSENT_WORDS).banner;
   const consent = useConsent();
   const [note, setNote] = useState<string | null>(null);
 
@@ -35,7 +41,7 @@ export const CookieBanner = () => {
     return () => clearTimeout(timer);
   }, [note]);
 
-  const choose = (choices: ConsentChoices) => setNote(savedNote(choices, saveConsent(choices)));
+  const choose = (choices: ConsentChoices) => setNote(savedNote(choices, saveConsent(choices), words));
 
   return (
     <div className="print:hidden">
@@ -54,21 +60,27 @@ export const CookieBanner = () => {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-8">
             <div className="flex flex-1 flex-col gap-1">
               <h2 id="cookie-banner-h" className="text-h3">
-                Your privacy, your choice
+                {words.heading}
               </h2>
               <p className="text-small text-muted [--text-measure:none]">
-                We use only what is needed to run this site. With your permission we also count page visits (Google Analytics, loaded through Google Tag Manager) and show
-                maps and videos from other services. Choose one by one, or change your mind at any time, under <Link href={ROUTES.cookies} className="font-semibold underline underline-offset-2">Cookie settings</Link>. Read our{" "}
-                <Link href={ROUTES.privacy} className="underline underline-offset-2">privacy policy</Link>.
+                {words.text}
+                <Link href={routes.cookies} className="font-semibold underline underline-offset-2">
+                  {words.settingsLink}
+                </Link>
+                {words.beforePrivacy}
+                <Link href={routes.privacy} className="underline underline-offset-2">
+                  {words.privacyLink}
+                </Link>
+                {words.end}
               </p>
             </div>
             <div className="flex flex-none flex-col gap-2 sm:flex-row">
               {/* Both choices look the same (design: Cookie settings), so neither is the easier one to press. */}
               <button type="button" onClick={() => choose(ONLY_NECESSARY)} className={buttonClass("outline")}>
-                Reject all
+                {words.rejectAll}
               </button>
               <button type="button" onClick={() => choose(ALL_ALLOWED)} className={buttonClass("outline")}>
-                Accept all
+                {words.acceptAll}
               </button>
             </div>
           </div>

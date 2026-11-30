@@ -7,6 +7,8 @@ import { FAQ_ID, QUICK_ANSWER_ID, toBlogArticle, toBlogToc } from "./blogArticle
 
 const doc = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Words" }] }] };
 const page = {
+  locale: "en",
+  main_slug: "permits",
   slug: "permits",
   title: " Permits ",
   intro: " The intro ",
@@ -48,7 +50,7 @@ const page = {
   show_sidebar: true,
 } as unknown as WebTravelGuidePageRow;
 
-const trek = { slug: "circuit", name: "Circuit" } as HomeTrekCard;
+const trek = { slug: "circuit", mainSlug: "circuit", language: "en", name: "Circuit" } as HomeTrekCard;
 const source = { page, treks: [trek], guides: [], photosBaseUrl: "https://photos", filesBaseUrl: "https://files", isLive: true, isHidden: false };
 
 describe("toBlogArticle", () => {
@@ -84,10 +86,20 @@ describe("toBlogArticle", () => {
     expect(toBlogArticle(source)?.updatedLabel).toBeUndefined();
     expect(toBlogArticle({ ...source, page: { ...page, updated_on: "2026-11-02", show_sidebar: false } })).toMatchObject({ updatedLabel: "Nov 2, 2026", showSidebar: false });
   });
+
+  it("writes a German blog's fixed words in German and finds its treks by their main slug", () => {
+    const german = { ...page, locale: "de", slug: "genehmigungen", sections: [...(page.sections as unknown[]), { type: "trek", trek_slug: "circuit", content: {} }] } as unknown as WebTravelGuidePageRow;
+    const germanTrek = { ...trek, slug: "rundweg", href: "/de/rundweg", language: "de" } as HomeTrekCard;
+    const blog = toBlogArticle({ ...source, page: german, treks: [germanTrek] });
+    expect(blog).toMatchObject({ language: "de", topicLabel: "Planung", publishedLabel: "25. Okt. 2026", author: { name: "Team von Trek Langtang" }, trek: { slug: "rundweg" } });
+    expect(blog?.toc.map((link) => link.label)).toEqual(["Kurz gesagt", "Which permits", "Fragen und Antworten"]);
+    expect(blog?.helpBox.heading).toBe("Unsicher, wann Sie reisen sollen?");
+    expect(blog?.blocks.find((block) => block.type === "trek")).toMatchObject({ trek: { href: "/de/rundweg", language: "de" } });
+  });
 });
 
 describe("toBlogToc", () => {
   it("skips small headings", () => {
-    expect(toBlogToc([{ type: "heading", id: "a", level: "h2", heading: "A", tocLabel: "A" }, { type: "heading", id: "b", level: "h3", heading: "B", tocLabel: "B" }])).toEqual([{ id: "a", label: "A" }]);
+    expect(toBlogToc([{ type: "heading", id: "a", level: "h2", heading: "A", tocLabel: "A" }, { type: "heading", id: "b", level: "h3", heading: "B", tocLabel: "B" }], "en")).toEqual([{ id: "a", label: "A" }]);
   });
 });

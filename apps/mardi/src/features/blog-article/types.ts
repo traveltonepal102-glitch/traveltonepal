@@ -1,3 +1,4 @@
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import type { GuideBlock, GuidePerson } from "@ttn/site-data/guideBlocks";
 import type { SiteImageSource } from "@ttn/site-data/images";
 import type { GuideHelpBox } from "@ttn/config/guideHelpBox";
@@ -17,6 +18,9 @@ export type BlogTocLink = { id: string; label: string };
 
 /** One blog's page, from web_travel_guide_pages. */
 export type BlogArticle = {
+  /** The page's language, and the guide's main slug (its versions in the other languages). */
+  language: SiteLanguage;
+  mainSlug: string;
   slug: string;
   title: string;
   intro: string;

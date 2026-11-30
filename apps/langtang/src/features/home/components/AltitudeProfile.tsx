@@ -1,7 +1,9 @@
 import { formatAltitude } from "@/lib/format";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
 
 import { profilePoints, profileRange } from "../altitudeProfile";
 import type { HomeDay } from "../types";
+import { SECTION_WORDS } from "../words/sectionWords";
 
 const WIDTH = 1200;
 const BASE_Y = 240;
@@ -15,14 +17,16 @@ const POINT_ROOM = 70;
  * dashed sky line over a glacier area, each with its altitude, day and place. Drawn on the server from the days; screen
  * readers get the whole profile as one sentence.
  */
-export const AltitudeProfile = ({ days }: { days: readonly HomeDay[] }) => {
+export const AltitudeProfile = async ({ days }: { days: readonly HomeDay[] }) => {
   const points = profilePoints(days);
   if (points.length < 2) return null;
+  const language = await currentLanguage();
+  const words = SECTION_WORDS[language].profile;
   const { floor, ceiling } = profileRange(points);
   const x = (index: number) => Math.round(LEFT + (index * (WIDTH - 2 * LEFT)) / (points.length - 1));
   const y = (altitudeM: number) => Math.round(BASE_Y - ((altitudeM - floor) / (ceiling - floor)) * (BASE_Y - TOP_Y));
   const line = points.map((point, index) => `${index ? "L" : "M"}${x(index)} ${y(point.altitudeM)}`).join(" ");
-  const description = `Altitude profile: ${points.map((point) => `day ${point.day} ${point.name} ${formatAltitude(point.altitudeM)}`).join(", ")}`;
+  const description = words.label(points.map((point) => words.point(point.day, point.name, formatAltitude(point.altitudeM, language))).join(", "));
 
   return (
     <figure className="m-0 overflow-x-auto rounded-lg bg-mist px-5.5 pt-5.5 pb-2.5">
@@ -34,10 +38,10 @@ export const AltitudeProfile = ({ days }: { days: readonly HomeDay[] }) => {
           <g key={`${point.day}-${point.name}-${index}`} fontFamily="var(--font-body)" textAnchor="middle">
             <circle cx={x(index)} cy={y(point.altitudeM)} r={point.isHighest ? 9 : 7} fill="var(--color-panda)" stroke="var(--color-ink)" strokeWidth="2.5" />
             <text x={x(index)} y={y(point.altitudeM) - 16} fontSize="14" fontWeight="700" fill="var(--color-ink)">
-              {formatAltitude(point.altitudeM)}
+              {formatAltitude(point.altitudeM, language)}
             </text>
             <text x={x(index)} y="266" fontSize="13" fontWeight="700" fill="var(--color-glacier-deep)">
-              Day {point.day}
+              {words.day(point.day)}
             </text>
             <text x={x(index)} y="284" fontSize="13" fill="var(--color-muted)">
               {point.name}

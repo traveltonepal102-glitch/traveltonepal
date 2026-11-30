@@ -6,7 +6,9 @@ import type { KeyboardEvent } from "react";
 
 import { SiteImage } from "@/components/ui/SiteImage";
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { useWords } from "@/lib/i18n/useWords";
 
+import { PHOTO_VIEWER_WORDS } from "./photoViewerWords";
 import { usePhotoZoom } from "./usePhotoZoom";
 import { ViewerThumbnails } from "./ViewerThumbnails";
 
@@ -30,6 +32,7 @@ const ARROW = `${ROUND_BUTTON} absolute top-1/2 z-2 -translate-y-1/2 max-md:bg-b
  */
 export const PhotoViewer = ({ photos, title, index, onIndexChange }: PhotoViewerProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const words = useWords(PHOTO_VIEWER_WORDS);
   const count = photos.length;
   const isOpen = index !== null && count > 0;
   const current = isOpen ? ((index % count) + count) % count : 0;
@@ -57,7 +60,7 @@ export const PhotoViewer = ({ photos, title, index, onIndexChange }: PhotoViewer
       ref={dialogRef}
       onClose={() => onIndexChange(null)}
       onKeyDown={handleKeyDown}
-      aria-label={photo ? `Foto ${current + 1} von ${count}: ${photo.alt}` : title}
+      aria-label={photo ? words.photoOf(current + 1, count, photo.alt) : title}
       className="m-0 h-dvh max-h-none w-dvw max-w-none border-0 bg-ink p-0 text-snow backdrop:bg-black/80"
     >
       {isOpen && photo && (
@@ -70,10 +73,10 @@ export const PhotoViewer = ({ photos, title, index, onIndexChange }: PhotoViewer
               <span className="truncate text-white/70">{title}</span>
             </p>
             <div className="flex flex-none gap-2">
-              <button type="button" onClick={zoom.toggle} aria-label={isZoomed ? "Verkleinern" : "Vergrößern"} className={ROUND_BUTTON}>
+              <button type="button" onClick={zoom.toggle} aria-label={isZoomed ? words.zoomOut : words.zoomIn} className={ROUND_BUTTON}>
                 <TrailIcon name={isZoomed ? "zoom-out" : "zoom-in"} size={22} />
               </button>
-              <button type="button" onClick={() => onIndexChange(null)} aria-label="Fotos schließen" title="Schließen (Esc)" className={ROUND_BUTTON}>
+              <button type="button" onClick={() => onIndexChange(null)} aria-label={words.close} title={words.closeTitle} className={ROUND_BUTTON}>
                 <TrailIcon name="close" size={22} />
               </button>
             </div>
@@ -95,10 +98,10 @@ export const PhotoViewer = ({ photos, title, index, onIndexChange }: PhotoViewer
             </button>
             {count > 1 && (
               <>
-                <button type="button" onClick={() => show(current - 1)} aria-label="Vorheriges Foto" className={`${ARROW} left-4`}>
+                <button type="button" onClick={() => show(current - 1)} aria-label={words.previous} className={`${ARROW} left-4`}>
                   <TrailIcon name="arrow" size={24} className="rotate-180" />
                 </button>
-                <button type="button" onClick={() => show(current + 1)} aria-label="Nächstes Foto" className={`${ARROW} right-4`}>
+                <button type="button" onClick={() => show(current + 1)} aria-label={words.next} className={`${ARROW} right-4`}>
                   <TrailIcon name="arrow" size={24} />
                 </button>
               </>

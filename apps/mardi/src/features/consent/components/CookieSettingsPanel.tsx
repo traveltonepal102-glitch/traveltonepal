@@ -6,7 +6,9 @@ import { saveConsent } from "@ttn/site-data/consentStore";
 import { useId, useState } from "react";
 
 import { outlineButton, primaryButton } from "@/components/ui/buttonStyles";
+import { useWords } from "@/lib/i18n/useWords";
 
+import { CONSENT_WORDS } from "../consentWords";
 import { useConsent } from "../useConsent";
 
 type ConsentRowProps = { name: string; text: string; isOn: boolean; onToggle?: () => void };
@@ -44,6 +46,7 @@ const ConsentRow = ({ name, text, isOn, onToggle }: ConsentRowProps) => {
 
 /** "Your choices" on the Cookie settings page (design: V2Cookies): the stored choice, editable with the switches, saved with the buttons. */
 export const CookieSettingsPanel = () => {
+  const words = useWords(CONSENT_WORDS).panel;
   const consent = useConsent();
   // The visitor's edit; until they touch a switch, the panel shows what is stored.
   const [draft, setDraft] = useState<ConsentChoices | null>(null);
@@ -53,7 +56,7 @@ export const CookieSettingsPanel = () => {
   const save = (choices: ConsentChoices, done: string) => {
     const isStored = saveConsent(choices);
     setDraft(null);
-    setStatus(isStored ? done : "Applied for this visit. Your browser blocks saving it, so we will ask again next time.");
+    setStatus(isStored ? done : words.notSaved);
   };
   const toggle = (next: ConsentChoices) => {
     setDraft(next);
@@ -63,32 +66,30 @@ export const CookieSettingsPanel = () => {
   return (
     <section aria-labelledby="cookie-choices-h" className="card px-6 pt-2 pb-5.5 print:hidden">
       <h2 id="cookie-choices-h" className="section-heading pt-4.5 text-xl">
-        Your choices
+        {words.heading}
       </h2>
       <ul className="mt-1.5">
-        <ConsentRow name="Necessary" text="Keeps the website working and remembers your choice on this page. Always on." isOn />
+        <ConsentRow {...words.necessary} isOn />
         <ConsentRow
-          name="Analytics"
-          text="Google Tag Manager and Google Analytics count page visits, so we know which pages help people."
+          {...words.analytics}
           isOn={shown.analytics}
           onToggle={() => toggle({ ...shown, analytics: !shown.analytics })}
         />
         <ConsentRow
-          name="External media"
-          text="Google Maps, YouTube and other maps and videos load straight away instead of after a click."
+          {...words.externalMedia}
           isOn={shown.externalMedia}
           onToggle={() => toggle({ ...shown, externalMedia: !shown.externalMedia })}
         />
       </ul>
       <div className="actions mt-3">
-        <button type="button" onClick={() => save(shown, "Your choices are saved.")} className={primaryButton}>
-          Save my choices
+        <button type="button" onClick={() => save(shown, words.saved)} className={primaryButton}>
+          {words.save}
         </button>
-        <button type="button" onClick={() => save(ONLY_NECESSARY, "Only necessary functions are on.")} className={outlineButton}>
-          Reject all
+        <button type="button" onClick={() => save(ONLY_NECESSARY, words.necessaryOnly)} className={outlineButton}>
+          {words.rejectAll}
         </button>
-        <button type="button" onClick={() => save(ALL_ALLOWED, "Everything is allowed.")} className={outlineButton}>
-          Accept all
+        <button type="button" onClick={() => save(ALL_ALLOWED, words.allAllowed)} className={outlineButton}>
+          {words.acceptAll}
         </button>
       </div>
       <p role="status" className="mt-2.5 min-h-5.5 text-small font-bold text-forest">

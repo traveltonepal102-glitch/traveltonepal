@@ -17,7 +17,7 @@ const NewTravelGuidePage = async () => {
   if (!site) notFound();
   const options = await getArticleOptions(site, null);
 
-  return <ArticleEditor action={saveArticle.bind(null, site.id, null)} article={null} values={EMPTY_ARTICLE_VALUES} options={options} />;
+  return <ArticleEditor action={saveArticle.bind(null, site.id, null, site.language)} article={null} values={EMPTY_ARTICLE_VALUES} options={options} />;
 };
 
 export default NewTravelGuidePage;

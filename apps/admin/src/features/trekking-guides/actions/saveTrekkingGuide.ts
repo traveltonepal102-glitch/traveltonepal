@@ -1,5 +1,6 @@
 "use server";
 
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { WEBSITE_CACHE_TAGS } from "@ttn/config/websiteCache";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -8,6 +9,7 @@ import { z } from "zod";
 import type { EditorSaveState } from "@/components/editor/types";
 import { requireAdmin } from "@/features/auth/lib/currentAdmin";
 import { checkCurrentSite } from "@/features/sites/lib/checkCurrentSite";
+import { checkEditorLanguage } from "@/features/sites/lib/editorLanguage";
 import type { FieldErrors } from "@/lib/forms/fieldErrors";
 import { toFieldErrors } from "@/lib/forms/fieldErrors";
 import { refreshSiteWebsite } from "@/lib/website/refreshWebsite";
@@ -26,14 +28,17 @@ const FAILURE_MESSAGES = {
 } as const;
 
 /**
- * Saves the guide form. guideId null adds a guide to the website `siteId` and opens it; otherwise updates it. Both are
- * bound by the page; the save is refused when "Working on" changed since, and access is enforced by RLS.
+ * Saves the guide form in `language` (the role, bio and quote are that language's; the rest is shared). guideId null
+ * adds a guide to the website `siteId` and opens it; otherwise updates it. All three are bound by the page; the save is refused when "Working on" changed since, and access is enforced by RLS.
  */
-export const saveTrekkingGuide = async (siteId: string, guideId: string | null, _previous: EditorSaveState, formData: FormData): Promise<EditorSaveState> => {
+export const saveTrekkingGuide = async (siteId: string, guideId: string | null, language: SiteLanguage, _previous: EditorSaveState, formData: FormData): Promise<EditorSaveState> => {
   await requireAdmin();
   if (guideId !== null && !z.uuid().safeParse(guideId).success) return failure(FAILURE_MESSAGES.not_found);
   const wrongSite = await checkCurrentSite(siteId);
   if (wrongSite) return wrongSite;
+  // The panel's language (bound by the page); a new guide starts in the main language.
+  const editorLanguage = await checkEditorLanguage(siteId, language);
+  if (!editorLanguage || (guideId === null && editorLanguage.isExtra)) return failure(FAILURE_MESSAGES.failed);
 
   const parsed = guideSchema.safeParse(readGuideForm(formData));
   if (!parsed.success) {
@@ -42,7 +47,7 @@ export const saveTrekkingGuide = async (siteId: string, guideId: string | null, 
     return failure(`${count} field${count === 1 ? " needs" : "s need"} fixing before saving.`, fieldErrors);
   }
 
-  const result = await saveGuideToDatabase(parsed.data, guideId, siteId);
+  const result = await saveGuideToDatabase(parsed.data, guideId, siteId, language);
   if (!result.ok) return failure(FAILURE_MESSAGES[result.reason]);
 
   // The guide's website shows them on its treks, About page and travel guides (Travel To Nepal on its regions too).

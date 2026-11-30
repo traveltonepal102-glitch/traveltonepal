@@ -1,6 +1,8 @@
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import type { TrailIconName } from "@/components/ui/trailIconPaths";
+import { localWords } from "@/lib/i18n/localWords";
 
+import { ABOUT_WORDS } from "../aboutWords";
 import { ABOUT_SECTIONS } from "../sections";
 import type { AboutContent } from "../types";
 
@@ -20,17 +22,18 @@ type PromisesSectionProps = Pick<AboutContent, "listen" | "honest" | "flexible" 
  * "What makes us different" (design: About, four value cards): the four beliefs' cards from Pages › About (listen,
  * honest, flexible, open mind), each shown when it has a title, with the rule they all rest on. Left out when none has one.
  */
-export const PromisesSection = ({ listen, honest, flexible, openMind, safetyLine }: PromisesSectionProps) => {
+export const PromisesSection = async ({ listen, honest, flexible, openMind, safetyLine }: PromisesSectionProps) => {
   const cards: PromiseCard[] = [listen, honest, flexible, openMind].map((belief) => belief.card).filter((card) => card.title);
   if (cards.length === 0) return null;
   const rule = [safetyLine.lead, safetyLine.text].filter(Boolean).join(" ");
+  const { promises: words } = await localWords(ABOUT_WORDS);
 
   return (
     <section id={ABOUT_SECTIONS.beliefs} aria-labelledby="beliefs-h" className="border-0 border-y border-solid border-line bg-snow py-[clamp(56px,8vw,96px)]">
       <div className="wrap flex flex-col gap-7">
         <div className="flex max-w-160 flex-col gap-3">
-          <p className="eyebrow">What makes us different</p>
-          <h2 id="beliefs-h">{cards.length === 4 ? "Four promises we keep on every trek" : "The promises we keep on every trek"}</h2>
+          <p className="eyebrow">{words.eyebrow}</p>
+          <h2 id="beliefs-h">{cards.length === 4 ? words.four : words.some}</h2>
           {rule && <p className="text-muted">{rule}</p>}
         </div>
         <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,250px),1fr))]">

@@ -2,7 +2,7 @@ import type { WebTrekGuideRow, WebTrekPageRow, WebTrekRow } from "@ttn/site-data
 import { describe, expect, it } from "vitest";
 
 import { toHomeGuideTeam } from "./homeTrekExtras";
-import { toHomeTrek } from "./homeTrekRows";
+import { toHomeTrek, toTrekCard } from "./homeTrekRows";
 
 const EMPTY_DOC = { type: "doc", content: [{ type: "paragraph" }] };
 
@@ -75,7 +75,7 @@ const page = {
   guide_ratio: "",
 } as unknown as WebTrekPageRow;
 
-const trek = (overrides: Partial<WebTrekPageRow> = {}, guides: readonly WebTrekGuideRow[] = []) => toHomeTrek({ summary, page: { ...page, ...overrides }, photos: [], guides }, "https://photos", "https://files");
+const trek = (overrides: Partial<WebTrekPageRow> = {}, guides: readonly WebTrekGuideRow[] = []) => toHomeTrek({ summary, page: { ...page, ...overrides }, photos: [], guides }, "https://photos", "https://files", "de");
 
 describe("the home page's main trek", () => {
   it("keeps the trek editor's order, only for sections this design has and that have content", () => {
@@ -115,7 +115,7 @@ describe("the home page's main trek", () => {
   });
 
   it("leaves the word region out of the local badge", () => {
-    expect(toHomeGuideTeam([{ id: "a", name: "A", role: "Guide", position: 1, badge: "local", home_village: "", home_district: "", quote: "", languages: [], other_certificates: [] } as unknown as WebTrekGuideRow], "Manaslu Region", "https://photos")[0]?.badge).toBe("aus der Region Manaslu");
+    expect(toHomeGuideTeam([{ id: "a", name: "A", role: "Guide", position: 1, badge: "local", home_village: "", home_district: "", quote: "", languages: [], other_certificates: [] } as unknown as WebTrekGuideRow], "Manaslu Region", "https://photos", "de")[0]?.badge).toBe("aus der Region Manaslu");
   });
 
   it("builds the route map from a My Maps id, else the place, and leaves it out with neither", () => {
@@ -172,5 +172,54 @@ describe("the home page's main trek", () => {
   it("has best months only with all twelve ratings", () => {
     expect(trek().months?.ratings).toHaveLength(12);
     expect(trek({ region_month_ratings: ["best"] }).months).toBeNull();
+  });
+});
+
+describe("a trek's card", () => {
+  const row = (slug: string, locale: "de" | "en", main_slug = slug) => ({ ...summary, slug, main_slug, locale, has_page: true, currency: "EUR", cover_id: null }) as unknown as WebTrekRow;
+
+  it("links to its page in its own language, the main trek to that language's home page", () => {
+    expect(toTrekCard(row("mardi-himal-trek", "de"), "https://photos", "manaslu-circuit-trek", "de")).toMatchObject({ href: "/mardi-himal-trek", mainSlug: "mardi-himal-trek", language: "de" });
+    expect(toTrekCard(row("mardi-himal-trek-en", "en", "mardi-himal-trek"), "https://photos", "manaslu-circuit-trek", "de")).toMatchObject({ href: "/en/mardi-himal-trek-en", mainSlug: "mardi-himal-trek" });
+    expect(toTrekCard(row("manaslu-circuit-trek", "de"), "https://photos", "manaslu-circuit-trek", "de").href).toBe("/");
+    expect(toTrekCard(row("manaslu-circuit-trek-en", "en", "manaslu-circuit-trek"), "https://photos", "manaslu-circuit-trek", "de").href).toBe("/en");
+  });
+
+  it("names the difficulty in the page's language", () => {
+    expect(toTrekCard(row("mardi-himal-trek", "de"), "https://photos", null, "de").difficulty).toBe("Anspruchsvoll");
+    expect(toTrekCard(row("mardi-himal-trek", "de"), "https://photos", null, "en").difficulty).toBe("Challenging");
+  });
+
+  it("writes an English page's facts the English way", () => {
+    const facts = toHomeTrek({ summary, page, photos: [], guides: [] }, "https://photos", "https://files", "en").facts;
+    expect(facts.map((fact) => fact.value)).toEqual(expect.arrayContaining(["13 days", "5,106 m"]));
+  });
+});
+
+describe("the main trek on an English page", () => {
+  const english = (overrides: Partial<WebTrekPageRow> = {}, guides: readonly WebTrekGuideRow[] = []) =>
+    toHomeTrek({ summary, page: { ...page, ...overrides }, photos: [], guides }, "https://photos", "https://files", "en");
+
+  it("labels the facts in English", () => {
+    expect(english({ distance_km: 160 }).facts.map((fact) => [fact.label, fact.value])).toEqual(
+      expect.arrayContaining([["Duration", "13 days"], ["Difficulty", "Challenging"], ["Highest point", "5,106 m"], ["Start and finish", "Kathmandu"], ["Distance", "160 km"], ["Stay", "Teahouses"]]),
+    );
+  });
+
+  it("falls back to English headings where the trek editor's are blank", () => {
+    const trek = english({ my_maps_id: "12OcfrtJkhJ8Z3YFw", know_topics: [{ title: "Season", icon: "route", body: doc("Go in spring."), note: "", photo: null }] });
+    expect(trek.intro.heading).toBe("About the Manaslu Circuit");
+    expect(trek.itinerary.heading).toBe("2-day day-by-day itinerary");
+    expect(trek.faq.heading).toBe("Questions about the Manaslu Circuit");
+    expect(trek.months?.heading).toBe("Best months for the Manaslu Circuit");
+    expect(trek.routeMap?.heading).toBe("Manaslu Circuit route map");
+    expect(trek.fieldGuide.heading).toBe("Manaslu Circuit Trek guide: best season, facilities and safety");
+    expect(trek.pricing.heading).toBe("Prices for your group");
+  });
+
+  it("writes the guides' badges and experience in English", () => {
+    const guide = { id: "a", name: "A", role: "Guide", position: 1, badge: "local", home_village: "", home_district: "", quote: "", languages: [], other_certificates: [], years_guiding: 12 } as unknown as WebTrekGuideRow;
+    expect(toHomeGuideTeam([guide], "Annapurna Region", "https://photos", "en")[0]).toMatchObject({ badge: "Annapurna local", experience: "12+ years guiding" });
+    expect(toHomeGuideTeam([{ ...guide, badge: "rescue" }], "Annapurna", "https://photos", "en")[0]?.badge).toBe("Rescue trained");
   });
 });

@@ -1,5 +1,6 @@
 "use server";
 
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { WEBSITE_CACHE_TAGS } from "@ttn/config/websiteCache";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -8,6 +9,9 @@ import { z } from "zod";
 import type { EditorSaveState } from "@/components/editor/types";
 import { requireAdmin } from "@/features/auth/lib/currentAdmin";
 import { checkCurrentSite } from "@/features/sites/lib/checkCurrentSite";
+import { checkEditorLanguage } from "@/features/sites/lib/editorLanguage";
+import { isTranslationFailure, translationFailureState } from "@/features/sites/lib/translationSaveErrors";
+import { readTranslationFields, TRANSLATION_FIELD_NAMES, translationFieldsSchema } from "@/features/sites/schemas/translationFieldsSchema";
 import type { FieldErrors } from "@/lib/forms/fieldErrors";
 import { toFieldErrors } from "@/lib/forms/fieldErrors";
 import { removeUnusedTrekFile } from "@/lib/storage/trekFiles";
@@ -26,30 +30,42 @@ const FAILURE_MESSAGES = {
   failed: "The trek couldn't be saved. Nothing was lost on this page: try Save again in a moment.",
 } as const;
 
+const fieldsFailure = (fieldErrors: FieldErrors) => {
+  const count = Object.keys(fieldErrors).length;
+  return failure(`${count} field${count === 1 ? " needs" : "s need"} fixing before saving.`, fieldErrors);
+};
+
 /**
- * Saves the trek editor. trekId null adds a trek to the website `siteId` and opens it; otherwise updates it (a trek
- * stays on its website). Both are bound by the page; the save is refused when "Working on" changed since, and
- * access is enforced by RLS.
+ * Saves the trek editor in `language` (the one it was opened in). trekId null adds a trek to the website `siteId` and
+ * opens it (always in the main language); otherwise updates it (a trek stays on its website). All three are bound by
+ * the page; the save is refused when "Working on" changed since or the website doesn't offer the language, and access
+ * is enforced by RLS. In an extra language the trek's address and "Published" switch in it are saved too.
  */
-export const saveTrek = async (siteId: string, trekId: string | null, _previous: EditorSaveState, formData: FormData): Promise<EditorSaveState> => {
+export const saveTrek = async (siteId: string, trekId: string | null, language: SiteLanguage, _previous: EditorSaveState, formData: FormData): Promise<EditorSaveState> => {
   await requireAdmin();
   if (trekId !== null && !z.uuid().safeParse(trekId).success) return failure(FAILURE_MESSAGES.not_found);
   const wrongSite = await checkCurrentSite(siteId);
   if (wrongSite) return wrongSite;
+  const editorLanguage = await checkEditorLanguage(siteId, language);
+  if (!editorLanguage || (trekId === null && editorLanguage.isExtra)) return failure(FAILURE_MESSAGES.failed);
 
   const parsed = trekSchema.safeParse(readTrekForm(formData));
-  if (!parsed.success) {
-    const fieldErrors = toFieldErrors(parsed.error);
-    const count = Object.keys(fieldErrors).length;
-    return failure(`${count} field${count === 1 ? " needs" : "s need"} fixing before saving.`, fieldErrors);
+  const translation = editorLanguage.isExtra ? translationFieldsSchema.safeParse(readTranslationFields(formData)) : null;
+  if (!parsed.success || translation?.success === false) {
+    const translationErrors = translation?.success === false ? toFieldErrors(translation.error) : {};
+    return fieldsFailure({
+      ...(parsed.success ? {} : toFieldErrors(parsed.error)),
+      ...(translationErrors.slug && { [TRANSLATION_FIELD_NAMES.slug]: translationErrors.slug }),
+    });
   }
 
   const previousFiles = trekId ? await getTrekFilePaths(trekId) : [];
-  const result = await saveTrekToDatabase(parsed.data, trekId, siteId);
+  const result = await saveTrekToDatabase(parsed.data, trekId, siteId, translation?.success ? { language, fields: translation.data } : undefined);
   if (!result.ok) {
     if (result.reason === "slug_taken") {
       return failure("That web address is already used.", { slug: "Another trek on this website uses this web address. Pick another." });
     }
+    if (isTranslationFailure(result.reason)) return translationFailureState(result.reason);
     return failure(FAILURE_MESSAGES[result.reason]);
   }
 
@@ -57,6 +73,7 @@ export const saveTrek = async (siteId: string, trekId: string | null, _previous:
   const kept = [parsed.data.pdfMapPath, parsed.data.gpxTrackPath];
   await Promise.all(previousFiles.filter((path) => !kept.includes(path)).map(removeUnusedTrekFile));
 
+  // Every language's pages read under the shared tag (each is cached per language), and a translation changes the others' hreflang links too.
   refreshSiteWebsite(siteId, [WEBSITE_CACHE_TAGS.treks]);
   revalidatePath(TREKS_PATH);
   revalidatePath(trekPath(result.trekId));

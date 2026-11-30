@@ -5,6 +5,8 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { EditorHeader } from "@/components/editor/EditorHeader";
+import { TranslationFields } from "@/components/editor/TranslationFields";
+import type { TranslationPanel } from "@/components/editor/TranslationFields";
 import { StatusSelect } from "@/components/editor/StatusSelect";
 import type { EditorSaveAction } from "@/components/editor/types";
 import { useEditorForm } from "@/components/editor/useEditorForm";
@@ -44,13 +46,17 @@ type ArticleEditorProps = {
   isJustAdded?: boolean;
   /** Extra buttons beside Save, e.g. "Delete" for a Super admin. */
   headerActions?: ReactNode;
+  /** The language tabs, for a website with several languages (EditorLanguageTabs). */
+  languageTabs?: ReactNode;
+  /** Opened in an extra language: its address and "Published" switch, above the sections. */
+  translation?: TranslationPanel;
 };
 
 /**
  * Add or edit a travel guide (design: Admin-article-editor): "Top of the page" and the article body on the
  * left, the settings on the right (below on phones). One form: Save sends everything, including the status.
  */
-export const ArticleEditor = ({ action, article, values, options, feedback = null, lastSaved, isJustAdded = false, headerActions }: ArticleEditorProps) => {
+export const ArticleEditor = ({ action, article, values, options, feedback = null, lastSaved, isJustAdded = false, headerActions, languageTabs, translation }: ArticleEditorProps) => {
   const form = useEditorForm<"article">({
     action,
     firstKey: "article",
@@ -101,7 +107,9 @@ export const ArticleEditor = ({ action, article, values, options, feedback = nul
         {headerActions}
         <StatusSelect options={ARTICLE_STATUSES} defaultValue={values.status} />
       </EditorHeader>
+      {languageTabs}
       {form.state.status === "error" && <FormAlert message={form.state.message} />}
+      {translation && <TranslationFields {...translation} errors={errors} />}
 
       <div className="grid items-start gap-5 desktop:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex min-w-0 flex-col gap-4">

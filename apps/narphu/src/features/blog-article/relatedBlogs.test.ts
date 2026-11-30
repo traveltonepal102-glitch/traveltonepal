@@ -4,9 +4,9 @@ import type { HomeGuide } from "@/features/home/types";
 
 import { pickRelatedBlogs } from "./relatedBlogs";
 
-const guide = (slug: string, topic = "x", regionSlugs: string[] = []): HomeGuide => ({ slug, title: slug, text: "", topic, tag: topic, meta: "", isFeatured: false, regionSlugs });
+const guide = (slug: string, topic = "x", regionSlugs: string[] = []): HomeGuide => ({ slug, href: `/${slug}`, mainSlug: slug, language: "en", title: slug, text: "", topic, tag: topic, meta: "", isFeatured: false, regionSlugs });
 const slugs = (list: readonly HomeGuide[]) => list.map((item) => item.slug);
-const blog = { slug: "me", topic: "t", regionSlugs: ["r"], relatedSlugs: [] as string[] };
+const blog = { mainSlug: "me", topic: "t", regionSlugs: ["r"], relatedSlugs: [] as string[] };
 
 describe("pickRelatedBlogs", () => {
   it("never picks the blog itself, and stops at the count", () => {

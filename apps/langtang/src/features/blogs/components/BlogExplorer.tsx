@@ -1,9 +1,11 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/useLanguage";
 import { blogsPagePath } from "@/lib/routes";
 
 import { EMPTY_BLOG_FILTERS, blogTopics, toBlogPage } from "../blogFiltering";
 import type { BlogFilters } from "../blogFiltering";
+import { BLOGS_WORDS } from "../blogsWords";
 import { useBlogFilters } from "../hooks/useBlogFilters";
 import type { BlogListItem } from "../types";
 import { BlogEmptyState } from "./BlogEmptyState";
@@ -12,15 +14,6 @@ import { BlogPostCard } from "./BlogPostCard";
 import { BlogTopics } from "./BlogTopics";
 
 const LIST_ID = "blog-list";
-
-const countWords = (total: number) => `${total} ${total === 1 ? "guide" : "guides"}`;
-
-/** "2 guides match “permit” in Planning", or how many there are and which page this is. */
-const statusLine = (total: number, q: string, topicLabel: string | undefined, page: number, pageCount: number) => {
-  const where = topicLabel ? ` in ${topicLabel}` : "";
-  if (q) return `${countWords(total)} ${total === 1 ? "matches" : "match"} “${q}”${where}`;
-  return `${countWords(total)}${where}${pageCount > 1 ? `, page ${page} of ${pageCount}` : ""}`;
-};
 
 type ViewProps = {
   guides: readonly BlogListItem[];
@@ -36,6 +29,8 @@ type ViewProps = {
  * the list in the browser only: its controls are buttons, so no address is offered that the server doesn't build.
  */
 const BlogExplorerView = ({ guides, listPage, filters, onChange }: ViewProps) => {
+  const language = useLanguage();
+  const words = BLOGS_WORDS[language];
   const topics = blogTopics(guides);
   const isNarrowed = Boolean(filters.q || filters.topic);
   const { items, page, pageCount, total, isFiltering } = toBlogPage(guides, isNarrowed ? filters : { ...EMPTY_BLOG_FILTERS, page: listPage });
@@ -50,9 +45,9 @@ const BlogExplorerView = ({ guides, listPage, filters, onChange }: ViewProps) =>
     <section id={LIST_ID} aria-labelledby="all-guides-h" className="border-0 border-y border-solid border-line bg-snow py-[clamp(48px,7vw,80px)]">
       <div className="wrap flex flex-col gap-6">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-          <h2 id="all-guides-h">{filters.q ? "Search results" : "All guides"}</h2>
+          <h2 id="all-guides-h">{filters.q ? words.searchResults : words.allGuides}</h2>
           <p role="status" className="text-sm text-muted">
-            {statusLine(total, filters.q, topicLabel, page, pageCount)}
+            {words.status({ total, q: filters.q, topic: topicLabel, page, pageCount })}
           </p>
         </div>
         {topics.length > 1 && <BlogTopics topics={topics} current={filters.topic} onChoose={onChange && ((topic) => onChange({ ...filters, topic, page: 1 }, "replace"))} />}
@@ -61,11 +56,11 @@ const BlogExplorerView = ({ guides, listPage, filters, onChange }: ViewProps) =>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((guide) => (
-              <BlogPostCard key={guide.slug} guide={guide} />
+              <BlogPostCard key={guide.slug} guide={guide} pageLanguage={language} />
             ))}
           </div>
         )}
-        {isNarrowed ? <BlogPagination page={page} pageCount={pageCount} onChoose={showPage} /> : <BlogPagination page={page} pageCount={pageCount} hrefFor={blogsPagePath} />}
+        {isNarrowed ? <BlogPagination page={page} pageCount={pageCount} onChoose={showPage} /> : <BlogPagination page={page} pageCount={pageCount} hrefFor={(number) => blogsPagePath(number, language)} />}
       </div>
     </section>
   );

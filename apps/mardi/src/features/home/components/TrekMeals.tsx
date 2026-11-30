@@ -1,6 +1,9 @@
-import { formatUsd } from "@/lib/format";
+import type { SiteCurrency } from "@ttn/config/siteLanguage";
+
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
 
 import type { HomePoint, HomeTrek } from "../types";
+import { SECTION_WORDS } from "../words/sectionWords";
 import { Accordion } from "./Accordion";
 import { SUBHEADING } from "./contentStyles";
 import { PointList } from "./PointList";
@@ -18,27 +21,25 @@ const TipList = ({ title, points }: { title: string; points: readonly HomePoint[
  * Meals under the cost breakdown, only what the trek editor typed: the daily food budget as a line, and the tips for
  * the trail and the teahouses in an accordion (in the HTML while closed).
  */
-export const TrekMeals = ({ meals: { budget, trailTips, teahouseNotes } }: { meals: NonNullable<HomeTrek["meals"]> }) => {
+export const TrekMeals = async ({ meals: { budget, trailTips, teahouseNotes }, currency }: { meals: NonNullable<HomeTrek["meals"]>; currency: SiteCurrency }) => {
   const hasTips = trailTips.length > 0 || teahouseNotes.length > 0;
   if (!budget && !hasTips) return null;
+  const words = SECTION_WORDS[await currentLanguage()].meals;
 
   return (
     <>
-      <h3 className={`${SUBHEADING} mt-5.5`}>Meals on the trek</h3>
+      <h3 className={`${SUBHEADING} mt-5.5`}>{words.title}</h3>
       {budget && (
         <p className="m-0 mt-2.5 rounded-[10px] bg-tint px-4 py-3 text-small [--text-measure:none]">
-          <strong className="font-bold text-night">Daily food budget:</strong> plan on about{" "}
-          <strong className="font-bold text-forest-deep">
-            {formatUsd(budget.min)}–{formatUsd(budget.max)} a day
-          </strong>{" "}
-          for three meals.
+          <strong className="font-bold text-night">{words.budget}</strong> {words.budgetBefore}{" "}
+          <strong className="font-bold text-forest-deep">{words.budgetAmount(budget.min, budget.max, currency)}</strong> {words.budgetAfter}
         </p>
       )}
       {hasTips && (
-        <Accordion title="Food on the trail and in the teahouses">
+        <Accordion title={words.tips}>
           <div className="flex flex-col gap-4">
-            <TipList title="On the trail" points={trailTips} />
-            <TipList title="In the teahouses" points={teahouseNotes} />
+            <TipList title={words.trailTips} points={trailTips} />
+            <TipList title={words.teahouseNotes} points={teahouseNotes} />
           </div>
         </Accordion>
       )}

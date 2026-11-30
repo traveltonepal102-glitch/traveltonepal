@@ -1,4 +1,5 @@
 import { getEmailUrl, getWhatsAppUrl } from "@ttn/config/contact";
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -8,49 +9,57 @@ import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { getHomeData } from "@/features/home/services/homeRepository";
 import type { HomeSectionKey } from "@/features/home/types";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
-import { ROUTES } from "@/lib/routes";
+import { routesOf } from "@/lib/routes";
+import type { SiteRoutes } from "@/lib/routes";
 import { SITE_NAME } from "@/lib/site";
+
+import { FOOTER_WORDS } from "./footerWords";
 
 /** A link; one with `section` jumps to that part of the home page, so it is shown only while the main trek has that part. */
 type FooterLink = { label: string; href: string; section?: HomeSectionKey };
 
-const COLUMNS: { title: string; links: FooterLink[] }[] = [
+type FooterWords = (typeof FOOTER_WORDS)[SiteLanguage];
+
+/** The footer's columns, at the page language's addresses and in its words. */
+const columnsOf = (routes: SiteRoutes, words: FooterWords): { title: string; links: FooterLink[] }[] => [
   {
-    title: "The trek",
+    title: words.theTrek,
     links: [
-      { label: "Itinerary", href: "/#itinerary", section: "itinerary" },
-      { label: "Prices", href: "/#pricing", section: "pricing" },
-      { label: "What's included", href: "/#inclusions", section: "inclusions" },
-      { label: "Questions", href: "/#faq", section: "faq" },
+      { label: words.itinerary, href: `${routes.home}#itinerary`, section: "itinerary" },
+      { label: words.prices, href: `${routes.home}#pricing`, section: "pricing" },
+      { label: words.inclusions, href: `${routes.home}#inclusions`, section: "inclusions" },
+      { label: words.questions, href: `${routes.home}#faq`, section: "faq" },
     ],
   },
   {
-    title: "Company",
+    title: words.company,
     links: [
-      { label: "About us", href: ROUTES.about },
-      { label: "Contact", href: ROUTES.contact },
-      { label: "Blogs", href: ROUTES.blogs },
-      { label: "Reviews", href: "/#reviews", section: "reviews" },
+      { label: words.about, href: routes.about },
+      { label: words.contact, href: routes.contact },
+      { label: words.blogs, href: routes.blogs },
+      { label: words.reviews, href: `${routes.home}#reviews`, section: "reviews" },
     ],
   },
   {
-    title: "Useful links",
+    title: words.usefulLinks,
     links: [
-      { label: "Terms", href: ROUTES.terms },
-      { label: "Privacy", href: ROUTES.privacy },
-      { label: "Impressum", href: ROUTES.impressum },
-      { label: "Cookie settings", href: ROUTES.cookies },
+      { label: words.terms, href: routes.terms },
+      { label: words.privacy, href: routes.privacy },
+      { label: words.impressum, href: routes.impressum },
+      { label: words.cookies, href: routes.cookies },
     ],
   },
 ];
 
 /** The footer: the website's details (those filled in), its links, and the way to ask. */
 export const SiteFooter = async () => {
-  const [{ officeAddress, officeHours, legalName, licence, panNumber, social, year }, { trek, reviews }] = await Promise.all([getSiteSettings(), getHomeData()]);
+  const { language, trek, reviews } = await getHomeData();
+  const { officeAddress, officeHours, legalName, licence, panNumber, social, year } = await getSiteSettings(language);
+  const words = FOOTER_WORDS[language];
   // The reviews part is also left out while there are no reviews to show.
   const hasSection = (section: HomeSectionKey) => Boolean(trek?.sections.includes(section)) && (section !== "reviews" || reviews.length > 0);
-  const columns = COLUMNS.map((column) => ({ ...column, links: column.links.filter((link) => !link.section || hasSection(link.section)) })).filter((column) => column.links.length > 0);
-  const legalLine = [`© ${year} ${SITE_NAME}`, legalName, licence && `Licence ${licence}`, panNumber && `PAN ${panNumber}`].filter(Boolean).join(" · ");
+  const columns = columnsOf(routesOf(language), words).map((column) => ({ ...column, links: column.links.filter((link) => !link.section || hasSection(link.section)) })).filter((column) => column.links.length > 0);
+  const legalLine = [`© ${year} ${SITE_NAME}`, legalName, licence && words.licence(licence), panNumber && words.pan(panNumber)].filter(Boolean).join(" · ");
 
   return (
     <footer className="bg-forest-deep text-[15px] leading-6 text-on-forest-muted print:hidden">
@@ -58,7 +67,7 @@ export const SiteFooter = async () => {
         <div className="flex flex-wrap gap-10">
           <div className="flex flex-[1_1_260px] flex-col gap-3.5">
             <Image src="/brand/logo-footer.png" alt={SITE_NAME} width={1999} height={1884} sizes="150px" className="h-auto w-37.5" />
-            <p>Private treks in the Manaslu Conservation Area, on the day you choose and at your own pace.</p>
+            <p>{words.tagline}</p>
             {officeAddress && (
               <p className="flex items-start gap-2">
                 <TrailIcon name="pin" className="mt-0.75 text-saffron" />
@@ -83,14 +92,14 @@ export const SiteFooter = async () => {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3.5 rounded-[14px] bg-white/6 px-6 py-5">
-          <span className="font-display text-[22px] leading-7 font-semibold text-snow">Questions about your trek?</span>
+          <span className="font-display text-[22px] leading-7 font-semibold text-snow">{words.askTitle}</span>
           <span className="flex flex-wrap gap-3">
             <a href={getWhatsAppUrl()} rel="nofollow" className={`${whatsAppButton} min-h-11 rounded-full`}>
               <WhatsAppLogo />
               WhatsApp
             </a>
             <a href={getEmailUrl()} rel="nofollow" className={`${outlineOnDarkButton} min-h-11 rounded-full`}>
-              Email
+              {words.email}
             </a>
           </span>
         </div>

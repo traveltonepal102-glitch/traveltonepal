@@ -21,6 +21,9 @@ describe("group sizes", () => {
     expect(groupRanges([{ label: "bis 4" }, { label: "ab 5" }])).toEqual([{ min: 1, max: 4 }, { min: 5, max: 20 }]);
     expect(groupRanges([{ label: "2 to 4 people" }])).toEqual([{ min: 2, max: 4 }]);
     expect(groupRanges([{ label: "Up to 4" }, { label: "5+" }])).toEqual([{ min: 1, max: 4 }, { min: 5, max: 20 }]);
+    expect(groupRanges([{ label: "up to 3" }, { label: "from 4" }])).toEqual([{ min: 1, max: 3 }, { min: 4, max: 20 }]);
+    expect(groupRanges([{ label: "1 person" }, { label: "2 to 4" }, { label: "from 5" }])).toEqual([{ min: 1, max: 1 }, { min: 2, max: 4 }, { min: 5, max: 20 }]);
+    expect(groupRanges([{ label: "from 2 to 4 people" }])).toEqual([{ min: 2, max: 4 }]);
   });
 
   it("says nothing when the next group isn't cheaper", () => {
@@ -51,5 +54,7 @@ describe("group sizes", () => {
   it("counts travellers in words", () => {
     expect(travellersText(1)).toBe("1 Person");
     expect(travellersText(3)).toBe("3 Personen");
+    expect(travellersText(1, "en")).toBe("1 person");
+    expect(travellersText(3, "en")).toBe("3 people");
   });
 });

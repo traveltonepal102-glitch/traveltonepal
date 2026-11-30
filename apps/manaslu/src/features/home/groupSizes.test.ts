@@ -46,7 +46,14 @@ describe("group sizes", () => {
   });
 
   it("counts travellers in words", () => {
-    expect(travellersText(1)).toBe("1 traveller");
-    expect(travellersText(3)).toBe("3 travellers");
+    expect(travellersText(1, "en")).toBe("1 traveller");
+    expect(travellersText(3, "en")).toBe("3 travellers");
+    expect(travellersText(1, "de")).toBe("1 Reisender");
+    expect(travellersText(3, "de")).toBe("3 Reisende");
+  });
+
+  it("reads group sizes typed in German", () => {
+    expect(groupRanges([{ label: "1 Person" }, { label: "2 bis 4 Personen" }, { label: "ab 5 Personen" }])).toEqual([{ min: 1, max: 1 }, { min: 2, max: 4 }, { min: 5, max: 20 }]);
+    expect(groupRanges([{ label: "bis zu 3" }])).toEqual([{ min: 1, max: 3 }]);
   });
 });

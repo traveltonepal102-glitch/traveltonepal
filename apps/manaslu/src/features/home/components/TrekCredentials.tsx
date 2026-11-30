@@ -4,22 +4,27 @@ import { SectionHeading } from "@/components/shared/SectionHeading";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
+
+import { TREK_PAGE_WORDS } from "../words/trekPageWords";
 
 /** Registration, licences and memberships from Site settings, with the certificate. Only what is typed in; nothing typed, no section. */
 export const TrekCredentials = async () => {
-  const { tourismRegistration, licence, panNumber, memberships, foundedYear, certificate } = await getSiteSettings();
+  const language = await currentLanguage();
+  const { tourismRegistration, licence, panNumber, memberships, foundedYear, certificate } = await getSiteSettings(language);
+  const words = TREK_PAGE_WORDS[language].credentials;
   const facts = [
-    { label: "Tourism registration", value: tourismRegistration },
-    { label: "Tourism licence", value: licence },
-    { label: "Tax number (PAN)", value: panNumber },
-    { label: "Memberships", value: memberships.join(" · ") },
-    { label: "Founded", value: foundedYear ? String(foundedYear) : "" },
+    { label: words.registration, value: tourismRegistration },
+    { label: words.licence, value: licence },
+    { label: words.pan, value: panNumber },
+    { label: words.memberships, value: memberships.join(" · ") },
+    { label: words.founded, value: foundedYear ? String(foundedYear) : "" },
   ].filter((fact) => fact.value);
   if (facts.length === 0 && !certificate) return null;
 
   return (
     <section aria-labelledby="credentials-h" id="credentials" className="flex flex-col gap-5">
-      <SectionHeading id="credentials-h" eyebrow="Official verification" title="Licences and registration" />
+      <SectionHeading id="credentials-h" eyebrow={words.eyebrow} title={words.title} />
       {facts.length > 0 && (
         <dl className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
           {facts.map((fact) => (
@@ -36,11 +41,11 @@ export const TrekCredentials = async () => {
             <span className="relative h-16 w-20 flex-none overflow-hidden rounded-[10px] bg-forest-tint">
               <SiteImage image={{ ...certificate, alt: "" }} sizes="80px" className="object-cover" />
             </span>
-            <strong className="font-semibold text-ink">Registration certificate</strong>
+            <strong className="font-semibold text-ink">{words.certificate}</strong>
           </div>
           <a href={imageFileUrl(certificate, 2000)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 font-semibold">
             <TrailIcon name="doc" />
-            View the certificate
+            {words.viewCertificate}
           </a>
         </div>
       )}

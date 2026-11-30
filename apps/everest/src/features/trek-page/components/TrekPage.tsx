@@ -5,14 +5,16 @@ import { HomeGuides } from "@/features/home/components/HomeGuides";
 import { OtherTreks } from "@/features/home/components/OtherTreks";
 import { TrekPageBody } from "@/features/home/components/TrekPageBody";
 import { TrekTop } from "@/features/home/components/TrekTop";
-import { ROUTES } from "@/lib/routes";
+import { routesOf } from "@/lib/routes";
 
 import { trekPageJsonLd } from "../seo";
+import { TREK_PAGE_WORDS } from "../trekPageWords";
 import type { TrekPageData } from "../types";
 
 /** One of the website's other treks at full length: the same layout as the home page's main trek, under the trek's own top and its breadcrumbs. */
 export const TrekPage = ({ data }: { data: TrekPageData }) => {
-  const { top, trek, card, others, reviews, rating, company, adventures, guides } = data;
+  const { language, top, trek, card, others, reviews, rating, company, adventures, guides } = data;
+  const words = TREK_PAGE_WORDS[language];
   const hasReviews = trek.sections.includes("reviews") && reviews.length > 0;
 
   return (
@@ -23,11 +25,11 @@ export const TrekPage = ({ data }: { data: TrekPageData }) => {
         company={company}
         reviews={reviews}
         rating={rating}
-        top={<TrekTop top={top} trek={trek} rating={rating} hasReviews={hasReviews} before={<Breadcrumbs items={[{ label: "Startseite", href: ROUTES.home }, { label: trek.name }]} />} />}
+        top={<TrekTop top={top} trek={trek} rating={rating} hasReviews={hasReviews} before={<Breadcrumbs items={[{ label: words.home, href: routesOf(language).home }, { label: trek.name }]} />} />}
       >
-        <OtherTreks current={card} treks={others} eyebrow="Mehr entdecken" title="Weitere Treks in der Everest-Region" />
+        <OtherTreks current={card} treks={others} language={language} eyebrow={words.othersEyebrow} title={words.othersTitle} />
         <HomeAdventures section={adventures} />
-        <HomeGuides guides={guides} />
+        <HomeGuides guides={guides} language={language} />
       </TrekPageBody>
     </main>
   );

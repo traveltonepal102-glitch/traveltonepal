@@ -1,4 +1,5 @@
 import "server-only";
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { z } from "zod";
 
 import { PHOTO_COLUMNS, toPhoto } from "@/features/photos/services/photosRepository";
@@ -22,14 +23,18 @@ const AUTHOR_COLUMNS = `*,
 /** Stored languages as the form knows them (the database checks the same values). */
 const writesInSchema = z.array(z.enum(AUTHOR_LANGUAGE_VALUES)).catch(["en"]);
 
-/** The website's authors (each website has its own) with their English text (the list sorts them by the name shown, see filterAuthors). */
-export const listAuthors = async (siteId: string): Promise<Author[]> => {
-  const [supabase, locale] = await Promise.all([createSupabaseServerClient(), contentLocaleOf(siteId)]);
-  const { data, error } = await supabase.from("authors").select(AUTHOR_COLUMNS).eq("site_id", siteId).eq("author_translations.locale", locale);
+/**
+ * The website's authors (each website has its own) with their text in `language` (default: the website's main one;
+ * text not translated yet comes from the main language). The list sorts them by the name shown, see filterAuthors.
+ */
+export const listAuthors = async (siteId: string, language?: SiteLanguage): Promise<Author[]> => {
+  const [supabase, mainLanguage] = await Promise.all([createSupabaseServerClient(), contentLocaleOf(siteId)]);
+  const locale = language ?? mainLanguage;
+  const { data, error } = await supabase.from("authors").select(AUTHOR_COLUMNS).eq("site_id", siteId).in("author_translations.locale", [...new Set([mainLanguage, locale])]);
   if (error) throw new Error(`Could not load authors: ${error.message}`);
 
   return data.map((row): Author => {
-      const [text] = row.author_translations;
+      const text = row.author_translations.find((item) => item.locale === locale) ?? row.author_translations.find((item) => item.locale === mainLanguage);
       return {
         id: row.id,
         updatedAt: row.updated_at,
@@ -57,8 +62,9 @@ export type SaveAuthorResult =
  * Adds (authorId null) an author to the website `siteId`, or updates one (they stay on their website), with their English
  * text in one transaction (save_author). A trekking guide of another website fails as "missing_link".
  */
-export const saveAuthor = async (values: AuthorFormValues, authorId: string | null, siteId: string): Promise<SaveAuthorResult> => {
-  const [supabase, locale] = await Promise.all([createSupabaseServerClient(), contentLocaleOf(siteId)]);
+export const saveAuthor = async (values: AuthorFormValues, authorId: string | null, siteId: string, language?: SiteLanguage): Promise<SaveAuthorResult> => {
+  const [supabase, mainLanguage] = await Promise.all([createSupabaseServerClient(), contentLocaleOf(siteId)]);
+  const locale = language ?? mainLanguage;
   const { data, error } = await supabase.rpc("save_author", {
     p_author_id: authorId,
     p_locale: locale,

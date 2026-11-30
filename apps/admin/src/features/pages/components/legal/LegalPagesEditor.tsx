@@ -11,12 +11,13 @@ import { legalReadiness } from "../../lib/pageReadiness";
 import { LEGAL_SECTIONS, legalSectionErrors } from "../../sections";
 import type { LegalPagesValues } from "../../types";
 import { PageEditorForm } from "../PageEditorForm";
+import type { PageLanguageProps } from "../PageEditorForm";
 import { LegalPageCard } from "./LegalPageCard";
 import { LegalTextEditor } from "./LegalTextEditor";
 import { pageWebsitePath } from "../../lib/pageWebsitePath";
 import type { PageSite } from "../../lib/pageWebsitePath";
 
-type LegalPagesEditorProps = {
+type LegalPagesEditorProps = PageLanguageProps & {
   action: EditorSaveAction;
   values: LegalPagesValues;
   /** The page open first, e.g. from the Pages list's row. */
@@ -32,8 +33,10 @@ const FIXED_NOTE = "The layout, the “On this page” list and “Download as P
 const pathOf = (slug: LegalPageSlug, site: PageSite) => pageWebsitePath(slug, LEGAL_PAGES.find((page) => page.slug === slug)?.websitePath ?? "/", site);
 
 /** Pages › Legal pages (design: Admin-pages, "Legal pages"): Terms, Privacy, Impressum and Cookie settings, one form. */
-export const LegalPagesEditor = ({ action, values, initialPage, websiteUrl, site, lastSaved }: LegalPagesEditorProps) => (
+export const LegalPagesEditor = ({ action, values, initialPage, websiteUrl, site, lastSaved, languageTabs, translation }: LegalPagesEditorProps) => (
   <PageEditorForm
+    languageTabs={languageTabs}
+    translation={translation}
     action={action}
     title="Legal pages"
     lastSaved={lastSaved}

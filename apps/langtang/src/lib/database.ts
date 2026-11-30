@@ -18,5 +18,3 @@ export const CACHE_TAGS = WEBSITE_CACHE_TAGS;
  */
 export const DATABASE_CACHE_LIFE = "max";
 
-/** The language this website shows. */
-export const WEBSITE_LOCALE = "en";

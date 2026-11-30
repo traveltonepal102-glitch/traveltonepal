@@ -4,8 +4,13 @@ import { blogsJsonLd, blogsListPageCount, blogsPageTitle } from "./seo";
 import type { BlogsPageData } from "./types";
 
 const data = {
+  language: "en",
   top: { seo: { title: "Blogs", description: "All of them" }, dates: { published: "2026-10-26", modified: "2026-11-01" } },
-  guides: [{ slug: "first", title: "First" }, { slug: "second", title: "Second" }, { slug: "third", title: "Third" }],
+  guides: [
+    { slug: "first", href: "/first", title: "First" },
+    { slug: "second", href: "/second", title: "Second" },
+    { slug: "third", href: "/third", title: "Third" },
+  ],
 } as unknown as BlogsPageData;
 
 describe("blogsJsonLd", () => {
@@ -44,7 +49,21 @@ describe("the 'Start here' blog", () => {
 
 describe("blogsPageTitle", () => {
   it("adds the page number after the first page", () => {
-    expect(blogsPageTitle("Blogs", 1)).toBe("Blogs");
-    expect(blogsPageTitle("Blogs", 3)).toBe("Blogs (page 3)");
+    expect(blogsPageTitle("Blogs", 1, "en")).toBe("Blogs");
+    expect(blogsPageTitle("Blogs", 3, "en")).toBe("Blogs (page 3)");
+  });
+
+  it("numbers a German page the German way", () => {
+    expect(blogsPageTitle("Blog", 1, "de")).toBe("Blog");
+    expect(blogsPageTitle("Blog", 2, "de")).toBe("Blog (Seite 2)");
+  });
+});
+
+describe("the German list", () => {
+  it("names the page and its breadcrumb in German, at the German addresses", () => {
+    const german = { ...data, language: "de", top: { ...data.top, seo: { title: "Blog", description: "Alle" } } } as BlogsPageData;
+    const [page, breadcrumb] = blogsJsonLd(german, 2, 2)["@graph"];
+    expect(JSON.stringify(page)).toMatch(/"url":"[^"]*\/de\/blog\/seite\/2","name":"Blog \(Seite 2\)"/);
+    expect(JSON.stringify(breadcrumb)).toMatch(/"name":"Startseite","item":"[^"]*\/de".*"name":"Blog","item":"[^"]*\/de\/blog"/);
   });
 });

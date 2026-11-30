@@ -1,8 +1,10 @@
 import { ArrowLink } from "@/components/shared/ArrowLink";
 import { SiteImage } from "@/components/ui/SiteImage";
 import type { TeamMember } from "@/features/about/types";
-import { ROUTES } from "@/lib/routes";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
+import { routesOf } from "@/lib/routes";
 
+import { SECTION_WORDS } from "../words/sectionWords";
 import { TEAM_ID } from "./sectionIds";
 import { TripHeading } from "./TripHeading";
 
@@ -10,13 +12,15 @@ import { TripHeading } from "./TripHeading";
  * "The people behind Trek Langtang" (design: Home, our team, the last card): the office team from People (shown on
  * About), each with their photo, role and where they work, and the way to the whole team on About us. Hidden while empty.
  */
-export const TeamCard = ({ team }: { team: readonly TeamMember[] }) => {
+export const TeamCard = async ({ team }: { team: readonly TeamMember[] }) => {
   if (team.length === 0) return null;
+  const language = await currentLanguage();
+  const words = SECTION_WORDS[language].team;
 
   return (
     <section aria-labelledby="team-h" id={TEAM_ID} className="card flex flex-col gap-4">
-      <TripHeading id="team-h" eyebrow="Our team" title="The people behind Trek Langtang">
-        <p className="mt-2 text-[15px] text-muted">We keep the team small on purpose: no call centre. The people below answer your messages and plan your trek.</p>
+      <TripHeading id="team-h" eyebrow={words.eyebrow} title={words.title}>
+        <p className="mt-2 text-[15px] text-muted">{words.text}</p>
       </TripHeading>
       <ul className="m-0 grid list-none grid-cols-3 gap-4 p-0 max-[799px]:grid-cols-2 max-[479px]:grid-cols-1">
         {team.map((person) => (
@@ -32,8 +36,8 @@ export const TeamCard = ({ team }: { team: readonly TeamMember[] }) => {
           </li>
         ))}
       </ul>
-      <ArrowLink href={ROUTES.about} className="self-start">
-        Meet the whole team and our guides
+      <ArrowLink href={routesOf(language).about} className="self-start">
+        {words.link}
       </ArrowLink>
     </section>
   );

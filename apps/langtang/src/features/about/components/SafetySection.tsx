@@ -2,6 +2,9 @@ import type { SiteImageSource } from "@ttn/site-data/images";
 
 import { SiteImage } from "@/components/ui/SiteImage";
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { localWords } from "@/lib/i18n/localWords";
+
+import { ABOUT_WORDS } from "../aboutWords";
 
 import { ABOUT_SECTIONS } from "../sections";
 import type { AboutContent } from "../types";
@@ -12,14 +15,15 @@ type SafetySectionProps = { safety: AboutContent["safety"]; photo?: SiteImageSou
  * The fur band (design: About, "We protect what we walk through"): the safety band of Pages › About, its eyebrow,
  * heading and facts as a checked list, beside a village photo from the page. Left out while it has no facts.
  */
-export const SafetySection = ({ safety, photo }: SafetySectionProps) => {
+export const SafetySection = async ({ safety, photo }: SafetySectionProps) => {
   if (safety.facts.length === 0) return null;
+  const { safety: words } = await localWords(ABOUT_WORDS);
   return (
     <section id={ABOUT_SECTIONS.safety} aria-labelledby="safety-h" className="bg-fur py-[clamp(56px,8vw,96px)]">
       <div className="wrap flex flex-wrap items-center gap-10">
         <div className="flex flex-[1_1_420px] flex-col gap-4">
-          <p className="eyebrow text-mahogany!">{safety.eyebrow || "Safety first"}</p>
-          <h2 id="safety-h">{safety.heading || "How we keep you safe on the trail"}</h2>
+          <p className="eyebrow text-mahogany!">{safety.eyebrow || words.eyebrow}</p>
+          <h2 id="safety-h">{safety.heading || words.heading}</h2>
           <ul className="m-0 flex list-none flex-col gap-3.5 p-0">
             {safety.facts.map((fact) => (
               <li key={fact.title} className="flex items-start gap-3.5">

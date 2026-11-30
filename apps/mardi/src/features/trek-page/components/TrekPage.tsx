@@ -6,9 +6,10 @@ import { OtherTreks } from "@/features/home/components/OtherTreks";
 import { TrekPageBody } from "@/features/home/components/TrekPageBody";
 import { WhyBookWithUs } from "@/features/home/components/WhyBookWithUs";
 import { showsWhyBook } from "@/features/home/trekPageSections";
-import { ROUTES } from "@/lib/routes";
+import { routesOf } from "@/lib/routes";
 
 import { trekPageJsonLd } from "../seo";
+import { TREK_PAGE_WORDS } from "../trekPageWords";
 import type { TrekPageData } from "../types";
 
 /**
@@ -16,7 +17,7 @@ import type { TrekPageData } from "../types";
  * (Home › the trek: the website has no list of treks to put between them) with its cover as the mosaic's large photo.
  */
 export const TrekPage = ({ data }: { data: TrekPageData }) => {
-  const { top, trek, card, others, reviews, rating, company, adventures, guides } = data;
+  const { language, top, trek, card, others, reviews, rating, company, adventures, guides } = data;
 
   return (
     <main id="main">
@@ -28,7 +29,7 @@ export const TrekPage = ({ data }: { data: TrekPageData }) => {
         rating={rating}
         top={top}
         mainPhoto={trek.photos[0]}
-        before={<Breadcrumbs items={[{ label: "Home", href: ROUTES.home }, { label: trek.name }]} />}
+        before={<Breadcrumbs items={[{ label: TREK_PAGE_WORDS[language].home, href: routesOf(language).home }, { label: trek.name }]} />}
       >
         <OtherTreks current={card} treks={others} />
         <HomeAdventures section={adventures} />

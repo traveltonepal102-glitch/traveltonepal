@@ -4,6 +4,8 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { EditorHeader } from "@/components/editor/EditorHeader";
+import { TranslationFields } from "@/components/editor/TranslationFields";
+import type { TranslationPanel } from "@/components/editor/TranslationFields";
 import { EditorSectionHeading } from "@/components/editor/EditorSectionHeading";
 import { EditorSectionLinks } from "@/components/editor/EditorSectionLinks";
 import { EditorSectionNav } from "@/components/editor/EditorSectionNav";
@@ -50,13 +52,17 @@ type TrekEditorProps = {
   isJustCopied?: boolean;
   /** Extra buttons beside Save, e.g. "Delete" for a Super admin. */
   headerActions?: ReactNode;
+  /** The language tabs, for a website with several languages (EditorLanguageTabs). */
+  languageTabs?: ReactNode;
+  /** Opened in an extra language: its address and "Published" switch, above the sections. */
+  translation?: TranslationPanel;
 };
 
 /**
  * Add or edit a trek (design: Admin-trek-editor). All sections are one form: switching sections keeps what
  * you typed, and Save sends everything, including the status. Nothing is saved until Save.
  */
-export const TrekEditor = ({ action, values, photos, trekId, topicPhotos, regions, similarOptions, guideOptions, blogOptions = null, hasIntroPhoto = false, regionId, isNew, trekFileUrls, lastSaved, isJustAdded = false, isJustCopied = false, headerActions }: TrekEditorProps) => {
+export const TrekEditor = ({ action, values, photos, trekId, topicPhotos, regions, similarOptions, guideOptions, blogOptions = null, hasIntroPhoto = false, regionId, isNew, trekFileUrls, lastSaved, isJustAdded = false, isJustCopied = false, headerActions, languageTabs, translation }: TrekEditorProps) => {
   const { currency } = useSiteCurrency();
   // A copy keeps Travel To Nepal's numbers, which are US dollars: a website in another currency needs its own prices.
   const copiedLabel =
@@ -95,7 +101,9 @@ export const TrekEditor = ({ action, values, photos, trekId, topicPhotos, region
         {headerActions}
         <TrekStatusSelect defaultValue={values.status} />
       </EditorHeader>
+      {languageTabs}
       {form.state.status === "error" && <FormAlert message={form.state.message} />}
+      {translation && <TranslationFields {...translation} errors={errors} />}
 
       <div className="grid items-start gap-6 desktop:grid-cols-[260px_minmax(0,1fr)]">
         <EditorSectionNav

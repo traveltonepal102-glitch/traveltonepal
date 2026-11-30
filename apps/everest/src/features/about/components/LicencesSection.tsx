@@ -5,21 +5,17 @@ import Link from "next/link";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
-import { ROUTES } from "@/lib/routes";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
+import { routesOf } from "@/lib/routes";
 
+import { ABOUT_WORDS } from "../aboutWords";
 import { ABOUT_SECTIONS } from "../sections";
 
-const LEGAL_LINKS = [
-  { label: "Impressum", href: ROUTES.impressum },
-  { label: "AGB", href: ROUTES.terms },
-  { label: "Datenschutzerklärung", href: ROUTES.privacy },
-];
-
-type CertificateProps = { image: SiteImageSource; title: string };
+type CertificateProps = { image: SiteImageSource; title: string; openLabel: string };
 
 /** A scan that opens full size in a new tab. */
-const Certificate = ({ image, title }: CertificateProps) => (
-  <a href={imageFileUrl(image, 2000)} target="_blank" rel="noopener noreferrer" aria-label={`${title} öffnen (neuer Tab)`} className="flex flex-col gap-2 text-[15px] leading-5.5 font-semibold text-ink no-underline">
+const Certificate = ({ image, title, openLabel }: CertificateProps) => (
+  <a href={imageFileUrl(image, 2000)} target="_blank" rel="noopener noreferrer" aria-label={openLabel} className="flex flex-col gap-2 text-[15px] leading-5.5 font-semibold text-ink no-underline">
     <span className="relative block h-48 cursor-zoom-in overflow-hidden rounded-[10px] border border-solid border-line bg-ice">
       <span className="absolute inset-2">
         <SiteImage image={image} sizes="(min-width: 1024px) 240px, 50vw" className="object-contain" />
@@ -31,25 +27,34 @@ const Certificate = ({ image, title }: CertificateProps) => (
 
 /** Licences from Site settings: the numbers, the scans and the legal pages. Blank ones are left out, and with nothing typed so is the section. */
 export const LicencesSection = async ({ heading }: { heading: { title: string; text: string } }) => {
-  const { legalName, tourismRegistration, licence, panNumber, staffInsurer, memberships, certificate, panCertificate } = await getSiteSettings();
+  const language = await currentLanguage();
+  const { legalName, tourismRegistration, licence, panNumber, staffInsurer, memberships, certificate, panCertificate } = await getSiteSettings(language);
+  const words = ABOUT_WORDS[language].licences;
+  const routes = routesOf(language);
   const fields = [
-    { label: "Unternehmen", value: legalName },
-    { label: "Registrierung bei der Tourismusbehörde", value: tourismRegistration },
-    { label: "Tourismuslizenz", value: licence },
-    { label: "Steuernummer (PAN)", value: panNumber },
-    { label: "Versicherung der Mitarbeiter", value: staffInsurer },
-    { label: "Mitgliedschaften", value: memberships.join(", ") },
+    { label: words.company, value: legalName },
+    { label: words.registration, value: tourismRegistration },
+    { label: words.licence, value: licence },
+    { label: words.pan, value: panNumber },
+    { label: words.insurance, value: staffInsurer },
+    { label: words.memberships, value: memberships.join(", ") },
   ].filter((field) => field.value);
-  const certificates: CertificateProps[] = [
-    ...(certificate ? [{ image: certificate, title: "Lizenz als Trekkingagentur" }] : []),
-    ...(panCertificate ? [{ image: panCertificate, title: "PAN-Bescheinigung" }] : []),
+  const scans = [
+    ...(certificate ? [{ image: certificate, title: words.agencyLicence }] : []),
+    ...(panCertificate ? [{ image: panCertificate, title: words.panCertificate }] : []),
+  ];
+  const certificates: CertificateProps[] = scans.map((scan) => ({ ...scan, openLabel: words.open(scan.title) }));
+  const legalLinks = [
+    { label: words.impressum, href: routes.impressum },
+    { label: words.terms, href: routes.terms },
+    { label: words.privacy, href: routes.privacy },
   ];
   if (fields.length === 0 && certificates.length === 0) return null;
 
   return (
     <section id={ABOUT_SECTIONS.licences} aria-labelledby="licences-h" className="wrap flex flex-col gap-8 py-14 md:py-18">
-      <SectionHeading id="licences-h" title={heading.title || "Registriert, lizenziert und versichert"}>
-        <p className="max-w-[72ch]">{heading.text || "Jede der folgenden Nummern kannst du bei der Tourismusbehörde Nepal (Department of Tourism) überprüfen."}</p>
+      <SectionHeading id="licences-h" title={heading.title || words.heading}>
+        <p className="max-w-[72ch]">{heading.text || words.text}</p>
       </SectionHeading>
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-4 rounded-2xl border border-solid border-line bg-snow p-6 shadow-card md:p-8">
@@ -62,7 +67,7 @@ export const LicencesSection = async ({ heading }: { heading: { title: string; t
             ))}
           </dl>
           <ul className="flex flex-wrap gap-x-5 gap-y-1 border-0 border-t border-solid border-line pt-4 text-[15px] font-semibold">
-            {LEGAL_LINKS.map((link) => (
+            {legalLinks.map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className="inline-flex min-h-6 items-center underline underline-offset-2">
                   {link.label}

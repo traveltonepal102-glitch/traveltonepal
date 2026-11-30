@@ -8,6 +8,7 @@ const BASE = "https://photos.example/photos";
 
 const ROW: WebSitePageRow = {
   slug: "about",
+  locale: "en",
   eyebrow: " About Travel To Nepal ",
   heading: "Private treks in Nepal",
   intro: "We are a licensed trekking company.",
@@ -148,6 +149,7 @@ describe("toAboutPage", () => {
 
 const member = (overrides: Partial<WebAboutTeamRow>): WebAboutTeamRow => ({
   team_group: "guides",
+  locale: "en",
   id: "id",
   name: "Name",
   role: "Guide",

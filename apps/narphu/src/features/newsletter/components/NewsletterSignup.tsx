@@ -4,12 +4,14 @@ import type { FormEvent } from "react";
 import { useId, useState } from "react";
 
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 
 import { subscribeToNewsletter } from "../actions";
-import { newsletterSchema } from "../schema";
+import { NEWSLETTER_WORDS } from "../newsletterWords";
+import { newsletterSchema, problemOf } from "../schema";
 import type { NewsletterResult } from "../schema";
 
-const UNREACHABLE: NewsletterResult = { status: "error", message: "We could not reach the server. Please try again." };
+const UNREACHABLE: NewsletterResult = { status: "error", problem: "unreachable" };
 const FIELD = "flex flex-col gap-0.5 text-xs font-semibold tracking-[0.16em] text-on-ink-label uppercase";
 const INPUT =
   "min-h-12 w-full border-0 border-b border-solid border-white/30 bg-transparent p-0 font-[inherit] text-[17px] font-normal tracking-normal text-paper normal-case placeholder:text-on-ink-muted focus-visible:border-saffron focus-visible:outline-none";
@@ -20,19 +22,21 @@ export const NewsletterSignup = () => {
   const errorId = useId();
   const [result, setResult] = useState<NewsletterResult | null>(null);
   const [isSending, setIsSending] = useState(false);
+  const language = useLanguage();
+  const words = NEWSLETTER_WORDS[language];
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    const fields = { ...Object.fromEntries(new FormData(event.currentTarget)), language };
     // The same check as the server's, so a typo is caught before the round trip.
     const checked = newsletterSchema.safeParse(fields);
-    if (!checked.success) return setResult({ status: "error", message: checked.error.issues[0]?.message ?? "Please check your email address." });
+    if (!checked.success) return setResult({ status: "error", problem: problemOf(checked.error) });
     setIsSending(true);
     setResult(await subscribeToNewsletter(fields).catch(() => UNREACHABLE));
     setIsSending(false);
   };
 
-  const error = result?.status === "error" ? result.message : undefined;
+  const error = result?.status === "error" ? words.problems[result.problem] : undefined;
 
   return (
     <form noValidate onSubmit={onSubmit} aria-labelledby={titleId} className="overflow-hidden rounded-[14px] border border-solid border-white/16">
@@ -40,23 +44,23 @@ export const NewsletterSignup = () => {
         <span className="inline-flex size-7.5 items-center justify-center rounded-full bg-white/7 text-saffron">
           <TrailIcon name="mail" size={15} />
         </span>
-        Letters from the valley
+        {words.title}
       </p>
       {result?.status === "confirmation-sent" ? (
         <p role="status" className="flex items-start gap-2.5 px-5.5 py-5 text-[15px] text-paper">
           <TrailIcon name="check" className="mt-1 text-saffron" />
-          Almost done: check your inbox and confirm your subscription.
+          {words.almostDone}
         </p>
       ) : (
         <div className="flex flex-col gap-4.5 px-5.5 pt-4.5 pb-5.5">
           <div className="grid gap-4.5 sm:grid-cols-2">
             <label className={FIELD}>
-              Name
-              <input name="name" type="text" autoComplete="name" placeholder="Full name" className={INPUT} />
+              {words.name}
+              <input name="name" type="text" autoComplete="name" placeholder={words.namePlaceholder} className={INPUT} />
             </label>
             <label className={FIELD}>
-              Email
-              <input name="email" type="email" required autoComplete="email" placeholder="you@example.com" aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined} className={INPUT} />
+              {words.email}
+              <input name="email" type="email" required autoComplete="email" placeholder={words.emailPlaceholder} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined} className={INPUT} />
             </label>
           </div>
           {/* Honeypot: hidden from people and screen readers; bots that fill it in are ignored. */}
@@ -67,7 +71,7 @@ export const NewsletterSignup = () => {
               disabled={isSending}
               className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[10px] border-0 bg-paper py-0 pr-2 pl-4.5 font-[inherit] text-sm font-bold tracking-[0.14em] text-ink uppercase hover:bg-cream disabled:cursor-wait disabled:opacity-70"
             >
-              {isSending ? "Sending…" : "Subscribe"}
+              {isSending ? words.sending : words.subscribe}
               <span className="inline-flex size-7 items-center justify-center rounded-full bg-maroon text-paper">
                 <TrailIcon name="arrow" size={14} />
               </span>
@@ -77,7 +81,7 @@ export const NewsletterSignup = () => {
                 {error}
               </p>
             ) : (
-              <p className="text-[13px] leading-4.5 text-on-ink-muted">Season news a few times a year. You confirm by email first.</p>
+              <p className="text-[13px] leading-4.5 text-on-ink-muted">{words.note}</p>
             )}
           </div>
         </div>

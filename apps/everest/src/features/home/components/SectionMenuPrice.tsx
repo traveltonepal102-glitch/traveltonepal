@@ -1,7 +1,9 @@
 "use client";
 
 import { formatPrice } from "@/lib/format";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 
+import { BOOKING_WORDS } from "../words/clientWords";
 import { useBooking } from "./BookingContext";
 
 /**
@@ -10,13 +12,14 @@ import { useBooking } from "./BookingContext";
  */
 export const SectionMenuPrice = ({ className = "" }: { className?: string }) => {
   const { prices, chosenIndex } = useBooking();
+  const language = useLanguage();
   const chosen = prices[chosenIndex];
   if (!chosen) return null;
 
   return (
     <span className={`flex flex-col text-[13px] leading-4.5 text-muted ${className}`}>
-      Pro Person · {chosen.label}
-      <strong className="text-xl leading-6 font-semibold text-ink">{formatPrice(chosen.price, chosen.currency)}</strong>
+      {BOOKING_WORDS[language].menuPrice(chosen.label)}
+      <strong className="text-xl leading-6 font-semibold text-ink">{formatPrice(chosen.price, chosen.currency, language)}</strong>
     </span>
   );
 };

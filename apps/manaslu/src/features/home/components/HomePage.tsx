@@ -1,10 +1,11 @@
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
 import { JsonLd } from "@/components/shared/JsonLd";
-import { ROUTES } from "@/lib/routes";
+import { routesOf } from "@/lib/routes";
 import { SITE_NAME } from "@/lib/site";
 
 import { homeJsonLd } from "../homeJsonLd";
 import type { HomeData } from "../types";
+import { TREK_PAGE_WORDS } from "../words/trekPageWords";
 import { HomeAdventures } from "./HomeAdventures";
 import { HomeGallery } from "./HomeGallery";
 import { HomeGuides } from "./HomeGuides";
@@ -17,13 +18,14 @@ import { TrekPageBody } from "./TrekPageBody";
  * the website's other treks and its travel guides. Until a main trek is published, only the top and what else exists.
  */
 export const HomePage = ({ data }: { data: HomeData }) => {
-  const { top, trek, trekCard, otherTreks, reviews, rating, guides, company, adventures } = data;
+  const { language, top, trek, trekCard, otherTreks, reviews, rating, guides, company, adventures } = data;
+  const words = TREK_PAGE_WORDS[language].top;
 
   return (
     <main id="main">
-      {trek && <JsonLd data={homeJsonLd(trek, data.seo)} />}
-      <section aria-label="Top of the page" className="wrap flex flex-col gap-5 pt-7">
-        {trek && <Breadcrumbs items={[{ label: "Home", href: ROUTES.home }, { label: trek.name }]} />}
+      {trek && <JsonLd data={homeJsonLd(trek, data.seo, routesOf(language).home)} />}
+      <section aria-label={words.label} className="wrap flex flex-col gap-5 pt-7">
+        {trek && <Breadcrumbs items={[{ label: words.home, href: routesOf(language).home }, { label: trek.name }]} />}
         <HomeTitle top={top} trek={trek} rating={rating} hasReviews={Boolean(trek?.sections.includes("reviews")) && reviews.length > 0} />
         <HomeGallery main={top.photo} photos={trek?.photos ?? []} title={trek?.name ?? SITE_NAME} />
       </section>

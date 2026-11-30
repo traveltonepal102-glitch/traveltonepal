@@ -1,0 +1,40 @@
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { lang } from "next/root-params";
+
+import { SiteDocument } from "@/components/shared/SiteDocument";
+import { offeredLanguages } from "@/features/page-versions/languageVersions";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
+import { isWebsiteLanguage, languageParams } from "@/lib/languages";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+
+import "../globals.css";
+
+const DESCRIPTIONS: Record<SiteLanguage, string> = {
+  de: "Private Treks in der Annapurna-Region mit einem einheimischen Team.",
+  en: "Private treks in the Annapurna region with a local team.",
+};
+
+/** The defaults every page builds on, in the page's language (a page's own title and description replace them). */
+export const generateMetadata = async (): Promise<Metadata> => ({
+  metadataBase: SITE_URL,
+  title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
+  description: DESCRIPTIONS[await currentLanguage()],
+});
+
+/** One build per language this website offers (Cache Components needs every root parameter's values ahead). */
+export const generateStaticParams = languageParams;
+
+/**
+ * Every page is under `[lang]` (several languages on one website, 2026-11-30): the main language's (German) addresses
+ * have no prefix and are rewritten here in next.config.ts, the others are "/en/…". A language the website doesn't offer is a 404.
+ */
+const RootLayout = async ({ children }: LayoutProps<"/[lang]">) => {
+  const language = await lang();
+  // A language this app builds but the website doesn't offer (Sites › Also in) has no pages yet.
+  if (!isWebsiteLanguage(language) || !(await offeredLanguages()).includes(language)) notFound();
+  return <SiteDocument language={language}>{children}</SiteDocument>;
+};
+
+export default RootLayout;

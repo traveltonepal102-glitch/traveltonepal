@@ -8,26 +8,31 @@ const row = (content: unknown, overrides: Partial<WebSitePageRow> = {}) =>
 
 describe("the About page", () => {
   it("still shows what it has when the content is half filled or broken", () => {
-    expect(toAboutContent(row({ listen: { cardTitle: "We listen first", cardText: "We ask first." } }), "https://photos").beliefs).toEqual([{ id: "listen", title: "We listen first", text: "We ask first." }]);
-    expect(toAboutContent(row("broken"), "https://photos").beliefs).toEqual([]);
-    expect(toAboutContent(row({ safety: { facts: [{ title: "Rescue plan", text: "From our office." }, {}] } }), "https://photos").safetyFacts).toEqual([{ title: "Rescue plan", text: "From our office." }]);
+    expect(toAboutContent(row({ listen: { cardTitle: "We listen first", cardText: "We ask first." } }), "https://photos", "en").beliefs).toEqual([{ id: "listen", title: "We listen first", text: "We ask first." }]);
+    expect(toAboutContent(row("broken"), "https://photos", "en").beliefs).toEqual([]);
+    expect(toAboutContent(row({ safety: { facts: [{ title: "Rescue plan", text: "From our office." }, {}] } }), "https://photos", "en").safetyFacts).toEqual([{ title: "Rescue plan", text: "From our office." }]);
   });
 
   it("falls back to the page's own words for Google", () => {
-    expect(toAboutContent(row({}), "https://photos").top.seo).toMatchObject({ title: "About us", description: "Who we are" });
+    expect(toAboutContent(row({}), "https://photos", "en").top.seo).toMatchObject({ title: "About us", description: "Who we are" });
   });
 
   it("has the founder only with a name, and a stat only with its label", () => {
-    expect(toAboutContent(row({}), "https://photos").founder).toBeUndefined();
-    expect(toAboutContent(row({}, { founder_name: " Sandip ", founder_role: "Founder" }), "https://photos").founder).toEqual({ name: "Sandip", role: "Founder" });
-    expect(toAboutContent(row({ statValue: "All" }), "https://photos").stat).toBeUndefined();
+    expect(toAboutContent(row({}), "https://photos", "en").founder).toBeUndefined();
+    expect(toAboutContent(row({}, { founder_name: " Sandip ", founder_role: "Founder" }), "https://photos", "en").founder).toEqual({ name: "Sandip", role: "Founder" });
+    expect(toAboutContent(row({ statValue: "All" }), "https://photos", "en").stat).toBeUndefined();
   });
 
   it("reads this website's own typed number of trekking regions, empty when none is typed", () => {
-    expect(toAboutContent(row({ trekkingRegions: "3" }), "https://photos").trekkingRegions).toBe("3");
-    expect(toAboutContent(row({}), "https://photos").trekkingRegions).toBe("");
+    expect(toAboutContent(row({ trekkingRegions: "3" }), "https://photos", "en").trekkingRegions).toBe("3");
+    expect(toAboutContent(row({}), "https://photos", "en").trekkingRegions).toBe("");
   });
 
+  it("writes the photos' image texts in the page's language", () => {
+    const cover = { cover_id: "cover", cover_variant_widths: [480] };
+    expect(toAboutContent(row({}, cover), "https://photos", "en").top.cover?.alt).toContain("Mardi Trekking's team");
+    expect(toAboutContent(row({}, cover), "https://photos", "de").top.cover?.alt).toContain("Das Team von Mardi Trekking");
+  });
 });
 
 describe("the team", () => {

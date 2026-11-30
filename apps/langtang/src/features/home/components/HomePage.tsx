@@ -1,4 +1,5 @@
 import { JsonLd } from "@/components/shared/JsonLd";
+import { routesOf } from "@/lib/routes";
 
 import { homeJsonLd } from "../homeJsonLd";
 import type { HomeData } from "../types";
@@ -30,7 +31,7 @@ export const HomePage = ({ data }: { data: HomeData }) => {
 
   return (
     <main id="main">
-      <JsonLd data={homeJsonLd(trek, data.seo)} />
+      <JsonLd data={homeJsonLd(trek, data.seo, routesOf(data.language).home)} />
       <TrekPageBody heading={top.heading} photos={photos} trek={trek} company={company} reviews={reviews} rating={rating} guides={guides} otherTreks={otherTreks} />
       <HomeAdventures section={adventures} />
     </main>

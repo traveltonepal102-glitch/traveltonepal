@@ -1,10 +1,19 @@
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import Link from "next/link";
 
-type BreadcrumbsProps = { items: readonly { label: string; href?: string }[] };
+import { languageOfPath } from "@/lib/languages";
+
+import { SHARED_COMPONENT_WORDS } from "./sharedWords";
+
+type BreadcrumbsProps = {
+  items: readonly { label: string; href?: string }[];
+  /** The page's language, for the screen-reader label; without it, the language of the first link (the home page in the page's language). */
+  language?: SiteLanguage;
+};
 
 /** Where the page sits (design: `.crumbs`, 13px with "›" between): the last item is the page, and an item with no page of its own is plain text. */
-export const Breadcrumbs = ({ items }: BreadcrumbsProps) => (
-  <nav aria-label="Breadcrumb" className="text-fine text-muted">
+export const Breadcrumbs = ({ items, language = languageOfPath(items[0]?.href ?? "/") }: BreadcrumbsProps) => (
+  <nav aria-label={SHARED_COMPONENT_WORDS[language].breadcrumb} className="text-fine text-muted">
     <ol className="flex flex-wrap items-center gap-2">
       {items.map((item, index) => {
         const isLast = index === items.length - 1;

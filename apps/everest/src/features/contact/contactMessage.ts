@@ -1,29 +1,41 @@
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { z } from "zod";
 
-import { formatStartDate } from "@/features/home/bookingMessage";
+import { formatDay } from "@/lib/format";
+
+import { CONTACT_FORM_WORDS } from "./contactFormWords";
 
 /** The longest message we pass on (WhatsApp and mail links get unwieldy beyond this). */
 export const MAX_MESSAGE_LENGTH = 1000;
 
-/** What the contact form asks; the name, email and message are needed to answer anyone. Checked before WhatsApp or the email app opens. */
-export const contactFormSchema = z.object({
-  name: z.string().trim().min(2, "Bitte gib deinen Namen ein.").max(80, "Dein Name darf höchstens 80 Zeichen lang sein."),
-  email: z.string().trim().email("Bitte gib eine gültige E-Mail-Adresse ein, z. B. anna@example.com.").max(120, "Deine E-Mail-Adresse darf höchstens 120 Zeichen lang sein."),
-  phone: z.string().trim().max(30, "Deine Telefonnummer darf höchstens 30 Zeichen lang sein.").regex(/^[+\d\s().-]*$/, "Bitte verwende für die Telefonnummer nur Ziffern und + ( ) -."),
-  country: z.string().trim().max(60, "Das Land darf höchstens 60 Zeichen lang sein."),
-  trek: z.string().trim().max(120),
-  startDate: z.string().trim().regex(/^(\d{4}-\d{2}-\d{2})?$/, "Bitte wähle ein Datum im Kalender aus."),
-  group: z.string().trim().max(40),
-  message: z.string().trim().min(10, "Bitte schreib uns etwas mehr, mindestens 10 Zeichen.").max(MAX_MESSAGE_LENGTH, `Deine Nachricht darf höchstens ${MAX_MESSAGE_LENGTH} Zeichen lang sein.`),
-});
+/**
+ * What the contact form asks, with its messages in `language`; the name, email and message are needed to answer anyone.
+ * Checked before WhatsApp or the email app opens.
+ */
+export const contactFormSchema = (language: SiteLanguage) => {
+  const words = CONTACT_FORM_WORDS[language].errors;
+  return z.object({
+    name: z.string().trim().min(2, words.name).max(80, words.nameTooLong),
+    email: z.string().trim().email(words.email).max(120, words.emailTooLong),
+    phone: z.string().trim().max(30, words.phoneTooLong).regex(/^[+\d\s().-]*$/, words.phone),
+    country: z.string().trim().max(60, words.countryTooLong),
+    trek: z.string().trim().max(120),
+    startDate: z.string().trim().regex(/^(\d{4}-\d{2}-\d{2})?$/, words.startDate),
+    group: z.string().trim().max(40),
+    message: z.string().trim().min(10, words.messageTooShort).max(MAX_MESSAGE_LENGTH, words.messageTooLong(MAX_MESSAGE_LENGTH)),
+  });
+};
 
-export type ContactFormValues = z.infer<typeof contactFormSchema>;
+export type ContactFormValues = z.infer<ReturnType<typeof contactFormSchema>>;
 
 export type ContactFieldErrors = Partial<Record<keyof ContactFormValues, string>>;
 
-/** The form's values when they are all right, else the first problem with each field. */
-export const checkContactForm = (values: Record<string, unknown>): { values: ContactFormValues; errors?: undefined } | { values?: undefined; errors: ContactFieldErrors } => {
-  const result = contactFormSchema.safeParse(values);
+/** The form's values when they are all right, else the first problem with each field (in `language`). */
+export const checkContactForm = (
+  values: Record<string, unknown>,
+  language: SiteLanguage,
+): { values: ContactFormValues; errors?: undefined } | { values?: undefined; errors: ContactFieldErrors } => {
+  const result = contactFormSchema(language).safeParse(values);
   if (result.success) return { values: result.data };
   const errors: ContactFieldErrors = {};
   for (const issue of result.error.issues) {
@@ -33,21 +45,26 @@ export const checkContactForm = (values: Record<string, unknown>): { values: Con
   return { errors };
 };
 
-/** The filled-in form as the message we receive on WhatsApp or by email: blank fields are left out. */
-export const buildContactMessage = ({ name, email, phone, country, trek, startDate, group, message }: ContactFormValues) =>
-  [
-    "Hallo! Ich habe eine Frage zu einem Trek.",
+/** "2027-04-12" as the language writes it ("12. Apr. 2027", "Apr 12, 2027"); a date field lets someone type a five-digit year, which shows as typed. */
+const startDateText = (date: string, language: SiteLanguage) => (Number.isNaN(new Date(`${date}T00:00:00Z`).getTime()) ? date : formatDay(date, language));
+
+/** The filled-in form as the message we receive on WhatsApp or by email, in the page's language: blank fields are left out. */
+export const buildContactMessage = ({ name, email, phone, country, trek, startDate, group, message }: ContactFormValues, language: SiteLanguage) => {
+  const words = CONTACT_FORM_WORDS[language].message;
+  return [
+    words.hello,
     "",
-    `Name: ${name}`,
-    `E-Mail: ${email}`,
-    ...(phone ? [`Telefon: ${phone}`] : []),
-    ...(country ? [`Land: ${country}`] : []),
-    ...(trek ? [`Trek: ${trek}`] : []),
-    ...(startDate ? [`Gewünschtes Startdatum: ${formatStartDate(startDate)}`] : []),
-    ...(group ? [`Gruppe: ${group}`] : []),
+    `${words.name}: ${name}`,
+    `${words.email}: ${email}`,
+    ...(phone ? [`${words.phone}: ${phone}`] : []),
+    ...(country ? [`${words.country}: ${country}`] : []),
+    ...(trek ? [`${words.trek}: ${trek}`] : []),
+    ...(startDate ? [`${words.startDate}: ${startDateText(startDate, language)}`] : []),
+    ...(group ? [`${words.group}: ${group}`] : []),
     "",
     message,
   ].join("\n");
+};
 
 /** The email's subject, naming the person so it is easy to find. */
-export const contactEmailSubject = ({ name, trek }: Pick<ContactFormValues, "name" | "trek">) => `Trek-Anfrage von ${name}${trek ? `: ${trek}` : ""}`;
+export const contactEmailSubject = ({ name, trek }: Pick<ContactFormValues, "name" | "trek">, language: SiteLanguage) => CONTACT_FORM_WORDS[language].message.subject(name, trek);

@@ -5,7 +5,10 @@ import type { ReactNode } from "react";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
 import { SITE_NAME } from "@/lib/site";
+
+import { CONTACT_WORDS } from "../contactWords";
 
 type DetailProps = { icon: ReactNode; title: string; note?: string; children: ReactNode };
 
@@ -26,30 +29,32 @@ const LINK = "text-ink no-underline hover:text-navy hover:underline";
 
 /** The ways to reach us, those filled in Settings. */
 export const ContactDetails = async ({ replyTimes }: { replyTimes: ContactContent["replyTimes"] }) => {
-  const { phoneDisplay, email, officeAddress, officeHours, replyLanguages, officeMap, social } = await getSiteSettings();
+  const language = await currentLanguage();
+  const { phoneDisplay, email, officeAddress, officeHours, replyLanguages, officeMap, social } = await getSiteSettings(language);
+  const { details: words } = CONTACT_WORDS[language];
 
   return (
     <aside aria-labelledby="contact-details-h" className="flex flex-col gap-5 rounded-2xl bg-cloud p-6 md:p-8 lg:sticky lg:top-6 lg:self-start">
       <h2 id="contact-details-h" className="text-[28px]! leading-9!">
-        Kontaktdaten
+        {words.heading}
       </h2>
       <ul className="flex flex-col divide-y divide-solid divide-line">
         {phoneDisplay && (
-          <Detail icon={<WhatsAppLogo size={20} />} title="WhatsApp" note={replyTimes.whatsApp}>
-            <a href={getWhatsAppUrl("Hallo! Ich habe eine Frage zu einem Trek.")} rel="nofollow" className={LINK}>
+          <Detail icon={<WhatsAppLogo size={20} />} title={words.whatsApp} note={replyTimes.whatsApp}>
+            <a href={getWhatsAppUrl(words.whatsAppMessage)} rel="nofollow" className={LINK}>
               {phoneDisplay}
             </a>
           </Detail>
         )}
         {email && (
-          <Detail icon={<TrailIcon name="mail" size={20} />} title="E-Mail" note={replyTimes.email}>
-            <a href={getEmailUrl({ subject: `Frage an ${SITE_NAME}` })} rel="nofollow" className={LINK}>
+          <Detail icon={<TrailIcon name="mail" size={20} />} title={words.email} note={replyTimes.email}>
+            <a href={getEmailUrl({ subject: words.emailSubject(SITE_NAME) })} rel="nofollow" className={LINK}>
               {email}
             </a>
           </Detail>
         )}
         {officeAddress && (
-          <Detail icon={<TrailIcon name="pin" size={20} />} title="Büro">
+          <Detail icon={<TrailIcon name="pin" size={20} />} title={words.office}>
             {officeMap.url ? (
               <a href={officeMap.url} target="_blank" rel="noopener noreferrer" className={LINK}>
                 {officeAddress}
@@ -60,13 +65,13 @@ export const ContactDetails = async ({ replyTimes }: { replyTimes: ContactConten
           </Detail>
         )}
         {officeHours && (
-          <Detail icon={<TrailIcon name="clock" size={20} />} title="Bürozeiten" note={replyLanguages.length ? `Wir antworten auf ${replyLanguages.join(", ")}.` : undefined}>
+          <Detail icon={<TrailIcon name="clock" size={20} />} title={words.hours} note={replyLanguages.length ? words.replyIn(replyLanguages.join(", ")) : undefined}>
             {officeHours}
           </Detail>
         )}
       </ul>
       {social.length > 0 && (
-        <ul aria-label="Folgen Sie uns" className="flex flex-wrap gap-x-4 gap-y-1 border-0 border-t border-solid border-line pt-4 text-[15px] font-semibold">
+        <ul aria-label={words.follow} className="flex flex-wrap gap-x-4 gap-y-1 border-0 border-t border-solid border-line pt-4 text-[15px] font-semibold">
           {social.map((link) => (
             <li key={link.label}>
               <a href={link.href} rel="noopener noreferrer" className="inline-flex min-h-6 items-center underline underline-offset-2">

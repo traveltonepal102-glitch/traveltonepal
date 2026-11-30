@@ -1,5 +1,7 @@
 import { JsonLd } from "@/components/shared/JsonLd";
 
+import { routesOf } from "@/lib/routes";
+
 import { homeJsonLd } from "../homeJsonLd";
 import type { HomeData } from "../types";
 import { HomeAdventures } from "./HomeAdventures";
@@ -26,7 +28,7 @@ export const HomePage = ({ data }: { data: HomeData }) => {
 
   return (
     <main id="main">
-      {trek && <JsonLd data={homeJsonLd(trek, data.seo)} />}
+      {trek && <JsonLd data={homeJsonLd(trek, data.seo, routesOf(data.language).home)} />}
       {trek ? (
         <TrekPageBody trek={trek} company={company} reviews={reviews} rating={rating} top={<TrekTop top={top} trek={trek} rating={rating} hasReviews={hasReviews} mainPhoto={top.photo} />}>
           {followers}

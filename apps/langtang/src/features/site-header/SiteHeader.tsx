@@ -4,22 +4,19 @@ import Link from "next/link";
 import { EmailLink, ViberLink, WhatsAppLink } from "@/components/shared/ContactLinks";
 import { getHomeData } from "@/features/home/services/homeRepository";
 import { trekFacts } from "@/features/home/trekFacts";
+import { offeredLanguages, readyLanguages } from "@/features/page-versions/languageVersions";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
-import { ROUTES } from "@/lib/routes";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
+import { routesOf } from "@/lib/routes";
 import { SITE_NAME } from "@/lib/site";
 
 import { MobileMenu } from "./MobileMenu";
+import { NAV_WORDS } from "./navWords";
 import { NavDropdown } from "./NavDropdown";
 import { TopStrip } from "./TopStrip";
 import type { NavMenu } from "./types";
 
 const NAV_LINK = "inline-flex min-h-11 items-center text-[15px] font-medium whitespace-nowrap text-ink no-underline hover:text-rust";
-/** The pages after the "Treks" menu (design: the trip page's header, without "Reviews" since 2026-11-28). */
-const NAV_LINKS = [
-  { href: ROUTES.blogs, label: "Langtang guides" },
-  { href: ROUTES.about, label: "About us" },
-  { href: ROUTES.contact, label: "Contact" },
-] as const;
 /** Icon-only below the full menu's width: the words come back with it. */
 const HEADER_BUTTON = "min-h-11! px-3.5! max-[1099px]:[&>span]:sr-only";
 
@@ -31,28 +28,42 @@ const HEADER_BUTTON = "min-h-11! px-3.5! max-[1099px]:[&>span]:sr-only";
  * the buttons move into the menu.
  */
 export const SiteHeader = async () => {
-  const [settings, { trekCard, otherTreks }] = await Promise.all([getSiteSettings(), getHomeData()]);
+  const [settings, { trekCard, otherTreks }, language, languages, ready] = await Promise.all([
+    getSiteSettings(),
+    getHomeData(),
+    currentLanguage(),
+    offeredLanguages(),
+    readyLanguages(),
+  ]);
   const { email, phoneDigits } = settings;
+  const routes = routesOf(language);
+  const words = NAV_WORDS[language];
   const treksMenu: NavMenu = {
-    label: "Treks",
+    label: words.treks,
     items: [...(trekCard ? [trekCard] : []), ...otherTreks]
       .filter((trek) => trek.hasPage)
-      .map((trek) => ({ href: trek.href, title: trek.name, text: trekFacts(trek), image: trek.image })),
-    more: { href: ROUTES.treks, label: "View all treks" },
-    heading: "Our Langtang treks",
+      .map((trek) => ({ href: trek.href, title: trek.name, text: trekFacts(trek, language), image: trek.image, language: trek.language })),
+    more: { href: routes.treks, label: words.allTreks },
+    heading: words.treksHeading,
   };
+  /** The pages after the "Treks" menu (design: the trip page's header, without "Reviews" since 2026-11-28). */
+  const navLinks = [
+    { href: routes.blogs, label: words.blogs },
+    { href: routes.about, label: words.about },
+    { href: routes.contact, label: words.contact },
+  ];
 
   return (
     <>
-      <TopStrip settings={settings} />
+      <TopStrip settings={settings} language={language} languages={languages} readyLanguages={ready} />
       <header className="relative z-30 border-0 border-b border-solid border-line bg-snow">
         <div className="wrap flex min-h-19 items-center justify-between gap-4 py-2">
-          <Link href={ROUTES.home} aria-label={`${SITE_NAME}, home`} className="inline-flex flex-none">
+          <Link href={routes.home} aria-label={words.home(SITE_NAME)} className="inline-flex flex-none">
             <Image src="/brand/logo.png" alt={SITE_NAME} width={424} height={112} sizes="(min-width: 640px) 204px, 167px" loading="eager" className="h-11 w-auto sm:h-13.5" />
           </Link>
-          <nav aria-label="Main" className="flex items-center gap-6.5 max-[1099px]:hidden">
+          <nav aria-label={words.mainMenu} className="flex items-center gap-6.5 max-[1099px]:hidden">
             <NavDropdown {...treksMenu} />
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <Link key={link.href} href={link.href} className={NAV_LINK}>
                 {link.label}
               </Link>
@@ -61,24 +72,24 @@ export const SiteHeader = async () => {
           <div className="flex items-center gap-2 print:hidden">
             <span className="flex gap-2 max-[599px]:hidden">
               <WhatsAppLink phoneDigits={phoneDigits} className={HEADER_BUTTON}>
-                <span>WhatsApp</span>
+                <span>{words.whatsApp}</span>
               </WhatsAppLink>
               <ViberLink phoneDigits={phoneDigits} className={HEADER_BUTTON}>
-                <span>Viber</span>
+                <span>{words.viber}</span>
               </ViberLink>
               <EmailLink email={email} className={HEADER_BUTTON}>
-                <span>Email</span>
+                <span>{words.email}</span>
               </EmailLink>
             </span>
-            <MobileMenu menus={[treksMenu]} links={NAV_LINKS}>
+            <MobileMenu menus={[treksMenu]} links={navLinks}>
               <WhatsAppLink phoneDigits={phoneDigits} className="flex-[1_1_140px]">
-                WhatsApp
+                {words.whatsApp}
               </WhatsAppLink>
               <ViberLink phoneDigits={phoneDigits} className="flex-[1_1_140px]">
-                Viber
+                {words.viber}
               </ViberLink>
               <EmailLink email={email} className="flex-[1_1_140px]">
-                Email
+                {words.email}
               </EmailLink>
             </MobileMenu>
           </div>

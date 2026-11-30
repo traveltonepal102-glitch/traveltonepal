@@ -5,6 +5,9 @@ import { useState } from "react";
 
 import { PhotoViewer } from "@/components/shared/photo-viewer/PhotoViewer";
 import { SiteImage } from "@/components/ui/SiteImage";
+import { useWords } from "@/lib/i18n/useWords";
+
+import { REVIEW_PHOTO_WORDS } from "../words/clientWords";
 
 /** The thumbnails a card shows; a fourth photo or more makes the last one "+N". */
 const SHOWN = 4;
@@ -14,13 +17,14 @@ const SHOWN = 4;
  * one "+N" when there are more; each opens the full-screen viewer with all of them.
  */
 export const ReviewPhotos = ({ photos, reviewerName }: { photos: readonly SiteImageSource[]; reviewerName: string }) => {
+  const words = useWords(REVIEW_PHOTO_WORDS);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   if (photos.length === 0) return null;
   const hasMore = photos.length > SHOWN;
 
   return (
     <>
-      <ul aria-label={`Photos from ${reviewerName}'s review`} className="m-0 grid list-none grid-cols-4 gap-1.5 p-0">
+      <ul aria-label={words.list(reviewerName)} className="m-0 grid list-none grid-cols-4 gap-1.5 p-0">
         {photos.slice(0, SHOWN).map((photo, index) => {
           const isMore = hasMore && index === SHOWN - 1;
           return (
@@ -28,7 +32,7 @@ export const ReviewPhotos = ({ photos, reviewerName }: { photos: readonly SiteIm
               <button
                 type="button"
                 onClick={() => setViewerIndex(index)}
-                aria-label={isMore ? `All ${photos.length} photos from ${reviewerName}'s review` : `Open photo ${index + 1} from ${reviewerName}'s review`}
+                aria-label={isMore ? words.all(photos.length, reviewerName) : words.open(index + 1, reviewerName)}
                 className="relative block aspect-square w-full cursor-pointer overflow-hidden rounded-[8px] border-0 bg-sand p-0"
               >
                 <SiteImage image={{ ...photo, alt: "" }} sizes="(min-width: 800px) 80px, 22vw" className="object-cover transition-transform hover:scale-105 motion-reduce:transition-none" />
@@ -38,7 +42,7 @@ export const ReviewPhotos = ({ photos, reviewerName }: { photos: readonly SiteIm
           );
         })}
       </ul>
-      <PhotoViewer photos={photos} title={`${reviewerName}'s review`} index={viewerIndex} onIndexChange={setViewerIndex} />
+      <PhotoViewer photos={photos} title={words.viewerTitle(reviewerName)} index={viewerIndex} onIndexChange={setViewerIndex} />
     </>
   );
 };
