@@ -63,7 +63,9 @@ const TravelGuidePage = async ({ params, searchParams }: TravelGuidePageProps) =
   });
 
   return (
+    // A fresh form per language: a tab is a link to the same page, and a kept form would still hold the other language's text (and save it here).
     <ArticleEditor
+      key={`${article.id}-${language}`}
       action={saveArticle.bind(null, article.siteId, article.id, language)}
       languageTabs={languageTabs}
       translation={translation}

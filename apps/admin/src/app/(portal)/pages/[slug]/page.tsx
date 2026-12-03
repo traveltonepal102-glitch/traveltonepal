@@ -72,6 +72,7 @@ const ListPagesEditorPage = async (site: Site, pageParam: unknown, language: Sit
   const initialPage = listPages.find((page) => page.slug === pageParam)?.slug ?? listPages[0].slug;
   return (
     <ListPagesEditor
+      key={language}
       action={saveListPages.bind(null, site.id, language)}
       {...languageView}
       pages={listPages}
@@ -100,6 +101,7 @@ const LegalPagesEditorPage = async (site: Site, pageParam: unknown, language: Si
   const initialPage = LEGAL_PAGES.find((page) => page.slug === pageParam)?.slug ?? "terms";
   return (
     <LegalPagesEditor
+      key={language}
       action={saveLegalPages.bind(null, site.id, language)}
       {...languageView}
       values={{ terms, privacy, impressum, cookies }}
@@ -127,13 +129,14 @@ const SitePageEditorPage = async ({ params, searchParams }: PageProps<"/pages/[s
   const websiteUrl = viewOnSiteUrl(site);
 
   if (slug === "contact") {
-    return <ContactPageEditor action={saveContactPage.bind(null, site.id, language)} {...languageView} values={toContactValues(page)} photo={page.photo} sharePhoto={page.sharePhoto} websiteUrl={websiteUrl} websitePath={pageWebsitePath("contact", "/contact", site)} lastSaved={lastSaved} />;
+    return <ContactPageEditor key={language} action={saveContactPage.bind(null, site.id, language)} {...languageView} values={toContactValues(page)} photo={page.photo} sharePhoto={page.sharePhoto} websiteUrl={websiteUrl} websitePath={pageWebsitePath("contact", "/contact", site)} lastSaved={lastSaved} />;
   }
 
   // The website's own people: its founder is one of its office authors, its team its own authors and guides.
   const [authors, guides, settings, regions] = await Promise.all([listAuthors(site.id), listTrekkingGuides(site.id), getSiteSettings(site.id), site.kind === "main" ? listRegions() : null]);
   return (
     <AboutPageEditor
+      key={language}
       action={saveAboutPage.bind(null, site.id, language)}
       {...languageView}
       values={toAboutValues(page)}

@@ -20,8 +20,9 @@ const FRAME = "relative min-h-90 overflow-hidden rounded-2xl border border-solid
 const BUTTON = "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border-0 px-4 text-[15px] font-semibold no-underline shadow-card";
 
 /**
- * The office on a Google map, loaded only after a click or with "External media" allowed in Cookie settings (Google sees the
- * visitor's IP address); until then a panel with the ways to see it. Nothing shows while neither address is saved.
+ * The office on a Google map, loaded with the page like the trek route maps. A visitor who turned "External media" off in
+ * Cookie settings gets a panel instead (Google would see their IP address) with a button to load it and the Google Maps
+ * link. Nothing shows while neither address is saved.
  */
 export const OfficeMap = ({ mapsUrl, embedUrl, label }: OfficeMapProps) => {
   const [isShown, setIsShown] = useState(false);
@@ -29,7 +30,7 @@ export const OfficeMap = ({ mapsUrl, embedUrl, label }: OfficeMapProps) => {
   const words = useWords(SHARED_COMPONENT_WORDS).map;
   if (!mapsUrl && !embedUrl) return null;
 
-  if (embedUrl && (isShown || consent?.externalMedia)) {
+  if (embedUrl && (isShown || consent?.externalMedia !== false)) {
     return (
       <div className={FRAME}>
         <iframe src={embedUrl} title={words.title(label)} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" className="absolute inset-0 size-full border-0" />

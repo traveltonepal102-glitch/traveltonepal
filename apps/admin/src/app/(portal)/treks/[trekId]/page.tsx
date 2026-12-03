@@ -83,7 +83,9 @@ const TrekPage = async ({ params, searchParams }: TrekPageProps) => {
 
   return (
     <SiteCurrencyProvider value={currency}>
+      {/* A fresh form per language: a tab is a link to the same page, and a kept form would still hold the other language's text (and save it here). */}
       <TrekEditor
+        key={`${trek.id}-${language}`}
         action={saveTrek.bind(null, trek.siteId, trek.id, language)}
         languageTabs={languageTabs}
         translation={translation}

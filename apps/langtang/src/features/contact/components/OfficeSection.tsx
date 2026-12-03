@@ -11,8 +11,8 @@ import type { ContactPageContent } from "../types";
 type OfficeSectionProps = { page: Pick<ContactPageContent, "faqs" | "faqHeading" | "officeDirections"> };
 
 /**
- * The office map beside "Before you write" (design: Contact, map and questions): the map loads only after a click or
- * with "External media" allowed (OfficeMap), the questions are Pages › Contact's. Each side is left out while empty,
+ * The office map beside "Before you write" (design: Contact, map and questions): the map loads with the page unless the
+ * visitor turned "External media" off (OfficeMap), the questions are Pages › Contact's. Each side is left out while empty,
  * and the section with neither.
  */
 export const OfficeSection = async ({ page }: OfficeSectionProps) => {
