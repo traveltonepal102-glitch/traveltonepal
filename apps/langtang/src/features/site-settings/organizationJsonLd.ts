@@ -14,7 +14,7 @@ export const organizationJsonLd = ({ legalName, email, phoneDisplay, officeAddre
     "@id": organizationId(),
     name: SITE_NAME,
     url: absoluteUrl("/"),
-    logo: absoluteUrl("/brand/logo-header.png"),
+    logo: absoluteUrl("/brand/logo.png"),
     ...(legalName ? { legalName } : {}),
     ...(email ? { email } : {}),
     ...(phoneDisplay ? { telephone: phoneDisplay } : {}),

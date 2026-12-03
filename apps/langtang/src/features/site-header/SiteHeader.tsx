@@ -59,7 +59,7 @@ export const SiteHeader = async () => {
       <header className="relative z-30 border-0 border-b border-solid border-line bg-snow">
         <div className="wrap flex min-h-19 items-center justify-between gap-4 py-2">
           <Link href={routes.home} aria-label={words.home(SITE_NAME)} className="inline-flex flex-none">
-            <Image src="/brand/logo.png" alt={SITE_NAME} width={424} height={112} sizes="(min-width: 640px) 204px, 167px" loading="eager" className="h-11 w-auto sm:h-13.5" />
+            <Image src="/brand/logo.png" alt={SITE_NAME} width={849} height={224} sizes="(min-width: 640px) 205px, 167px" loading="eager" className="h-11 w-auto sm:h-13.5" />
           </Link>
           <nav aria-label={words.mainMenu} className="flex items-center gap-6.5 max-[1099px]:hidden">
             <NavDropdown {...treksMenu} />

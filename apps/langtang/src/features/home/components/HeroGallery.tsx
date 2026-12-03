@@ -47,7 +47,7 @@ export const HeroGallery = ({ photos, title, badges }: HeroGalleryProps) => {
             ))}
           </ul>
         )}
-        <Image src="/brand/red-panda.png" alt="" width={116} height={128} sizes="48px" className="absolute top-3.5 right-3.5 h-auto w-12" />
+        <Image src="/brand/red-panda-keyline.png" alt="" width={116} height={128} sizes="48px" className="absolute top-3.5 right-3.5 h-auto w-12" />
         {count > 1 && (
           <>
             <button type="button" onClick={() => show(shown - 1)} aria-label={words.previous} className={`${ARROW} left-4.5`}>

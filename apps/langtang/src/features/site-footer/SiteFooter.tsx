@@ -57,7 +57,7 @@ export const SiteFooter = async () => {
       <div className="wrap grid grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))] gap-8 pt-11 pb-7 max-[1099px]:grid-cols-2 max-[599px]:grid-cols-1">
         <div className="flex flex-col gap-3">
           <Link href={routes.home} aria-label={nav.home(SITE_NAME)} className="self-start">
-            <Image src="/brand/logo-reversed.png" alt={SITE_NAME} width={410} height={112} sizes="205px" className="h-14 w-auto" />
+            <Image src="/brand/logo-reversed.png" alt={SITE_NAME} width={814} height={224} sizes="204px" className="h-14 w-auto" />
           </Link>
           <p className="max-w-60">{words.tagline}</p>
         </div>

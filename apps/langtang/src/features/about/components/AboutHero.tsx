@@ -51,7 +51,7 @@ export const AboutHero = async ({ top, stats }: { top: SitePageTop; stats: reado
           {top.cover && (
             <figure className="relative m-0 aspect-5/4 flex-[1_1_460px] overflow-hidden rounded-lg bg-night-raised">
               <SiteImage image={top.cover} isPriority sizes="(min-width: 1024px) 560px, 100vw" className="object-cover object-[50%_60%]" />
-              <Image src="/brand/red-panda.png" alt="" width={116} height={128} sizes="64px" className="absolute bottom-4 left-4 size-16 object-contain" />
+              <Image src="/brand/red-panda-keyline.png" alt="" width={116} height={128} sizes="64px" className="absolute bottom-4 left-4 size-16 object-contain" />
             </figure>
           )}
         </div>
