@@ -444,6 +444,8 @@ export type WebSitePageRow = CoverColumns & ShareColumns & {
   founder_photo_id: string | null;
   founder_photo_variant_widths: number[] | null;
   founder_photo_file_name?: string | null;
+  /** The founder photo's alt text typed in the admin (null without photo consent; missing on a view from before 2026-12-03). */
+  founder_photo_alt_text?: string | null;
   founder_photo_placeholder: string | null;
   /** The page's photos by place: [{ id, width, height, variant_widths, file_name, placeholder, place, position }] (About: 1 the founder, 2 "flexible", 3–5 the villages). */
   story_photos: unknown;

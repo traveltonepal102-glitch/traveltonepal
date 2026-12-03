@@ -37,7 +37,7 @@ export const HomeGuides = async ({ guides }: { guides: readonly HomeGuide[] }) =
           <ul className="m-0 flex min-w-0 flex-[1_1_420px] list-none flex-col p-0">
             {rest.slice(0, 4).map((guide) => (
               <li key={guide.slug} className="group relative grid grid-cols-[132px_minmax(0,1fr)] items-center gap-4.5 border-0 border-b border-solid border-line py-3.5 max-sm:grid-cols-[96px_minmax(0,1fr)]">
-                <span className="relative aspect-4/3 overflow-hidden rounded-[14px] bg-maroon-tint">{guide.image && <SiteImage image={{ ...guide.image, alt: "" }} sizes="132px" className="object-cover" />}</span>
+                <span className="relative aspect-4/3 overflow-hidden rounded-[14px] bg-maroon-tint">{guide.image && <SiteImage image={guide.image} sizes="132px" className="object-cover" />}</span>
                 <span className="flex flex-col gap-1">
                   <span className="text-[13px] leading-4 font-semibold tracking-[0.08em] text-saffron-ink uppercase">{guide.tag}</span>
                   {/* The link's ::after covers the row, so the whole row opens the blog. */}

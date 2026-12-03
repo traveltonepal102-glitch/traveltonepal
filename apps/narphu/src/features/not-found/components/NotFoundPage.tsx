@@ -19,7 +19,7 @@ import { NOT_FOUND_WORDS } from "../notFoundWords";
 const TrekLink = ({ trek, language }: { trek: HomeTrekCard; language: SiteLanguage }) => (
   <Link href={trek.href} className="flex items-center gap-4 rounded-2xl border border-solid border-line bg-snow p-3 text-text no-underline shadow-card hover:border-maroon">
     <span className="relative block aspect-4/3 w-24 flex-none overflow-hidden rounded-[10px] bg-maroon-tint sm:w-32">
-      {trek.image && <SiteImage image={{ ...trek.image, alt: "" }} sizes="128px" className="object-cover" />}
+      {trek.image && <SiteImage image={trek.image} sizes="128px" className="object-cover" />}
     </span>
     <span className="flex min-w-0 flex-col gap-0.5">
       <span lang={trek.language === language ? undefined : trek.language} className="font-display text-xl leading-6.5 font-semibold text-ink">

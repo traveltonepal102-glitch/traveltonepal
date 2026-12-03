@@ -13,9 +13,9 @@ const TONES = { sun: "bg-sun-tint text-sun-ink", forest: "bg-forest text-snow" }
 
 type PersonAvatarProps = { name: string; photo?: SiteImageSource; size?: keyof typeof SIZES; tone?: keyof typeof TONES };
 
-/** A person's round photo, or the first letter of their name on a warm or green disc. Decorative: their name is beside it. */
+/** A person's round photo, or the first letter of their name on a warm or green disc. The photo keeps its own text, for Google Images. */
 export const PersonAvatar = ({ name, photo, size = "small", tone = "sun" }: PersonAvatarProps) => (
   <span aria-hidden="true" className={`relative flex flex-none items-center justify-center overflow-hidden rounded-full leading-none font-bold ${SIZES[size].box} ${TONES[tone]}`}>
-    {photo ? <SiteImage image={{ ...photo, alt: "" }} sizes={SIZES[size].sizes} className="object-cover" /> : name.trim().charAt(0).toUpperCase()}
+    {photo ? <SiteImage image={photo} sizes={SIZES[size].sizes} className="object-cover" /> : name.trim().charAt(0).toUpperCase()}
   </span>
 );

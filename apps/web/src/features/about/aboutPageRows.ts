@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { IconTone } from "@/components/shared/iconTones";
 import { readPageRichText } from "@/features/site-pages/pageRichText";
 import { toSitePageTop } from "@/features/site-pages/sitePageRows";
-import { coverImage } from "@/lib/images";
+import { personImage } from "@/lib/images";
 import { listOf } from "@/lib/jsonList";
 import type { WebAboutTeamRow, WebSitePageRow } from "@/lib/supabase/database.types";
 import { SITE_NAME } from "@/lib/site";
@@ -23,7 +23,7 @@ const founderOf = (row: WebSitePageRow, photosBaseUrl: string): Founder | undefi
   const photo = row.founder_photo_id && row.founder_photo_variant_widths?.length
     ? {
         src: `${photosBaseUrl}/${row.founder_photo_id}`,
-        alt: name,
+        alt: row.founder_photo_alt_text?.trim() || name,
         variantWidths: row.founder_photo_variant_widths,
         fileName: row.founder_photo_file_name || undefined,
         placeholder: row.founder_photo_placeholder || undefined,
@@ -90,5 +90,5 @@ export const toAboutTeam = (rows: readonly WebAboutTeamRow[], photosBaseUrl: str
       place: row.place,
       languages: row.languages,
       group: row.team_group,
-      photo: coverImage(row, photosBaseUrl, row.name, row.name),
+      photo: personImage(row, photosBaseUrl, row.name),
     }));

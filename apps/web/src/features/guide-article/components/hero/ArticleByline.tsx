@@ -13,7 +13,7 @@ export const ArticleByline = ({ article }: { article: GuideArticle }) => (
   <div className="mt-1.5 flex flex-col gap-4 border-t border-white/20 pt-5 sm:flex-row sm:items-center sm:justify-between">
     <div className="flex items-center gap-3.5">
       <span aria-hidden="true" className="relative inline-flex size-12.5 flex-none items-center justify-center overflow-hidden rounded-full bg-saffron text-ink">
-        {article.author.photo ? <SiteImage image={{ ...article.author.photo, alt: "" }} sizes="50px" className="object-cover" /> : <Icon name="person" size={26} />}
+        {article.author.photo ? <SiteImage image={article.author.photo} sizes="50px" className="object-cover" /> : <Icon name="person" size={26} />}
       </span>
       <span className="flex flex-col leading-snug">
         <span className="inline-flex items-center gap-1.5 font-display text-lg font-bold">

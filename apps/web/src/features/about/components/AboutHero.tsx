@@ -17,7 +17,7 @@ const DEFAULT_PHOTO: SiteImageSource = { src: "/images/kyanjin-gompa-prayer-whee
  */
 export const AboutHero = ({ top, stats }: { top: SitePageTop; stats: readonly AboutStat[] }) => (
   <section aria-labelledby="about-title" className="relative overflow-hidden bg-navy text-white">
-    <SiteImage image={top.cover ? { ...top.cover, alt: "" } : DEFAULT_PHOTO} priority sizes="100vw" className="object-cover object-[50%_35%]" />
+    <SiteImage image={top.cover ?? DEFAULT_PHOTO} priority sizes="100vw" className="object-cover object-[50%_35%]" />
     <div aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-navy/85 via-navy/55 via-40% to-navy/97" />
 
     <div className={`${WRAP} relative flex flex-col items-start gap-5.5 pt-8 pb-44 md:pt-14`}>

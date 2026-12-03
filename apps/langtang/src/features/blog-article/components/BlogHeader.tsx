@@ -32,7 +32,7 @@ export const BlogHeader = ({ blog }: { blog: BlogArticle }) => {
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-muted">
             <span className="inline-flex items-center gap-2.5">
               <span className="relative inline-flex size-10 flex-none items-center justify-center overflow-hidden rounded-full bg-night font-display font-bold text-snow">
-                {author.photo ? <SiteImage image={{ ...author.photo, alt: "" }} sizes="40px" className="object-cover" /> : <span aria-hidden="true">{initialsOf(author.name)}</span>}
+                {author.photo ? <SiteImage image={author.photo} sizes="40px" className="object-cover" /> : <span aria-hidden="true">{initialsOf(author.name)}</span>}
               </span>
               <span>
                 {words.by} <strong className="text-ink">{author.name}</strong>

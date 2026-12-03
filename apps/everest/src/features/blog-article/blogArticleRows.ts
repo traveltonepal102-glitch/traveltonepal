@@ -3,7 +3,7 @@ import type { WebTravelGuidePageRow } from "@ttn/site-data/database.types";
 import { toBlock, toPerson, withAnchors } from "@ttn/site-data/guideBlocks";
 import type { GuideFactIcon } from "@ttn/site-data/guidePageJson";
 import { field, readAuthor, readChecker, readFacts, readMonthNotes, readSections } from "@ttn/site-data/guidePageJson";
-import { coverImage } from "@ttn/site-data/images";
+import { coverImage, personImage } from "@ttn/site-data/images";
 import { toPageDates } from "@ttn/site-data/pageDates";
 import { firstText } from "@ttn/site-data/rowText";
 import { photoShareUrl } from "@ttn/ui/lib/photos";
@@ -96,7 +96,7 @@ export const toBlogArticle = ({ page, treks, guides, photosBaseUrl, filesBaseUrl
     updatedLabel: laterUpdate && formatGuideDate(laterUpdate, language),
     readMinutes: page.read_minutes,
     author: author
-      ? { name: author.name, role: author.job_title, bio: author.bio, profileLinks: author.profile_links, photo: author.photo ? coverImage(author.photo, photosBaseUrl, author.name, author.name) : undefined, isOurTeam: author.kind !== "guest" }
+      ? { name: author.name, role: author.job_title, bio: author.bio, profileLinks: author.profile_links, photo: author.photo ? personImage(author.photo, photosBaseUrl, author.name) : undefined, isOurTeam: author.kind !== "guest" }
       : { name: words.team(SITE_NAME), role: "", bio: "", profileLinks: [], isOurTeam: true },
     checker: checker ? toPerson({ ...checker, quote: "" }, photosBaseUrl) : undefined,
     trek: trekOf(page.main_trek_slug) ?? trekOf(page.photo_trek_slug),

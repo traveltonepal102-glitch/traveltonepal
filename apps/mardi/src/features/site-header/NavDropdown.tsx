@@ -80,8 +80,7 @@ export const NavDropdown = ({ label, items, more, heading, isCurrent = false, cu
                   className="flex items-center gap-3 rounded-[10px] p-2 no-underline hover:bg-shade aria-[current=page]:bg-tint"
                 >
                   <span className="relative flex h-12 w-16 flex-none items-center justify-center overflow-hidden rounded-lg bg-tint text-forest/50">
-                    {/* Decorative: the title is right beside it. */}
-                    {item.image ? <SiteImage image={{ ...item.image, alt: "" }} sizes="64px" className="object-cover" /> : <TrailIcon name="mountain" size={24} />}
+                    {item.image ? <SiteImage image={item.image} sizes="64px" className="object-cover" /> : <TrailIcon name="mountain" size={24} />}
                   </span>
                   <span className="flex min-w-0 flex-col">
                     <span lang={item.language && item.language !== language ? item.language : undefined} className="text-base leading-5.5 font-bold text-night">

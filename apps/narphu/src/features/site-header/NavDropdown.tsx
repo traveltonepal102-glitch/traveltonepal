@@ -81,8 +81,7 @@ export const NavDropdown = ({ label, items, more, heading, hasTwoColumns = false
               <li key={item.title}>
                 <Link href={item.href} onClick={close} className="flex items-center gap-3 rounded-[10px] p-2 no-underline hover:bg-maroon-tint">
                   <span className="relative flex size-16 flex-none items-center justify-center overflow-hidden rounded-[10px] bg-maroon-tint text-maroon/40">
-                    {/* Decorative: the title is right beside it. */}
-                    {item.image ? <SiteImage image={{ ...item.image, alt: "" }} sizes="64px" className="object-cover" /> : <TrailIcon name="mountain" size={24} />}
+                    {item.image ? <SiteImage image={item.image} sizes="64px" className="object-cover" /> : <TrailIcon name="mountain" size={24} />}
                   </span>
                   <span className="flex min-w-0 flex-col">
                     <span lang={item.language && item.language !== language ? item.language : undefined} className="leading-5.5 font-semibold text-ink">

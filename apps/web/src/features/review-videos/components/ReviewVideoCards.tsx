@@ -78,7 +78,7 @@ export const ReviewVideoCards = ({ videos, current, onPick, variant }: ReviewVid
               >
                 <span className={`relative block aspect-video overflow-hidden rounded-lg bg-navy ${isCurrent ? "outline-2 outline-offset-3 outline-saffron" : ""}`}>
                   <SiteImage
-                    image={{ ...video.cover, alt: "" }}
+                    image={video.cover}
                     sizes={variant === "home" ? "252px" : "196px"}
                     className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
                   />

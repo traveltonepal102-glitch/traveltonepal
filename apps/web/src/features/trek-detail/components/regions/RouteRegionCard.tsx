@@ -28,7 +28,7 @@ export const RouteRegionCard = ({ stop, number }: RouteRegionCardProps) => {
     <article className={`${PANEL} flex h-full flex-col overflow-hidden`}>
       <div className="relative aspect-[2/1] max-h-56 w-full bg-brand-tint">
         {stop.image ? (
-          <SiteImage image={{ ...stop.image, alt: "" }} sizes="(min-width: 640px) 45vw, 100vw" className="object-cover" />
+          <SiteImage image={stop.image} sizes="(min-width: 640px) 45vw, 100vw" className="object-cover" />
         ) : (
           <Icon name="landscape" size={40} className="absolute inset-0 m-auto text-brand/40" />
         )}

@@ -1,7 +1,7 @@
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { PHOTO_PLACES, fieldOf, flexibleOf, honestOf, listenOf, openMindOf, paragraphsOf, photosByPlace, safetyOf, sectionObject, titledList } from "@ttn/site-data/aboutRows";
 import type { WebAboutTeamRow, WebSitePageRow } from "@ttn/site-data/database.types";
-import { coverImage } from "@ttn/site-data/images";
+import { personImage } from "@ttn/site-data/images";
 import { readPageRichText } from "@ttn/site-data/pageRichText";
 
 import { toSitePageTop } from "@/features/site-pages/sitePageRows";
@@ -60,4 +60,4 @@ export const toTeam = (rows: readonly WebAboutTeamRow[], ownGuideIds: ReadonlySe
   rows
     .filter((row) => row.team_group === "office" || ownGuideIds.has(row.id))
     .toSorted((a, b) => a.sort_group - b.sort_group || b.years_guiding - a.years_guiding || a.name.localeCompare(b.name))
-    .map((row) => ({ id: row.id, name: row.name, role: row.role, place: row.place, languages: row.languages, group: row.team_group, photo: coverImage(row, photosBaseUrl, row.name, row.name) }));
+    .map((row) => ({ id: row.id, name: row.name, role: row.role, place: row.place, languages: row.languages, group: row.team_group, photo: personImage(row, photosBaseUrl, row.name) }));

@@ -32,7 +32,7 @@ export const StoryCard = async ({ company, hasTeam }: StoryCardProps) => {
       <div className="grid grid-cols-[150px_minmax(0,1fr)] items-start gap-6 max-[599px]:grid-cols-1">
         {founder.photo && (
           <div className="relative aspect-4/5 w-full max-w-50 overflow-hidden rounded-[10px] bg-sand">
-            <SiteImage image={{ ...founder.photo, alt: `${founder.name}, ${founder.role}` }} sizes="200px" className="object-cover" />
+            <SiteImage image={founder.photo} sizes="200px" className="object-cover" />
           </div>
         )}
         <div className={`flex min-w-0 flex-col gap-3 ${founder.photo ? "" : "col-span-full"}`}>

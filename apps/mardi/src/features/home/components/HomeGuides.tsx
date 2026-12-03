@@ -19,7 +19,7 @@ const LISTED = 4;
 /** One of the posts beside the first: a thumbnail, the topic and the title; the title's link covers the row. */
 const GuideRow = ({ guide, language }: { guide: HomeGuide; language: SiteLanguage }) => (
   <li className="group relative flex gap-3.5 [--text-measure:none]">
-    <span className="relative aspect-4/3 w-28 flex-none overflow-hidden rounded-lg bg-rule">{guide.image && <SiteImage image={{ ...guide.image, alt: "" }} sizes="112px" className="object-cover" />}</span>
+    <span className="relative aspect-4/3 w-28 flex-none overflow-hidden rounded-lg bg-rule">{guide.image && <SiteImage image={guide.image} sizes="112px" className="object-cover" />}</span>
     <div className="min-w-0">
       <GuideMeta guide={guide} isTopicOnly />
       <h3 lang={guide.language === language ? undefined : guide.language} className="m-0 mt-0.5 text-base leading-[1.35] font-bold">

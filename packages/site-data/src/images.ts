@@ -47,6 +47,13 @@ export const coverImage = (row: CoverColumns, photosBaseUrl: string, subject: st
   };
 };
 
+/**
+ * A person's photo (trekking guide, author, team member) as a SiteImageSource: the photo's own alt text typed in the
+ * admin, else the person's name. Never the name over typed text: Google Images reads what the admin wrote.
+ */
+export const personImage = (row: CoverColumns, photosBaseUrl: string, name: string): SiteImageSource | undefined =>
+  coverImage(row, photosBaseUrl, name, row.cover_alt_text?.trim() || name);
+
 /** A page's chosen share photo (Google card in the admin) as a SiteImageSource; undefined when none is chosen. */
 export const sharePhotoImage = (row: ShareColumns, photosBaseUrl: string, subject: string): SiteImageSource | undefined =>
   coverImage(

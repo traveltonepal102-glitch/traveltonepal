@@ -1,6 +1,6 @@
 import { toSiteCurrency } from "@ttn/config/siteLanguage";
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
-import { coverImage } from "@ttn/site-data/images";
+import { coverImage, personImage } from "@ttn/site-data/images";
 import type { WebTrekGuideRow, WebTrekPageRow } from "@ttn/site-data/database.types";
 import { googleMapLinks } from "@ttn/site-data/googleMapLinks";
 import { certBadgeOf, certificationsOf } from "@ttn/site-data/guideCredentials";
@@ -38,7 +38,7 @@ export const toHomeGuideTeam = (rows: readonly WebTrekGuideRow[], region: string
           certifications: certificationsOf(row, language),
           languages: row.languages.flatMap((entry) => firstText(entry) ?? []),
           // A portrait: its image text is the guide's name, not where it was taken.
-          photo: coverImage(row, photosBaseUrl, name, name),
+          photo: personImage(row, photosBaseUrl, name),
         },
       ];
     });

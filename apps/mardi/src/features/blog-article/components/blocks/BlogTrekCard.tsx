@@ -38,7 +38,7 @@ export const BlogTrekCard = async ({ trek, layout }: BlogTrekCardProps) => {
 
   return (
     <div className={`card overflow-hidden ${style.card}`}>
-      <div className={`relative bg-line ${style.photo}`}>{trek.image && <SiteImage image={{ ...trek.image, alt: "" }} sizes={style.sizes} className="object-cover" />}</div>
+      <div className={`relative bg-line ${style.photo}`}>{trek.image && <SiteImage image={trek.image} sizes={style.sizes} className="object-cover" />}</div>
       <div className="px-4.5 pt-4 pb-4.5">
         <p className={`eyebrow`}>{words.trekInGuide}</p>
         <p lang={trek.language === language ? undefined : trek.language} className="mt-0.5 text-[19px] leading-[1.35] font-bold text-night">

@@ -23,7 +23,7 @@ export const PlanThisTrek = async ({ trek }: { trek: HomeTrekCard }) => {
   return (
   <section aria-labelledby="plan-trek-h" className="flex flex-col gap-3 rounded-2xl border border-solid border-line bg-snow p-4.5">
     <div className="flex items-center gap-3">
-      <span className="relative block size-16 flex-none overflow-hidden rounded-[10px] bg-sky">{trek.image && <SiteImage image={{ ...trek.image, alt: "" }} sizes="64px" className="object-cover" />}</span>
+      <span className="relative block size-16 flex-none overflow-hidden rounded-[10px] bg-sky">{trek.image && <SiteImage image={trek.image} sizes="64px" className="object-cover" />}</span>
       <span className="flex min-w-0 flex-col">
         <span className="text-sm leading-5 text-muted">{words.planThisTrek}</span>
         <h2 id="plan-trek-h" lang={trek.language === language ? undefined : trek.language} className="text-lg! leading-5.75!">

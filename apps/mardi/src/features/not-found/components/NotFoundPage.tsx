@@ -21,7 +21,7 @@ import { NOT_FOUND_WORDS } from "../notFoundWords";
 /** A trek as a card (design: `.trekcard`): its photo, name and short facts. */
 const TrekLink = ({ trek, language }: { trek: HomeTrekCard; language: SiteLanguage }) => (
   <Link href={trek.href} className="group card flex h-full flex-col overflow-hidden text-text no-underline hover:text-text">
-    <span className="relative block aspect-16/10 bg-line">{trek.image && <SiteImage image={{ ...trek.image, alt: "" }} sizes="(min-width: 1001px) 280px, (min-width: 641px) 45vw, 92vw" className="object-cover" />}</span>
+    <span className="relative block aspect-16/10 bg-line">{trek.image && <SiteImage image={trek.image} sizes="(min-width: 1001px) 280px, (min-width: 641px) 45vw, 92vw" className="object-cover" />}</span>
     <span className="flex flex-col gap-1 px-4 pt-3.5 pb-4.5">
       <span lang={trek.language === language ? undefined : trek.language} className="text-h3 font-bold text-night group-hover:underline group-hover:underline-offset-3">
         {trek.name}

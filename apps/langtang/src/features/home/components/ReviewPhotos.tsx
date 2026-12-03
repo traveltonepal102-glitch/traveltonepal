@@ -50,7 +50,7 @@ export const ReviewPhotos = ({ photos, reviewerName }: { photos: readonly SiteIm
                 aria-label={isLastOfMore ? words.all(photos.length, reviewerName) : words.open(index + 1, reviewerName)}
                 className="group relative block size-full cursor-zoom-in overflow-hidden border-0 bg-sand p-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
               >
-                <SiteImage image={{ ...photo, alt: "" }} sizes={isWide ? FULL_WIDTH : HALF_WIDTH} className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" />
+                <SiteImage image={photo} sizes={isWide ? FULL_WIDTH : HALF_WIDTH} className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" />
                 <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-night/30 text-snow opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none">
                   <TrailIcon name="zoom-in" size={26} />
                 </span>

@@ -1,7 +1,7 @@
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { PHOTO_PLACES, fieldOf, flexibleOf, honestOf, listenOf, openMindOf, photosByPlace, safetyOf, sectionObject, titledList } from "@ttn/site-data/aboutRows";
 import type { WebAboutTeamRow, WebSitePageRow } from "@ttn/site-data/database.types";
-import { coverImage } from "@ttn/site-data/images";
+import { personImage } from "@ttn/site-data/images";
 import { readPageRichText } from "@ttn/site-data/pageRichText";
 
 import { toSitePageTop } from "@/features/site-pages/sitePageRows";
@@ -73,5 +73,5 @@ export const toTeam = (rows: readonly WebAboutTeamRow[], ownGuideIds: ReadonlySe
       years: row.years_guiding,
       languages: row.languages,
       group: row.team_group,
-      photo: coverImage(row, photosBaseUrl, row.name, row.name),
+      photo: personImage(row, photosBaseUrl, row.name),
     }));

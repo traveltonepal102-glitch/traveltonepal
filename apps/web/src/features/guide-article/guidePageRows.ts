@@ -1,7 +1,7 @@
 import { DEFAULT_GUIDE_HELP_BOX as DEFAULT_HELP_BOX } from "@ttn/config/guideHelpBox";
 
 import type { TrekSummary } from "@/features/treks/types";
-import { coverImage, sharePhotoImage } from "@/lib/images";
+import { coverImage, personImage, sharePhotoImage } from "@/lib/images";
 import { firstText } from "@/lib/rowText";
 import type { WebTravelGuidePageRow } from "@/lib/supabase/database.types";
 import { SITE_NAME } from "@/lib/site";
@@ -51,7 +51,7 @@ export const toGuideArticle = ({ page, treks }: GuidePageSource, photosBaseUrl: 
           role: author.job_title,
           bio: author.bio,
           profileLinks: author.profile_links,
-          photo: author.photo ? coverImage(author.photo, photosBaseUrl, author.name, author.name) : undefined,
+          photo: author.photo ? personImage(author.photo, photosBaseUrl, author.name) : undefined,
           isVerified: author.kind !== "guest",
         }
       : { name: `${SITE_NAME} team`, role: "", bio: "", profileLinks: [], isVerified: true },

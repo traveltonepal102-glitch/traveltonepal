@@ -1,7 +1,9 @@
 import { photoUrl } from "@ttn/ui/lib/photos";
 import { describe, expect, it } from "vitest";
 
-import { coverImage, imageFileUrl } from "./images";
+import { photosByPlace } from "@ttn/site-data/aboutRows";
+
+import { coverImage, imageFileUrl, personImage } from "./images";
 
 const BASE = "https://example.supabase.co/storage/v1/object/public/photos";
 const row = { cover_id: "p1", cover_width: 2400, cover_height: 1600, cover_variant_widths: [400, 800, 1200, 2400], cover_placeholder: "data:image/webp;base64,x", cover_place: "Kyanjin Gompa" };
@@ -47,5 +49,23 @@ describe("imageFileUrl", () => {
     const photo = coverImage({ ...row, cover_file_name: "kyanjin-gompa-langtang" }, BASE, "Langtang region");
     expect(photo?.fileName).toBe("kyanjin-gompa-langtang");
     expect(photo && imageFileUrl(photo, 1200)).toBe(`${BASE}/p1/kyanjin-gompa-langtang-1200.webp`);
+  });
+});
+
+describe("personImage", () => {
+  it("describes a person's photo with its typed alt text, else the person's name", () => {
+    expect(personImage({ ...row, cover_alt_text: " Devi Khatri, trekking guide, at Tilicho Lake " }, BASE, "Devi Khatri")?.alt).toBe("Devi Khatri, trekking guide, at Tilicho Lake");
+    expect(personImage({ ...row, cover_alt_text: "" }, BASE, "Devi Khatri")?.alt).toBe("Devi Khatri");
+    expect(personImage({ ...row, cover_id: null }, BASE, "Devi Khatri")).toBeUndefined();
+  });
+});
+
+describe("photosByPlace", () => {
+  const photo = { id: "p2", width: 1200, height: 800, variant_widths: [400, 800], file_name: "phu-village", placeholder: "", place: "Phu", position: 3 };
+
+  it("prefers the photo's typed alt text over the page's words, then the page's words, then its place", () => {
+    expect(photosByPlace([{ ...photo, alt_text: " Stone houses of Phu " }], BASE, "Nar Phu Trek")(3, "Phu: a village")?.alt).toBe("Stone houses of Phu");
+    expect(photosByPlace([{ ...photo, alt_text: "" }], BASE, "Nar Phu Trek")(3, "Phu: a village")?.alt).toBe("Phu: a village");
+    expect(photosByPlace([{ ...photo, alt_text: null }], BASE, "Nar Phu Trek")(3, "")?.alt).toBe("Phu, Nar Phu Trek");
   });
 });

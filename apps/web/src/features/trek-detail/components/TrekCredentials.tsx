@@ -50,7 +50,7 @@ export const TrekCredentials = async () => {
         <div className="flex items-center gap-3.5">
           <span className="relative inline-flex h-16 w-20 flex-none items-center justify-center overflow-hidden rounded-md border border-line-strong bg-surface text-subtle">
             {certificate.image ? (
-              <SiteImage image={{ ...certificate.image, alt: "" }} sizes="80px" className="object-cover" />
+              <SiteImage image={certificate.image} sizes="80px" className="object-cover" />
             ) : (
               <Icon name="description" size={22} />
             )}

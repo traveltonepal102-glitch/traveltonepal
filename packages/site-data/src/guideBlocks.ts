@@ -11,7 +11,7 @@ import type { RichTextDoc } from "@ttn/ui/lib/richText";
 
 import type { CoverRow, PersonRow, SectionRow } from "./guidePageJson";
 import { field, readDays, readPeople, readPhotos } from "./guidePageJson";
-import { coverImage } from "./images";
+import { coverImage, personImage } from "./images";
 import type { SiteImageSource } from "./images";
 
 /** A trekking guide shown in the article (a tip, their own words, or "Meet the guides"). */
@@ -92,7 +92,7 @@ export const toPerson = (row: PersonRow, photosBaseUrl: string): GuidePerson => 
   name: row.name,
   role: row.role,
   quote: row.quote || undefined,
-  photo: row.photo ? coverImage(row.photo, photosBaseUrl, row.name, row.name) : undefined,
+  photo: row.photo ? personImage(row.photo, photosBaseUrl, row.name) : undefined,
 });
 
 const toImage = (row: CoverRow, photosBaseUrl: string, subject: string, alt?: string) => coverImage(row, photosBaseUrl, subject, alt);

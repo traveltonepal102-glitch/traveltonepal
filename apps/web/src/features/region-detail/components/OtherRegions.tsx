@@ -33,7 +33,7 @@ export const OtherRegions = ({ regions }: { regions: readonly RegionCard[] }) =>
                 <span className="relative block h-37.5 bg-navy">
                   {region.image ? (
                     <SiteImage
-                      image={{ ...region.image, alt: "" }}
+                      image={region.image}
                       sizes="(min-width: 1280px) 300px, (min-width: 640px) 50vw, 100vw"
                       className="object-cover"
                     />

@@ -28,7 +28,7 @@ export const GuideTrekCard = async ({ trek }: { trek: HomeTrekCard }) => {
     <>
       {trek.image && (
         <span className="relative block h-30 flex-[0_0_160px] overflow-hidden rounded-md max-sm:flex-auto">
-          <SiteImage image={{ ...trek.image, alt: "" }} sizes="(min-width: 640px) 160px, 92vw" className="object-cover" />
+          <SiteImage image={trek.image} sizes="(min-width: 640px) 160px, 92vw" className="object-cover" />
         </span>
       )}
       <span className="flex flex-[1_1_260px] flex-col gap-1">

@@ -79,7 +79,7 @@ export const HeroGallery = ({ photos, title, badges }: HeroGalleryProps) => {
                   aria-pressed={isMore ? undefined : shown === index}
                   className={`relative block aspect-4/3 w-full cursor-pointer overflow-hidden rounded-[8px] border-2 border-solid bg-mist p-0 ${shown === index && !isMore ? "border-rust" : "border-transparent"}`}
                 >
-                  <SiteImage image={{ ...thumb, alt: "" }} sizes="(min-width: 800px) 130px, 33vw" className="object-cover" />
+                  <SiteImage image={thumb} sizes="(min-width: 800px) 130px, 33vw" className="object-cover" />
                   {isMore && <span className="absolute inset-0 flex items-center justify-center bg-night/60 text-base font-bold text-snow">+{count - (THUMBS - 1)}</span>}
                 </button>
               </li>

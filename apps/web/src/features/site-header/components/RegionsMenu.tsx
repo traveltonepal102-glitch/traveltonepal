@@ -19,8 +19,7 @@ const RegionItem = ({ region, index }: { region: RegionLink; index: number }) =>
       className={`relative inline-flex size-12 flex-none items-center justify-center overflow-hidden rounded-md text-white ${TILE_COLORS[index % TILE_COLORS.length]}`}
     >
       {region.image ? (
-        // The region's name is next to it, so the picture is decorative here.
-        <SiteImage image={{ ...region.image, alt: "" }} sizes="48px" className="object-cover" />
+        <SiteImage image={region.image} sizes="48px" className="object-cover" />
       ) : (
         <Icon name="landscape" size={22} />
       )}

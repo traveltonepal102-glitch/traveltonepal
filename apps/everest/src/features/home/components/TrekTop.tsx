@@ -45,7 +45,7 @@ export const TrekTop = async ({ top, trek, rating, hasReviews, mainPhoto, before
       <section aria-labelledby="top-title" className="relative isolate overflow-hidden bg-ink text-on-ocean-muted">
         {heroPhoto && (
           <div aria-hidden="true" className="absolute inset-0 -z-10">
-            <SiteImage image={{ ...heroPhoto, alt: "" }} sizes={HERO_SIZES} isPriority className="hero-photo object-cover object-[50%_35%]" />
+            <SiteImage image={heroPhoto} sizes={HERO_SIZES} isPriority className="hero-photo object-cover object-[50%_35%]" />
             <div className="absolute inset-0 bg-[linear-gradient(100deg,rgb(11_37_69/0.94)_0%,rgb(11_37_69/0.78)_45%,rgb(11_37_69/0.35)_100%)] max-lg:bg-ink/80" />
           </div>
         )}

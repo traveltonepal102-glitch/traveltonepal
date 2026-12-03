@@ -58,7 +58,7 @@ export const ReviewVideoList = ({ videos, current, onPick }: ReviewVideoListProp
                 <span
                   className={`relative block aspect-video overflow-hidden rounded-lg border border-solid bg-night ${isCurrent ? "border-forest outline-2 outline-offset-2 outline-forest outline-solid" : "border-rule"}`}
                 >
-                  <SiteImage image={{ ...video.cover, alt: "" }} sizes="(min-width: 1001px) 250px, (min-width: 640px) 31vw, 44vw" className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" />
+                  <SiteImage image={video.cover} sizes="(min-width: 1001px) 250px, (min-width: 640px) 31vw, 44vw" className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" />
                   {isCurrent ? (
                     <span className="absolute bottom-2 left-2 rounded-full bg-forest px-2.5 py-0.5 text-fine font-bold text-snow">{words.playing}</span>
                   ) : (

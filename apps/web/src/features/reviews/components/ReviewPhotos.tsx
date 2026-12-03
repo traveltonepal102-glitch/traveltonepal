@@ -33,7 +33,7 @@ export const ReviewPhotos = ({ photos, reviewer }: ReviewPhotosProps) => {
                 aria-label={isMore ? `All ${photos.length} photos from ${reviewer}'s review` : `Open photo ${index + 1} from ${reviewer}'s review`}
                 className="relative block aspect-square w-full cursor-pointer overflow-hidden rounded-lg border-0 bg-brand-tint p-0"
               >
-                <SiteImage image={{ ...photo, alt: "" }} sizes="(min-width: 768px) 80px, 20vw" className="object-cover transition-transform hover:scale-105 motion-reduce:transition-none" />
+                <SiteImage image={photo} sizes="(min-width: 768px) 80px, 20vw" className="object-cover transition-transform hover:scale-105 motion-reduce:transition-none" />
                 {isMore && <span className="absolute inset-0 flex items-center justify-center bg-ink/60 text-body-sm font-bold text-white">+{photos.length - (SHOWN - 1)}</span>}
               </button>
             </li>

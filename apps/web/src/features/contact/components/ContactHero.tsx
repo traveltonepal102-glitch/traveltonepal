@@ -18,13 +18,9 @@ export const ContactHero = async ({ top }: { top: SitePageTop }) => {
       aria-labelledby="contact-title"
       className="relative overflow-hidden bg-navy text-white"
     >
-      {/* Decorative: the title says what the page is. */}
+      {/* The picked photo keeps its own text; the stock one is decorative (the title says what the page is). */}
       <SiteImage
-        image={
-          top.cover
-            ? { ...top.cover, alt: "" }
-            : { src: "/images/langtang-khola-river.jpg", alt: "" }
-        }
+        image={top.cover ?? { src: "/images/langtang-khola-river.jpg", alt: "" }}
         priority
         sizes="100vw"
         className="object-cover"

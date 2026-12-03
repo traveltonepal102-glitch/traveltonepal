@@ -42,7 +42,7 @@ export const TrekCredentials = async () => {
         <div className="card mt-3 flex flex-wrap items-center justify-between gap-3.5 p-3.5">
           <div className="flex items-center gap-3.5">
             <span className="relative h-14 w-18 flex-none overflow-hidden rounded-lg bg-tint">
-              <SiteImage image={{ ...certificate, alt: "" }} sizes="72px" className="object-cover" />
+              <SiteImage image={certificate} sizes="72px" className="object-cover" />
             </span>
             <strong className="font-bold text-night">{words.certificate}</strong>
           </div>

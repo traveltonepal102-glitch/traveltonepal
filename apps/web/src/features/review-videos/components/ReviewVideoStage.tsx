@@ -74,7 +74,7 @@ export const ReviewVideoStage = (props: ReviewVideoStageProps) => {
           </>
         ) : (
           <>
-            <SiteImage image={{ ...video.cover, alt: "" }} sizes={sizes} className="object-cover" />
+            <SiteImage image={video.cover} sizes={sizes} className="object-cover" />
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-navy/45 p-4 text-center">
               <button
                 type="button"

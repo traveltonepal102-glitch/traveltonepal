@@ -9,7 +9,7 @@ import { ABOUT_PATHS } from "@/lib/navigation";
 
 import { CARD_TITLE, EYEBROW, PANEL, TEXT_ACTION } from "./styles";
 
-/** The founder's photo, or a person icon until there is one, with a "verified" tick. Decorative: the name is beside it. */
+/** The founder's photo, or a person icon until there is one, with a "verified" tick. The photo keeps its own text, for Google Images. */
 const Portrait = ({ photo }: { photo?: SiteImageSource }) => (
   <span
     aria-hidden="true"
@@ -18,7 +18,7 @@ const Portrait = ({ photo }: { photo?: SiteImageSource }) => (
     {photo ? (
       <span className="absolute inset-0 overflow-hidden rounded-[10px]">
         <SiteImage
-          image={{ ...photo, alt: "" }}
+          image={photo}
           sizes="112px"
           className="object-cover"
         />

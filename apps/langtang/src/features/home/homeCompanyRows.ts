@@ -27,8 +27,8 @@ export const toHomeCompany = (about: WebSitePageRow | null, photosBaseUrl: strin
       ? {
           name,
           role: about?.founder_role?.trim() ?? "",
-          // A portrait beside the name, so it needs no image text of its own.
-          photo: photoId && widths?.length ? { src: `${photosBaseUrl}/${photoId}`, alt: "", variantWidths: widths, fileName: about?.founder_photo_file_name || undefined } : undefined,
+          // The photo's typed alt text, else "name, role" (the story card has no other text for it).
+          photo: photoId && widths?.length ? { src: `${photosBaseUrl}/${photoId}`, alt: about?.founder_photo_alt_text?.trim() || [name, about?.founder_role?.trim()].filter(Boolean).join(", "), variantWidths: widths, fileName: about?.founder_photo_file_name || undefined } : undefined,
         }
       : null,
     promisesHeading: textOf(content, "promisesHeading"),

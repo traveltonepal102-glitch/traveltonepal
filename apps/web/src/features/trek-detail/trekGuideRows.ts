@@ -2,7 +2,7 @@ import { certBadgeOf, certificationsOf } from "@ttn/site-data/guideCredentials";
 import type { IconName } from "@ttn/ui/icon";
 
 import type { TrekGuide } from "@/features/team/types";
-import { coverImage } from "@/lib/images";
+import { personImage } from "@/lib/images";
 import { firstText } from "@/lib/rowText";
 import type { WebTrekGuideRow } from "@/lib/supabase/database.types";
 
@@ -40,7 +40,7 @@ export const toTrekGuides = (rows: readonly WebTrekGuideRow[], regionName: strin
           certifications: certificationsOf(row),
           languages: row.languages.flatMap((language) => firstText(language) ?? []),
           // A portrait: its image text is the guide's name, not where it was taken.
-          photo: coverImage(row, photosBaseUrl, name, name),
+          photo: personImage(row, photosBaseUrl, name),
         },
       ];
     });

@@ -136,7 +136,7 @@ const pagePhotoSchema = z.object({
 /** The page's photos by place (site_page_photos.position): 1 the founder, 2 "flexible", 3–5 the villages. */
 export const PHOTO_PLACES = { founder: 1, flexible: 2, places: [3, 4, 5] } as const;
 
-/** A function giving the photo at a place, described by `alt` (or by the photo's own alt text, or where it was taken). */
+/** A function giving the photo at a place, described by the photo's own alt text typed in the admin, else by `alt` (the page's words for it), else by where it was taken. */
 export const photosByPlace = (value: unknown, photosBaseUrl: string, siteName: string) => {
   const photos = listOf(value, pagePhotoSchema);
   return (position: number, alt: string): SiteImageSource | undefined => {
@@ -144,7 +144,7 @@ export const photosByPlace = (value: unknown, photosBaseUrl: string, siteName: s
     if (!photo) return undefined;
     return {
       src: `${photosBaseUrl}/${photo.id}`,
-      alt: alt || photoAltText({ place: photo.place ?? "", altText: photo.alt_text }, siteName),
+      alt: photo.alt_text?.trim() || alt || photoAltText({ place: photo.place ?? "" }, siteName),
       variantWidths: photo.variant_widths,
       fileName: photo.file_name || undefined,
       placeholder: photo.placeholder || undefined,

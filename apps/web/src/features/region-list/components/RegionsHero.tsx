@@ -34,7 +34,7 @@ export const RegionsHero = ({ top, regionCount, trekCount, altitudeRange }: Regi
 
   return (
     <section aria-labelledby="regions-title" className="relative overflow-hidden bg-navy text-white">
-      <SiteImage image={top.cover ? { ...top.cover, alt: "" } : DEFAULT_PHOTO} priority quality={HERO_PHOTO_QUALITY} sizes="100vw" className="object-cover object-[50%_45%]" />
+      <SiteImage image={top.cover ?? DEFAULT_PHOTO} priority quality={HERO_PHOTO_QUALITY} sizes="100vw" className="object-cover object-[50%_45%]" />
       <div aria-hidden="true" className="absolute inset-0 bg-linear-to-r from-navy/94 via-navy/72 via-55% to-navy/30" />
 
       <div className={`${WRAP} relative flex flex-col gap-4 pt-5.5 pb-12`}>

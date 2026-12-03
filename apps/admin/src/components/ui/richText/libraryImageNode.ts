@@ -50,8 +50,8 @@ export const LibraryImage = Node.create({
   },
 });
 
-/** A library photo as the image to insert; its place is the first description. */
+/** A library photo as the image to insert; its first description is the photo's alt text from the Photos screen, else its place. */
 export const libraryImageContent = (photo: Photo) => ({
   type: "image",
-  attrs: { photoId: photo.id, alt: photo.place, width: photo.width, height: photo.height, variantWidths: photo.variantWidths, fileName: photo.fileName },
+  attrs: { photoId: photo.id, alt: photo.altText.trim() || photo.place, width: photo.width, height: photo.height, variantWidths: photo.variantWidths, fileName: photo.fileName },
 });

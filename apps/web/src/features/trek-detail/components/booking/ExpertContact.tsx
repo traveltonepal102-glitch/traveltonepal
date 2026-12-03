@@ -8,14 +8,14 @@ import type { SiteImageSource } from "@/lib/images";
 
 const SIDE_AVATAR = "inline-flex size-10 items-center justify-center rounded-full border-2 border-white bg-[#d3e3f1] text-[#5e86ad]";
 
-/** Decorative: the team as three avatars, the expert in the middle (the founder's photo, else an icon; the name is beside it). */
+/** The team as three avatars, the expert in the middle (the founder's photo, else an icon; the name is beside it). */
 const TeamAvatars = ({ photo }: { photo?: SiteImageSource }) => (
   <span aria-hidden="true" className="flex flex-none items-center">
     <span className={SIDE_AVATAR}>
       <Icon name="person" />
     </span>
     <span className="relative z-1 -ml-3 inline-flex size-14 items-center justify-center overflow-hidden rounded-full border-2 border-brand bg-brand-tint text-brand shadow-[0_0_0_2px_#fff]">
-      {photo ? <SiteImage image={{ ...photo, alt: "" }} sizes="56px" className="object-cover" /> : <Icon name="support_agent" size={26} />}
+      {photo ? <SiteImage image={photo} sizes="56px" className="object-cover" /> : <Icon name="support_agent" size={26} />}
     </span>
     <span className={`${SIDE_AVATAR} -ml-3`}>
       <Icon name="person" />

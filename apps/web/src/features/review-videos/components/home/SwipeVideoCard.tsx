@@ -53,7 +53,7 @@ export const SwipeVideoCard = ({ video, isInView }: SwipeVideoCardProps) => (
       <CardPlayer video={video} />
     ) : (
       <button type="button" onClick={showCard} aria-label={`Show ${video.name}'s video`} className="relative block aspect-video cursor-pointer bg-navy">
-        <SiteImage image={{ ...video.cover, alt: "" }} sizes={SIZES} className="object-cover" />
+        <SiteImage image={video.cover} sizes={SIZES} className="object-cover" />
         <span className="absolute inset-0 flex items-center justify-center bg-navy/30">
           <span className="inline-flex size-14 items-center justify-center rounded-full bg-white/95 text-brand">
             <PlayGlyph size={22} />

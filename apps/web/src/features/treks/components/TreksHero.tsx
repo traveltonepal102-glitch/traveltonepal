@@ -32,7 +32,7 @@ export const TreksHero = ({ top, trekCount, regionCount }: TreksHeroProps) => {
 
   return (
     <section aria-labelledby="treks-title" className="relative overflow-hidden bg-navy text-white">
-      <SiteImage image={top.cover ? { ...top.cover, alt: "" } : DEFAULT_PHOTO} priority quality={HERO_PHOTO_QUALITY} sizes="100vw" className="object-cover object-[50%_40%]" />
+      <SiteImage image={top.cover ?? DEFAULT_PHOTO} priority quality={HERO_PHOTO_QUALITY} sizes="100vw" className="object-cover object-[50%_40%]" />
       {/* Phones get stronger shading: the text runs across the bright right side of the photo there too. */}
       <div
         aria-hidden="true"

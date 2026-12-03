@@ -57,7 +57,7 @@ export const ReviewVideoStage = ({ video, containerRef, frameRef, isLoaded, isMu
         </>
       ) : (
         <>
-          <SiteImage image={{ ...video.cover, alt: "" }} sizes="(min-width: 1280px) 860px, (min-width: 1024px) 66vw, 94vw" className="object-cover" />
+          <SiteImage image={video.cover} sizes="(min-width: 1280px) 860px, (min-width: 1024px) 66vw, 94vw" className="object-cover" />
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-linear-to-t from-night/85 via-ink/50 to-ink/25 p-5 text-center">
             <button
               type="button"

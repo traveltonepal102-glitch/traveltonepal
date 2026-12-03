@@ -1,4 +1,4 @@
-import { coverImage } from "@/lib/images";
+import { personImage } from "@/lib/images";
 import { firstText } from "@/lib/rowText";
 import type { WebRegionGuideRow } from "@/lib/supabase/database.types";
 
@@ -24,7 +24,7 @@ export const toRegionGuides = (rows: readonly WebRegionGuideRow[], photosBaseUrl
         languages: row.languages.flatMap((language) => firstText(language) ?? []),
         isLicensed: row.is_licensed,
         // A portrait: its image text is the guide's name, not where it was taken.
-        photo: coverImage(row, photosBaseUrl, name, name),
+        photo: personImage(row, photosBaseUrl, name),
       },
     ];
   });

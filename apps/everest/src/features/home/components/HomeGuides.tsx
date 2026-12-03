@@ -38,7 +38,7 @@ export const HomeGuides = ({ guides, language }: { guides: readonly HomeGuide[];
             {rest.slice(0, 4).map((guide) => (
               <li key={guide.slug} className="group relative grid flex-1 grid-cols-[132px_minmax(0,1fr)] items-center gap-5 py-4 max-sm:grid-cols-[96px_minmax(0,1fr)] max-sm:gap-4">
                 <span className="relative aspect-4/3 overflow-hidden rounded-[14px] bg-ocean-tint">
-                  {guide.image && <SiteImage image={{ ...guide.image, alt: "" }} sizes="132px" className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" />}
+                  {guide.image && <SiteImage image={guide.image} sizes="132px" className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" />}
                 </span>
                 <span className="flex min-w-0 flex-col gap-1.5">
                   <span className="text-xs leading-4 font-bold tracking-[0.1em] text-glacier-ink uppercase">{guide.tag}</span>

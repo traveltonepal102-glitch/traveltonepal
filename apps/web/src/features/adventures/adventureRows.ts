@@ -18,7 +18,7 @@ const toSteps = (value: unknown): AdventureStep[] =>
 
 /** A web_adventures row as its card shows it; null without a usable photo (the card needs one). */
 export const toAdventure = (row: WebAdventureRow, photosBaseUrl: string): Adventure | null => {
-  const photo = coverImage(row, photosBaseUrl, row.title, row.photo_alt.trim() || row.title);
+  const photo = coverImage(row, photosBaseUrl, row.title, row.photo_alt);
   if (!photo) return null;
   return { id: row.id, title: row.title.trim(), tag: row.tag.trim() || undefined, summary: row.summary.trim(), photo };
 };

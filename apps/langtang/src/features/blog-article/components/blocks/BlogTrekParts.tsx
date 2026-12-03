@@ -24,7 +24,7 @@ export const BlogTrekCard = async ({ trek }: { trek: HomeTrekCard }) => {
   const language = await currentLanguage();
   const inner = (
     <>
-      <span className="relative block aspect-4/3 w-24 flex-none overflow-hidden rounded-md bg-tint sm:w-36">{trek.image && <SiteImage image={{ ...trek.image, alt: "" }} sizes="144px" className="object-cover" />}</span>
+      <span className="relative block aspect-4/3 w-24 flex-none overflow-hidden rounded-md bg-tint sm:w-36">{trek.image && <SiteImage image={trek.image} sizes="144px" className="object-cover" />}</span>
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="flex flex-wrap items-center gap-2">
           <span className="font-display text-xl leading-6.5 font-semibold text-ink">{trek.name}</span>
