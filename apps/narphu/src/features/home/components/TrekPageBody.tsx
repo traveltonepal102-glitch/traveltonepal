@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 
+import { getTrekReviewVideos } from "@/features/review-videos/services/reviewVideosRepository";
+
+import { reviewsAnchor, showsGoogleReviews, shownSections } from "../reviewsSlot";
 import type { HomeCompany, HomeRating, HomeReview, HomeTrek } from "../types";
 import { BookingBand } from "./BookingBand";
 import { BookingProvider } from "./BookingContext";
@@ -21,13 +24,20 @@ type TrekPageBodyProps = {
  * A trek at full length, on the home page and on a trek's own page: its top with the booking card, the menu that stays
  * in view, its sections as full-width bands in the trek's own order, and what follows them (`children`).
  */
-export const TrekPageBody = ({ trek, company, reviews, rating, top, children }: TrekPageBodyProps) => (
-  <BookingProvider prices={trek.pricing.prices} currency={trek.currency}>
-    {top}
-    <SectionMenu sections={reviews.length ? trek.sections : trek.sections.filter((section) => section !== "reviews")} trekName={trek.name} days={trek.days} />
-    <TrekSections trek={trek} company={company} reviews={reviews} rating={rating} />
-    {trek.sections.includes("booking_cta") && <BookingBand name={trek.name} shortName={trek.shortName} />}
-    {children}
-    {trek.pricing.prices.length > 0 && <MobileBookingBar trekName={trek.name} days={trek.days} />}
-  </BookingProvider>
-);
+export const TrekPageBody = async ({ trek, company, reviews, rating, top, children }: TrekPageBodyProps) => {
+  const videos = await getTrekReviewVideos(trek.mainSlug);
+  const hasGoogleReviews = showsGoogleReviews(trek, reviews);
+  // The reviews band holds the video reviews, then the Google reviews: left out (its menu link too) only when it has neither.
+  const sections = shownSections(trek.sections, { hasGoogleReviews, videoCount: videos.length });
+
+  return (
+    <BookingProvider prices={trek.pricing.prices} currency={trek.currency}>
+      {top}
+      <SectionMenu sections={sections} ids={{ reviews: reviewsAnchor(videos.length) }} trekName={trek.name} days={trek.days} />
+      <TrekSections trek={trek} sections={sections} company={company} reviews={hasGoogleReviews ? reviews : []} rating={rating} videos={videos} />
+      {trek.sections.includes("booking_cta") && <BookingBand name={trek.name} shortName={trek.shortName} />}
+      {children}
+      {trek.pricing.prices.length > 0 && <MobileBookingBar trekName={trek.name} days={trek.days} />}
+    </BookingProvider>
+  );
+};

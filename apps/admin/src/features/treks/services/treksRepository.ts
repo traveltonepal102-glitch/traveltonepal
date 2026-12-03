@@ -18,7 +18,7 @@ import type { TranslationSaveFailure } from "@/features/sites/lib/translationSav
 import type { TranslationFieldsValues } from "@/features/sites/schemas/translationFieldsSchema";
 
 import { BADGE_ICON_VALUES, FAQ_ICON_VALUES, KNOW_ICON_VALUES, MEAL_VALUES, PACKING_ICON_VALUES, SHARED_SECTION_KEYS } from "../constants";
-import type { GroupPrice, ItineraryDay, Meal, RegionOption, SharedSectionKey, SimilarTrekOption, Trek, TrekFormValues } from "../types";
+import type { GroupPrice, ItineraryDay, Meal, RegionOption, SharedSectionKey, SimilarTrekOption, Trek, TrekFormValues, TrekReviewVideo } from "../types";
 
 type TrekRow = Database["public"]["Tables"]["treks"]["Row"];
 type TextRow = Database["public"]["Tables"]["trek_translations"]["Row"];
@@ -43,7 +43,8 @@ const TREK_COLUMNS = `*,
   trek_similar!trek_similar_trek_id_fkey(position, similar_trek_id),
   trek_guides(position, guide_id),
   trek_articles(position, article_id),
-  trek_regions(position, region_id)` as const;
+  trek_regions(position, region_id),
+  trek_review_videos(id, position, youtube_id, reviewer_name, country, quote, cover:photos!trek_review_videos_cover_photo_id_fkey(${PHOTO_COLUMNS}))` as const;
 
 type DayQueryRow = DayRow & { photo: PhotoColumnsRow | null; trek_day_translations: DayTextRow[] };
 
@@ -58,7 +59,32 @@ type TrekQueryRow = TrekRow & {
   trek_guides: { position: number; guide_id: string }[];
   trek_articles: { position: number; article_id: string }[];
   trek_regions: RouteRegionRow[];
+  trek_review_videos: ReviewVideoQueryRow[];
 };
+
+type ReviewVideoQueryRow = {
+  id: string;
+  position: number;
+  youtube_id: string;
+  reviewer_name: string;
+  country: string | null;
+  quote: string | null;
+  cover: PhotoColumnsRow | null;
+};
+
+/** The video reviews in page order, each with the library's title. */
+const toReviewVideos = (rows: ReviewVideoQueryRow[], videoTitles: Map<string, string>): TrekReviewVideo[] =>
+  [...rows]
+    .sort((a, b) => a.position - b.position)
+    .map((row) => ({
+      id: row.id,
+      youtubeId: row.youtube_id,
+      title: videoTitles.get(row.youtube_id) ?? "",
+      cover: row.cover ? toPhoto(row.cover) : null,
+      name: row.reviewer_name,
+      country: row.country ?? "",
+      quote: row.quote ?? "",
+    }));
 
 type RouteRegionRow = { position: number; region_id: string };
 
@@ -233,6 +259,7 @@ const toTrek = (row: TrekQueryRow, regionNames: Map<string, string>, videoTitles
     similarHeading: text.similar_heading,
     similarIntro: text.similar_intro,
     videos: videosSchema.parse(text.videos).map((video) => ({ ...video, title: videoTitles.get(video.youtubeId) ?? "" })),
+    reviewVideos: toReviewVideos(row.trek_review_videos ?? [], videoTitles),
     pdfMapPath: row.pdf_map_path,
     gpxTrackPath: row.gpx_track_path,
     guideIds: [...row.trek_guides].sort((a, b) => a.position - b.position).map((item) => item.guide_id),
@@ -420,6 +447,14 @@ export const saveTrek = async (values: TrekFormValues, trekId: string | null, si
       gpx_track_path: values.gpxTrackPath ?? "",
       guide_ids: values.guideIds,
       route_region_ids: values.routeRegionIds,
+      review_videos: values.reviewVideos.map((video) => ({
+        id: video.id ?? "",
+        youtube_id: video.youtubeId,
+        cover_photo_id: video.coverPhotoId,
+        reviewer_name: video.name,
+        country: video.country,
+        quote: video.quote,
+      })),
     },
     p_text: {
       // An extra language's own address and "Published" (save_trek ignores them for the main language).

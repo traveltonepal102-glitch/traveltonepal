@@ -50,3 +50,6 @@ export const EMPTY_REVIEW_VALUES: ReviewValues = {
   photoId: null,
   photoIds: [],
 };
+
+/** Video reviews Travel To Nepal's home page can show (save_home_review_videos refuses more). */
+export const MAX_HOME_REVIEW_VIDEOS = 30;

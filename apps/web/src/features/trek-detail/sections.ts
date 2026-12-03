@@ -17,7 +17,10 @@ export const TREK_SECTION_IDS = {
   why: "why",
   pricing: "pricing",
   credentials: "credentials",
+  /** The reviews' slot: its first part shown (the video reviews, else the written ones), the menu's "Reviews". */
   reviews: "reviews",
+  /** The written (Google) reviews when the video reviews come first in the slot. */
+  writtenReviews: "google-reviews",
   /** Packing list and field guide. */
   usefulInfo: "useful-info",
   faq: "faq",
@@ -47,13 +50,26 @@ const SECTION_LINKS: { section: TrekPageSection; id: string; label: string }[] =
   { section: "faq", id: TREK_SECTION_IDS.faq, label: "FAQ" },
 ];
 
-type SectionLinksOptions = { hasReviews: boolean; order: readonly TrekPageSection[] };
+type SectionLinksOptions = {
+  /** The reviews' slot shows something: video reviews, written reviews or both. */
+  hasReviews: boolean;
+  order: readonly TrekPageSection[];
+};
 
-/** The "On this page" links in the trek's order of sections. "Reviews" only when the page shows them. */
+/** The "On this page" links in the trek's order of sections. "Reviews" only when the page shows any. */
 export const trekSectionLinks = ({ hasReviews, order }: SectionLinksOptions) =>
   SECTION_LINKS.filter((link) => (hasReviews || link.section !== "reviews") && !isTrekSectionHidden(link.section))
     .toSorted((a, b) => order.indexOf(a.section) - order.indexOf(b.section))
     .map(({ id, label }) => ({ id, label }));
+
+/**
+ * Anchors of the two parts of the reviews' slot: the video reviews come first and take the "Reviews" anchor, so the
+ * menu lands on the top of what is shown; the written reviews take it when there are no videos.
+ */
+export const reviewSlotAnchors = ({ hasVideos }: { hasVideos: boolean }) => ({
+  videos: TREK_SECTION_IDS.reviews,
+  written: hasVideos ? TREK_SECTION_IDS.writtenReviews : TREK_SECTION_IDS.reviews,
+});
 
 /** Full-width sections that sit on one shared band (the others are bands themselves). */
 const BAND_SECTIONS: readonly TrekPageSection[] = ["similar", "newsletter"];

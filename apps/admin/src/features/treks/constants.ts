@@ -89,6 +89,12 @@ export const TREK_LIMITS = {
 
 export const MAX_VIDEOS = 10;
 
+/** Video reviews a trek can show (save_trek refuses more). */
+export const MAX_REVIEW_VIDEOS = 30;
+
+/** A video review's words, as the database limits them (trek_review_videos). */
+export const REVIEW_VIDEO_LIMITS = { name: 80, country: 60, quote: 200 } as const;
+
 /** Parks and protected areas for the second tag above the heading ("" = none). */
 export const PROTECTED_AREAS = [
   "Langtang National Park",
@@ -512,6 +518,7 @@ export const EMPTY_TREK_VALUES: TrekValues = {
   similarHeading: "Similar trekking options in Nepal",
   similarIntro: "Treks planned with you and led by local guides.",
   videos: [],
+  reviewVideos: [],
   pdfMapPath: null,
   gpxTrackPath: null,
 };

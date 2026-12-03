@@ -3,18 +3,19 @@ import { GoogleReviewLinks } from "@/features/reviews/components/GoogleReviewLin
 import { ReviewCarousel } from "@/features/reviews/components/ReviewCarousel";
 import type { RatingSummary, Review } from "@/features/reviews/types";
 
-import { TREK_SECTION_IDS } from "../sections";
 import { SectionHeading } from "./SectionHeading";
 
 type TrekReviewsProps = {
   reviews: readonly Review[];
   /** The company's overall rating; leave out when it is not known. */
   rating: RatingSummary | null;
+  /** The section's anchor (see reviewSlotAnchors). */
+  id: string;
 };
 
 /** "From real trekkers": published reviews of this trek. The page leaves it out when there are none. */
-export const TrekReviews = ({ reviews, rating }: TrekReviewsProps) => (
-  <section id={TREK_SECTION_IDS.reviews} aria-labelledby="trek-reviews-title" className="flex scroll-mt-16 flex-col gap-4 pt-2">
+export const TrekReviews = ({ reviews, rating, id }: TrekReviewsProps) => (
+  <section id={id} aria-labelledby="trek-reviews-title" className="flex scroll-mt-16 flex-col gap-4 pt-2">
     <div className="flex flex-wrap items-end justify-between gap-2">
       <SectionHeading id="trek-reviews-title" eyebrow="From real trekkers" title="Trekker reviews" />
       {rating && (

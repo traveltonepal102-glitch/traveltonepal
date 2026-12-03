@@ -1,13 +1,16 @@
+import { MAIN_SITE_ID } from "@ttn/config/sites";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { requireAdmin } from "@/features/auth/lib/currentAdmin";
 import { removeReview } from "@/features/reviews/actions/removeReview";
 import { saveReview } from "@/features/reviews/actions/saveReview";
+import { saveHomeReviewVideos } from "@/features/reviews/actions/saveHomeReviewVideos";
 import { saveReviewRatings } from "@/features/reviews/actions/saveReviewRatings";
 import { ReviewPanel } from "@/features/reviews/components/editor/ReviewPanel";
 import { ReviewsOverview } from "@/features/reviews/components/list/ReviewsOverview";
 import { EMPTY_REVIEW_VALUES, SAVED_NOTICES } from "@/features/reviews/constants";
+import { listHomeReviewVideos } from "@/features/reviews/services/homeReviewVideosRepository";
 import { listReviewRatings, listReviewTrekOptions, listReviews } from "@/features/reviews/services/reviewsRepository";
 import { ADMIN_SECTIONS } from "@/features/shell/navigation";
 import { getCurrentSite } from "@/features/sites/lib/currentSite";
@@ -22,7 +25,15 @@ const ReviewsPage = async ({ searchParams }: PageProps<"/reviews">) => {
   const admin = await requireAdmin();
   const site = await getCurrentSite();
   if (!site) notFound();
-  const [reviews, ratings, treks, { review: openParam, saved }] = await Promise.all([listReviews(site.id), listReviewRatings(site.id), listReviewTrekOptions(site.id), searchParams]);
+  const isMainSite = site.id === MAIN_SITE_ID;
+  const [reviews, ratings, treks, homeVideos, { review: openParam, saved }] = await Promise.all([
+    listReviews(site.id),
+    listReviewRatings(site.id),
+    listReviewTrekOptions(site.id),
+    // Only Travel To Nepal's home page has a video reviews section.
+    isMainSite ? listHomeReviewVideos(site.id) : null,
+    searchParams,
+  ]);
 
   const openId = typeof openParam === "string" ? openParam : null;
   const open = reviews.find((review) => review.id === openId) ?? null;
@@ -47,6 +58,7 @@ const ReviewsPage = async ({ searchParams }: PageProps<"/reviews">) => {
       reviews={reviews}
       ratings={ratings}
       saveRatingsAction={saveReviewRatings.bind(null, site.id)}
+      homeVideos={homeVideos && { videos: homeVideos, saveAction: saveHomeReviewVideos.bind(null, site.id) }}
       treks={treks}
       openId={open?.id ?? (isAdding ? "new" : null)}
       panel={panel || null}

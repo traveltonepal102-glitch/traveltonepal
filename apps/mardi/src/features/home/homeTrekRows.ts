@@ -93,7 +93,11 @@ const toFacts = (summary: WebTrekRow, page: WebTrekPageRow, { days, difficulty, 
 /** The trek's grade from 1 to 5, null when it isn't one. */
 const toGrade = (grade: number | null | undefined) => (grade && Number.isInteger(grade) && grade >= 1 && grade <= 5 ? grade : null);
 
-/** The trek editor's order, kept to the sections this design has, that have something to show and the trek doesn't hide. */
+/**
+ * The trek editor's order, kept to the sections this design has, that have something to show and the trek doesn't hide.
+ * The reviews' place always stays: it holds the trek's video reviews too, and hiding "reviews" hides only the Google
+ * reviews (`showsGoogleReviews`, decided 2026-12-03).
+ */
 const toSections = (page: WebTrekPageRow, trek: Omit<HomeTrek, "sections">): HomeSectionKey[] => {
   const shows = (section: string) => !page.hidden_shared_sections.includes(section);
   const hasContent: Partial<Record<string, boolean>> = {
@@ -110,7 +114,7 @@ const toSections = (page: WebTrekPageRow, trek: Omit<HomeTrek, "sections">): Hom
     why_book: shows("why_book"),
     pricing: trek.pricing.prices.length > 0 || trek.months !== null,
     credentials: shows("credentials"),
-    reviews: shows("reviews"),
+    reviews: true,
     booking_form: shows("booking_form"),
     packing: trek.packing.groups.some((group) => group.items.length > 0),
     field_guide: trek.fieldGuide.topics.length > 0,
@@ -157,6 +161,8 @@ export const toHomeTrek = ({ summary, page, photos, guides }: HomeTrekSource, ph
 
   const trek: Omit<HomeTrek, "sections"> = {
     slug: summary.slug,
+    mainSlug: summary.main_slug,
+    showsGoogleReviews: !page.hidden_shared_sections.includes("reviews"),
     name: summary.name,
     shortName,
     days: totalDays,

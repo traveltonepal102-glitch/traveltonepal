@@ -91,7 +91,8 @@ const toSections = (page: WebTrekPageRow, trek: Omit<HomeTrek, "sections">): Hom
     why_book: shows("why_book"),
     pricing: trek.pricing.prices.length > 0 || trek.months !== null,
     credentials: shows("credentials"),
-    reviews: shows("reviews"),
+    // The slot stays for the video reviews; hiding "reviews" hides only the Google reviews (showsGoogleReviews).
+    reviews: true,
     booking_form: shows("booking_form"),
     packing: trek.packing.groups.length > 0,
     field_guide: trek.fieldGuide.topics.length > 0,
@@ -130,6 +131,8 @@ export const toHomeTrek = ({ summary, page, photos, guides }: HomeTrekSource, ph
 
   const trek: Omit<HomeTrek, "sections"> = {
     slug: summary.slug,
+    mainSlug: summary.main_slug,
+    showsGoogleReviews: !page.hidden_shared_sections.includes("reviews"),
     name: summary.name,
     shortName,
     days: summary.days ?? days.length,

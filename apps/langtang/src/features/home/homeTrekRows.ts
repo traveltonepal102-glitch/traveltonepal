@@ -91,7 +91,8 @@ const toSections = (page: WebTrekPageRow, trek: Omit<HomeTrek, "sections">): Hom
     route_map: trek.routeMap !== null || trek.itinerary.days.length > 1,
     // The price is the card beside the sections; this block is the best months.
     pricing: trek.months !== null,
-    reviews: shows("reviews"),
+    // The reviews' place always stays: it holds the trek's video reviews too (hiding "reviews" hides only Google's).
+    reviews: true,
     field_guide: trek.fieldGuide.topics.length > 0 || trek.packing.groups.length > 0,
     faq: trek.faq.items.length > 0,
     similar: shows("similar"),
@@ -129,6 +130,8 @@ export const toHomeTrek = ({ summary, page, photos, guides }: HomeTrekSource, ph
 
   const trek: Omit<HomeTrek, "sections"> = {
     slug: summary.slug,
+    mainSlug: summary.main_slug,
+    showsGoogleReviews: !page.hidden_shared_sections.includes("reviews"),
     name: summary.name,
     shortName,
     days: summary.days ?? days.length,

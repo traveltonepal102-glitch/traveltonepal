@@ -10,7 +10,8 @@ import { primaryButton } from "@/components/ui/buttonStyles";
 
 import { NEW_REVIEW_PATH } from "../../constants";
 import { NO_REVIEW_FILTERS, filterReviews, reviewTopic } from "../../lib/reviewFilters";
-import type { Review, ReviewRating, ReviewTrekOption } from "../../types";
+import type { HomeReviewVideo, Review, ReviewRating, ReviewTrekOption } from "../../types";
+import { HomeReviewVideosCard } from "./HomeReviewVideosCard";
 import { RatingsCard } from "./RatingsCard";
 import { ReviewFilterBar } from "./ReviewFilterBar";
 import { ReviewListCard } from "./ReviewListCard";
@@ -20,6 +21,8 @@ type ReviewsOverviewProps = {
   ratings: ReviewRating[];
   /** saveReviewRatings bound to the website. */
   saveRatingsAction: EditorSaveAction;
+  /** Travel To Nepal only: its treks' video reviews and the action that picks the home page's (null on a region website). */
+  homeVideos: { videos: HomeReviewVideo[]; saveAction: EditorSaveAction } | null;
   treks: ReviewTrekOption[];
   /** The review whose panel is open ("new" while adding). */
   openId: string | null;
@@ -30,7 +33,7 @@ type ReviewsOverviewProps = {
 };
 
 /** The Reviews screen: the overall rating, then every saved review with filters, and the edit drawer. */
-export const ReviewsOverview = ({ reviews, ratings, saveRatingsAction, treks, openId, panel, savedNotice }: ReviewsOverviewProps) => {
+export const ReviewsOverview = ({ reviews, ratings, saveRatingsAction, homeVideos, treks, openId, panel, savedNotice }: ReviewsOverviewProps) => {
   const [filters, setFilters] = useState(NO_REVIEW_FILTERS);
   const shown = filterReviews(reviews, filters);
   const onWebsite = reviews.filter((review) => review.isShown).length;
@@ -64,6 +67,7 @@ export const ReviewsOverview = ({ reviews, ratings, saveRatingsAction, treks, op
         </p>
       )}
       <RatingsCard ratings={ratings} saveAction={saveRatingsAction} />
+      {homeVideos && <HomeReviewVideosCard videos={homeVideos.videos} saveAction={homeVideos.saveAction} />}
       <ReviewFilterBar filters={filters} onChange={setFilters} treks={treks} countLabel={countLabel} />
 
       <ul className="m-0 grid list-none gap-3.5 p-0 tablet:grid-cols-2 desktop:grid-cols-3">

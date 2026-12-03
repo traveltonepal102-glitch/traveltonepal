@@ -6,6 +6,7 @@ import { HomeGuides } from "@/features/home/components/HomeGuides";
 import { HomeTitle } from "@/features/home/components/HomeTitle";
 import { OtherTreks } from "@/features/home/components/OtherTreks";
 import { TrekPageBody } from "@/features/home/components/TrekPageBody";
+import { showsGoogleReviews } from "@/features/home/reviewsSlot";
 import { routesOf } from "@/lib/routes";
 
 import { trekPageJsonLd } from "../seo";
@@ -22,7 +23,7 @@ export const TrekPage = ({ data }: { data: TrekPageData }) => {
       <JsonLd data={trekPageJsonLd(data)} />
       <section aria-label={words.topLabel} className="wrap flex flex-col gap-5 pt-7">
         <Breadcrumbs items={[{ label: words.home, href: routesOf(language).home }, { label: trek.name }]} />
-        <HomeTitle top={top} trek={trek} rating={rating} hasReviews={trek.sections.includes("reviews") && reviews.length > 0} />
+        <HomeTitle top={top} trek={trek} rating={rating} hasReviews={showsGoogleReviews(trek, reviews)} />
         <HomeGallery photos={trek.photos} title={trek.name} />
       </section>
       <TrekPageBody trek={trek} company={company} reviews={reviews} rating={rating}>

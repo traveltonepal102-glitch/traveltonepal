@@ -4,6 +4,7 @@ import { routesOf } from "@/lib/routes";
 import { SITE_NAME } from "@/lib/site";
 
 import { homeJsonLd } from "../homeJsonLd";
+import { showsGoogleReviews } from "../reviewsSlot";
 import type { HomeData } from "../types";
 import { TREK_PAGE_WORDS } from "../words/trekPageWords";
 import { HomeAdventures } from "./HomeAdventures";
@@ -26,7 +27,7 @@ export const HomePage = ({ data }: { data: HomeData }) => {
       {trek && <JsonLd data={homeJsonLd(trek, data.seo, routesOf(language).home)} />}
       <section aria-label={words.label} className="wrap flex flex-col gap-5 pt-7">
         {trek && <Breadcrumbs items={[{ label: words.home, href: routesOf(language).home }, { label: trek.name }]} />}
-        <HomeTitle top={top} trek={trek} rating={rating} hasReviews={Boolean(trek?.sections.includes("reviews")) && reviews.length > 0} />
+        <HomeTitle top={top} trek={trek} rating={rating} hasReviews={showsGoogleReviews(trek, reviews)} />
         <HomeGallery main={top.photo} photos={trek?.photos ?? []} title={trek?.name ?? SITE_NAME} />
       </section>
 

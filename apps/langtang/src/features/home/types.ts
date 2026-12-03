@@ -109,6 +109,10 @@ export type HomeFieldTopic = { title: string; label: string; icon: TrailIconName
 /** The website's main trek, shown in full on the home page. */
 export type HomeTrek = {
   slug: string;
+  /** Its main language's address, which other rows refer to it by (its video reviews). */
+  mainSlug: string;
+  /** False when the trek hides the Google reviews; its video reviews still show in their place. */
+  showsGoogleReviews: boolean;
   name: string;
   shortName: string;
   days: number;

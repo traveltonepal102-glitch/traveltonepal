@@ -643,6 +643,23 @@ type TrekPhotoRow = { trek_id: string; photo_id: string; position: number };
 /** A photo the reviewer posted with the review (0–9, in order); written only through save_review's photo_ids. */
 type ReviewPhotoRow = { review_id: string; photo_id: string; position: number };
 
+/** A trek's video review (20261203100000): a library video, its cover photo and who speaks in it, in page order. */
+type TrekReviewVideoRow = {
+  id: string;
+  trek_id: string;
+  position: number;
+  youtube_id: string;
+  cover_photo_id: string;
+  reviewer_name: string;
+  country: string | null;
+  quote: string | null;
+  /** Shown in Travel To Nepal's home page section (Reviews › Videos on the home page), in home_position order. */
+  show_on_home: boolean;
+  home_position: number | null;
+  created_at: string;
+  updated_at: string;
+};
+
 /** A foreign key to another table's id, as supabase-js expects it in Relationships. */
 type Fk<Name extends string, Column extends string, Table extends string> = {
   foreignKeyName: Name;
@@ -919,6 +936,16 @@ export type Database = {
         Update: Partial<ReviewRow>;
         Relationships: [Fk<"reviews_trek_id_fkey", "trek_id", "treks">, Fk<"reviews_photo_id_fkey", "photo_id", "photos">];
       };
+      trek_review_videos: {
+        Row: TrekReviewVideoRow;
+        Insert: Omit<TrekReviewVideoRow, "id" | "show_on_home" | "home_position" | "created_at" | "updated_at"> & Partial<TrekReviewVideoRow>;
+        Update: Partial<TrekReviewVideoRow>;
+        Relationships: [
+          Fk<"trek_review_videos_trek_id_fkey", "trek_id", "treks">,
+          Fk<"trek_review_videos_cover_photo_id_fkey", "cover_photo_id", "photos">,
+          Fk<"trek_review_videos_youtube_id_fkey", "youtube_id", "videos">,
+        ];
+      };
       review_photos: {
         Row: ReviewPhotoRow;
         Insert: ReviewPhotoRow;
@@ -1178,6 +1205,10 @@ export type Database = {
       save_review: {
         Args: { p_review_id: string | null; p_review: Json };
         Returns: string;
+      };
+      save_home_review_videos: {
+        Args: { p_site_id: string; p_ids: string[] };
+        Returns: undefined;
       };
       save_review_ratings: {
         Args: { p_ratings: Json; p_site_id: string };

@@ -25,6 +25,7 @@ import { VideosCard } from "./photos/VideosCard";
 import { PhotoBadgesCard } from "./PhotoBadgesCard";
 import { PackingListCard } from "./practical/PackingListCard";
 import { GroupPricesCard } from "./prices/GroupPricesCard";
+import { ReviewVideosCard } from "./reviews/ReviewVideosCard";
 import { MonthsLineCard } from "./prices/MonthsLineCard";
 import { StartDateCard } from "./prices/StartDateCard";
 import { ElevationCard } from "./route/ElevationCard";
@@ -181,6 +182,9 @@ export const TrekSectionPanels = ({
           errors={errors}
           onEdit={onEdit}
         />
+      </div>
+      <div {...panel("reviewVideos")}>
+        <ReviewVideosCard videos={values.reviewVideos} errors={errors} onEdit={onEdit} />
       </div>
       <div {...panel("route")}>
         <ElevationCard

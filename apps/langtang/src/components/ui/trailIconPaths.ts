@@ -38,6 +38,9 @@ export const TRAIL_ICON_PATHS = {
   "zoom-in": "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4M8 11h6M11 8v6",
   "zoom-out": "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4M8 11h6",
   minus: "M6 12h12",
+  /** Filled where it is used (fill-current): a play triangle. */
+  play: "M8 5.5v13l10.5-6.5z",
+  "sound-off": "M11 5L6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6",
 } as const;
 
 export type TrailIconName = keyof typeof TRAIL_ICON_PATHS;

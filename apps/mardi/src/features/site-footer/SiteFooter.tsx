@@ -6,6 +6,7 @@ import { OtherLanguageLabel } from "@/components/shared/OtherLanguageLabel";
 import { SocialLinks } from "@/components/shared/SocialLinks";
 import { getHomeData } from "@/features/home/services/homeRepository";
 import { NewsletterBox } from "@/features/newsletter/components/NewsletterBox";
+import { getTrekReviewVideos } from "@/features/review-videos/services/reviewVideosRepository";
 import { NAV_WORDS } from "@/features/site-header/navWords";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
 import { currentLanguage } from "@/lib/i18n/currentLanguage";
@@ -27,12 +28,15 @@ type FooterColumn = { title: string; links: { label: string; href: string; langu
  */
 export const SiteFooter = async () => {
   const language = await currentLanguage();
-  const [{ officeAddress, email, phoneDisplay, legalName, licence, social, year }, { trekCard, otherTreks, reviews }] = await Promise.all([
+  const [{ officeAddress, email, phoneDisplay, legalName, licence, social, year }, { trek, trekCard, otherTreks, reviews }] = await Promise.all([
     getSiteSettings(language),
     getHomeData(),
   ]);
   const routes = routesOf(language);
   const words = FOOTER_WORDS[language];
+  // "Reviews" goes to Home's Google reviews while its main trek shows them, else to its video reviews, else nowhere.
+  const hasVideos = trek ? (await getTrekReviewVideos(trek.mainSlug)).length > 0 : false;
+  const reviewsAnchor = trek?.showsGoogleReviews && reviews.length > 0 ? "#reviews" : hasVideos ? "#video-reviews" : null;
   const nav = NAV_WORDS[language];
   const legalLinks = [
     { label: words.terms, href: routes.terms },
@@ -50,7 +54,7 @@ export const SiteFooter = async () => {
       links: [
         { label: nav.about, href: routes.about },
         { label: nav.blogs, href: routes.blogs },
-        ...(reviews.length > 0 ? [{ label: words.reviews, href: `${routes.home}#reviews` }] : []),
+        ...(reviewsAnchor ? [{ label: words.reviews, href: `${routes.home}${reviewsAnchor}` }] : []),
         { label: nav.contact, href: routes.contact },
       ],
     },

@@ -56,6 +56,12 @@ export const TREK_SECTIONS: EditorSection<TrekSectionKey>[] = [
   },
   { key: "guides", label: "Meet your trek guide", icon: "hiking", description: "Pick the guides who lead this trek, from your Trekking guides." },
   {
+    key: "reviewVideos",
+    label: "Video reviews",
+    icon: "smart_display",
+    description: "YouTube videos in which trekkers talk about this trek. They show above the Google reviews; the first one plays big.",
+  },
+  {
     key: "route",
     label: "Route and elevation profile",
     icon: "map",
@@ -185,6 +191,7 @@ const FIELD_SECTIONS: Record<string, TrekSectionKey> = {
   hiddenSharedSections: "shared",
   sharedSectionsShown: "shared",
   sectionOrder: "order",
+  reviewVideos: "reviewVideos",
 };
 
 /**
@@ -192,7 +199,9 @@ const FIELD_SECTIONS: Record<string, TrekSectionKey> = {
  * heading comes on the page, then the ones the page doesn't show in one place (Google, shared sections, order).
  */
 export const trekSectionsInPageOrder = (order: readonly TrekPageSection[]) => {
-  const onPage = order.flatMap((section) => {
+  const onPage = order.flatMap((section): TrekSectionKey[] => {
+    // The video reviews show just above the Google reviews (a shared section).
+    if (section === "reviews") return ["reviewVideos"];
     const info = TREK_PAGE_SECTION_INFO[section];
     return "editorKey" in info ? [info.editorKey] : [];
   });

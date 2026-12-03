@@ -24,6 +24,7 @@ import {
 import type { TrekFormValues } from "../types";
 import { faqsSchema, readFaqs } from "./faqSchema";
 import { knowTopicsSchema, readKnowTopics } from "./knowSchema";
+import { readReviewVideos, reviewVideosSchema } from "./reviewVideosSchema";
 import { readVideos, videosSchema } from "./videosSchema";
 import { itinerarySchema, readItinerary } from "./itinerarySchema";
 import { pointsSchema, readPoints } from "./pointsSchema";
@@ -136,6 +137,7 @@ export const trekSchema = z
     similarHeading: text(LIMIT.heading),
     similarIntro: text(LIMIT.similarIntro),
     videos: videosSchema,
+    reviewVideos: reviewVideosSchema,
     pdfMapPath: z
       .string()
       .transform((value) => value || null)
@@ -292,6 +294,7 @@ export const readTrekForm = (formData: FormData) => {
     ]),
     knowTopics: readKnowTopics(formData),
     videos: readVideos(formData),
+    reviewVideos: readReviewVideos(formData),
     guideIds: readList(formData, "guideId"),
     photos: readPhotoSelection(formData),
   };

@@ -2,6 +2,7 @@ import { JsonLd } from "@/components/shared/JsonLd";
 import { routesOf } from "@/lib/routes";
 
 import { homeJsonLd } from "../homeJsonLd";
+import { hasGoogleReviews } from "../reviewsPlace";
 import type { HomeData } from "../types";
 import { TREK_PAGE_WORDS } from "../words/trekPageWords";
 import { HomeAdventures } from "./HomeAdventures";
@@ -22,7 +23,7 @@ export const HomePage = ({ data }: { data: HomeData }) => {
   return (
     <main id="main">
       {trek && <JsonLd data={homeJsonLd(trek, data.seo, routesOf(language).home, language)} />}
-      <TrekTop breadcrumbs={breadcrumbs} top={top} trek={trek} rating={rating} hasReviews={Boolean(trek?.sections.includes("reviews")) && reviews.length > 0} />
+      <TrekTop breadcrumbs={breadcrumbs} top={top} trek={trek} rating={rating} hasReviews={Boolean(trek && hasGoogleReviews(trek, reviews))} />
 
       {trek ? (
         <TrekPageBody trek={trek} company={company} reviews={reviews} rating={rating}>

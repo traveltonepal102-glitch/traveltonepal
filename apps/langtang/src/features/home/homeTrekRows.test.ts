@@ -124,7 +124,7 @@ describe("the home page's main trek", () => {
 
   it("shows the company's sections this design has unless the trek hides them, and never the ones it has no board for", () => {
     for (const section of ["why_book", "credentials", "booking_form"]) expect(trek().sections).not.toContain(section);
-    const shared = ["founder", "consultation", "reviews", "booking_cta", "similar"] as const;
+    const shared = ["founder", "consultation", "booking_cta", "similar"] as const;
     for (const section of shared) {
       expect(trek().sections).toContain(section);
       expect(trek({ hidden_shared_sections: [section] }).sections).not.toContain(section);
@@ -161,9 +161,10 @@ describe("the home page's main trek", () => {
     expect(result.fieldGuide.topics.map((topic) => topic.title)).toEqual(["Season"]);
   });
 
-  it("leaves reviews out when the trek hides them", () => {
-    expect(trek().sections).toContain("reviews");
-    expect(trek({ hidden_shared_sections: ["reviews"] }).sections).not.toContain("reviews");
+  it("keeps the reviews' place when the trek hides the Google reviews, for its video reviews", () => {
+    expect(trek()).toMatchObject({ showsGoogleReviews: true });
+    expect(trek({ hidden_shared_sections: ["reviews"] })).toMatchObject({ showsGoogleReviews: false });
+    expect(trek({ hidden_shared_sections: ["reviews"] }).sections).toContain("reviews");
   });
 
   it("shows only the facts filled in", () => {

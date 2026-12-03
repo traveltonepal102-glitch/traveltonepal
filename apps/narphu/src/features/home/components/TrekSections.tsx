@@ -1,4 +1,7 @@
+import type { ReviewVideo } from "@ttn/site-data/reviewVideos";
 import type { ReactNode } from "react";
+
+import { TrekReviewVideos } from "@/features/review-videos/components/TrekReviewVideos";
 
 import type { HomeCompany, HomeRating, HomeReview, HomeSectionKey, HomeTrek } from "../types";
 import { BestMonths } from "./BestMonths";
@@ -20,7 +23,16 @@ import { TrekRouteMap } from "./TrekRouteMap";
 import { TrekSuitability } from "./TrekSuitability";
 import { WhyBookWithUs } from "./WhyBookWithUs";
 
-type TrekSectionsProps = { trek: HomeTrek; company: HomeCompany; reviews: readonly HomeReview[]; rating: HomeRating | null };
+type TrekSectionsProps = {
+  trek: HomeTrek;
+  /** The trek's sections as the page shows them (reviewsSlot's shownSections: the reviews band only with something in it). */
+  sections: readonly HomeSectionKey[];
+  company: HomeCompany;
+  /** The Google reviews to show: none when the trek hides them. */
+  reviews: readonly HomeReview[];
+  rating: HomeRating | null;
+  videos: readonly ReviewVideo[];
+};
 
 /**
  * The bands with a fixed ground (design: the itinerary on ink, "Why book with us" on maroon; the question band is
@@ -31,11 +43,10 @@ const LIGHT_BANDS = ["bg-paper", "bg-cream"] as const;
 /** Short sections (one line of words and buttons) need less room above and below than a full section. */
 const COMPACT_BANDS: ReadonlySet<HomeSectionKey> = new Set(["consultation"]);
 
-/** Sections with nothing to show render nothing: their band is left out with them (see `isShown`). */
-const isShown = (section: HomeSectionKey, trek: HomeTrek, company: HomeCompany, reviews: readonly HomeReview[]) => {
+/** Sections with nothing to show render nothing: their band is left out with them (the reviews band by shownSections). */
+const isShown = (section: HomeSectionKey, trek: HomeTrek, company: HomeCompany) => {
   if (section === "booking_cta") return false;
   if (section === "route_map") return Boolean(trek.routeMap);
-  if (section === "reviews") return reviews.length > 0;
   if (section === "founder") return Boolean(company.storyTeaser);
   if (section === "why_book") return company.promises.length > 0;
   return true;
@@ -45,9 +56,9 @@ const isShown = (section: HomeSectionKey, trek: HomeTrek, company: HomeCompany, 
  * A trek's sections in the order set in its editor, each as a band as wide as the page (design: canvas "Nar Phu Trek
  * Website", Home). Light bands alternate between paper and cream in that order, so two of the same colour never meet;
  * the dark ones keep theirs. The altitude chart is part of the itinerary, and the "Other treks" band stands for the
- * similar treks.
+ * similar treks. The trek's video reviews open the reviews band, above the Google reviews.
  */
-export const TrekSections = ({ trek, company, reviews, rating }: TrekSectionsProps) => {
+export const TrekSections = ({ trek, sections, company, reviews, rating, videos }: TrekSectionsProps) => {
   const blocks: Record<HomeSectionKey, ReactNode> = {
     intro: <TrekIntro intro={trek.intro} photo={trek.intro.photo ?? trek.photos[1] ?? trek.photos[0]} guide={trek.guides.team.find((guide) => guide.quote)} />,
     founder: <FounderStory company={company} />,
@@ -69,7 +80,12 @@ export const TrekSections = ({ trek, company, reviews, rating }: TrekSectionsPro
     credentials: <TrekCredentials />,
     packing: <TrekPacking packing={trek.packing} />,
     field_guide: <TrekFieldGuide fieldGuide={trek.fieldGuide} />,
-    reviews: <TrekReviews reviews={reviews} rating={rating} />,
+    reviews: (
+      <div className="flex flex-col gap-16 max-md:gap-12">
+        <TrekReviewVideos videos={videos} />
+        <TrekReviews reviews={reviews} rating={rating} />
+      </div>
+    ),
     booking_form: <TrekRequest name={trek.name} days={trek.days} photo={trek.photos[2] ?? trek.photos[0]} />,
     faq: <TrekFaq faq={trek.faq} trekName={trek.name} />,
     // As wide as the page: TrekPageBody shows it after these bands.
@@ -77,8 +93,8 @@ export const TrekSections = ({ trek, company, reviews, rating }: TrekSectionsPro
   };
 
   let light = 0;
-  return trek.sections
-    .filter((section) => isShown(section, trek, company, reviews))
+  return sections
+    .filter((section) => isShown(section, trek, company))
     .map((section) => {
       const ground = FIXED_BANDS[section] ?? LIGHT_BANDS[light++ % LIGHT_BANDS.length];
       return (

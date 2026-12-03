@@ -149,9 +149,12 @@ describe("the home page's main trek", () => {
     expect(result.fieldGuide.topics.map((topic) => topic.title)).toEqual(["Season"]);
   });
 
-  it("leaves reviews out when the trek hides them", () => {
+  it("keeps the reviews' place when the trek hides its Google reviews, for its video reviews", () => {
+    expect(trek()).toMatchObject({ showsGoogleReviews: true });
     expect(trek().sections).toContain("reviews");
-    expect(trek({ hidden_shared_sections: ["reviews"] }).sections).not.toContain("reviews");
+    const hidden = trek({ hidden_shared_sections: ["reviews"] });
+    expect(hidden.showsGoogleReviews).toBe(false);
+    expect(hidden.sections).toContain("reviews");
   });
 
   it("shows only the facts filled in, in the design's order", () => {

@@ -82,6 +82,10 @@ export type HomeFieldTopic = { title: string; body: RichTextDoc; note?: string; 
 /** The website's main trek, shown in full on the home page. */
 export type HomeTrek = {
   slug: string;
+  /** Its main language's address, which other rows refer to it by (its video reviews). */
+  mainSlug: string;
+  /** The trek doesn't hide the Google reviews (its video reviews show in their place either way). */
+  showsGoogleReviews: boolean;
   name: string;
   shortName: string;
   days: number;

@@ -1,6 +1,8 @@
 import { Fragment } from "react";
 import type { ReactNode } from "react";
 
+import { TrekReviewVideos } from "@/features/review-videos/components/TrekReviewVideos";
+
 import type { ColumnSection, TrekBlock, UsefulTopic } from "../trekPageSections";
 import type { HomeCompany, HomeRating, HomeReview, HomeTrek } from "../types";
 import { BestMonths } from "./BestMonths";
@@ -44,7 +46,14 @@ export const TrekSections = ({ blocks, trek, company, reviews, rating }: TrekSec
     inclusions: () => <TrekInclusions inclusions={trek.inclusions} meals={trek.meals} currency={trek.currency} />,
     route_map: () => trek.routeMap && <TrekRouteMap name={trek.name} routeMap={trek.routeMap} />,
     credentials: () => <TrekCredentials />,
-    reviews: () => <TrekReviews reviews={reviews} rating={rating} />,
+    // The trek's video reviews come just above the Google reviews, in their place in the trek's order. `reviews` is
+    // empty when the trek hides its Google reviews (TrekPageBody); the videos show whenever the trek has some.
+    reviews: () => (
+      <>
+        <TrekReviewVideos trekSlug={trek.mainSlug} />
+        <TrekReviews reviews={reviews} rating={rating} />
+      </>
+    ),
     booking_form: () => <TrekRequest name={trek.name} days={trek.days} />,
     faq: () => <TrekFaq faq={trek.faq} trekName={trek.name} />,
   };

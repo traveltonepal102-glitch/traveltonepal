@@ -6,6 +6,7 @@ import Link from "next/link";
 import { outlineOnDarkButton, whatsAppButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
+import { showsGoogleReviews } from "@/features/home/reviewsSlot";
 import { getHomeData } from "@/features/home/services/homeRepository";
 import type { HomeSectionKey } from "@/features/home/types";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
@@ -56,8 +57,8 @@ export const SiteFooter = async () => {
   const { language, trek, reviews } = await getHomeData();
   const { officeAddress, officeHours, legalName, licence, panNumber, social, year } = await getSiteSettings(language);
   const words = FOOTER_WORDS[language];
-  // The reviews part is also left out while there are no reviews to show.
-  const hasSection = (section: HomeSectionKey) => Boolean(trek?.sections.includes(section)) && (section !== "reviews" || reviews.length > 0);
+  // "Reviews" jumps to the Google reviews: left out while the main trek hides them or there are none.
+  const hasSection = (section: HomeSectionKey) => (section === "reviews" ? showsGoogleReviews(trek, reviews) : Boolean(trek?.sections.includes(section)));
   const columns = columnsOf(routesOf(language), words).map((column) => ({ ...column, links: column.links.filter((link) => !link.section || hasSection(link.section)) })).filter((column) => column.links.length > 0);
   const legalLine = [`© ${year} ${SITE_NAME}`, legalName, licence && words.licence(licence), panNumber && words.pan(panNumber)].filter(Boolean).join(" · ");
 

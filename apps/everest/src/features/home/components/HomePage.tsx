@@ -2,6 +2,7 @@ import { JsonLd } from "@/components/shared/JsonLd";
 import { routesOf } from "@/lib/routes";
 
 import { homeJsonLd } from "../homeJsonLd";
+import { hasGoogleReviews } from "../reviewsPlace";
 import type { HomeData } from "../types";
 import { HomeAdventures } from "./HomeAdventures";
 import { HomeGuides } from "./HomeGuides";
@@ -16,7 +17,7 @@ import { TrekTop } from "./TrekTop";
  */
 export const HomePage = ({ data }: { data: HomeData }) => {
   const { language, top, trek, trekCard, otherTreks, reviews, rating, guides, company, adventures } = data;
-  const hasReviews = Boolean(trek?.sections.includes("reviews")) && reviews.length > 0;
+  const hasReviews = Boolean(trek && hasGoogleReviews(trek, reviews));
   const followers = (
     <>
       <OtherTreks current={trekCard} treks={otherTreks} language={language} />

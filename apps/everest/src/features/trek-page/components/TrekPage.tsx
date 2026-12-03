@@ -5,6 +5,7 @@ import { HomeGuides } from "@/features/home/components/HomeGuides";
 import { OtherTreks } from "@/features/home/components/OtherTreks";
 import { TrekPageBody } from "@/features/home/components/TrekPageBody";
 import { TrekTop } from "@/features/home/components/TrekTop";
+import { hasGoogleReviews } from "@/features/home/reviewsPlace";
 import { routesOf } from "@/lib/routes";
 
 import { trekPageJsonLd } from "../seo";
@@ -15,7 +16,7 @@ import type { TrekPageData } from "../types";
 export const TrekPage = ({ data }: { data: TrekPageData }) => {
   const { language, top, trek, card, others, reviews, rating, company, adventures, guides } = data;
   const words = TREK_PAGE_WORDS[language];
-  const hasReviews = trek.sections.includes("reviews") && reviews.length > 0;
+  const hasReviews = hasGoogleReviews(trek, reviews);
 
   return (
     <main id="main">

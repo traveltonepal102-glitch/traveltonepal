@@ -1,6 +1,8 @@
 import { Fragment } from "react";
 import type { ReactNode } from "react";
 
+import { TrekReviewVideos } from "@/features/review-videos/components/TrekReviewVideos";
+
 import type { HomeCompany, HomeGuide, HomeRating, HomeReview, HomeSectionKey, HomeTrek, HomeTrekCard } from "../types";
 import { BestMonths } from "./BestMonths";
 import { HomeGuides } from "./HomeGuides";
@@ -14,6 +16,7 @@ import { TrekGuides } from "./TrekGuides";
 import { TrekInclusions } from "./TrekInclusions";
 import { TrekItinerary } from "./TrekItinerary";
 import { TrekMapCard } from "./TrekMapCard";
+import { SECTION_IDS } from "./sectionIds";
 import { TrekReviews } from "./TrekReviews";
 import { UsefulInfo } from "./UsefulInfo";
 
@@ -45,7 +48,13 @@ export const TrekSections = ({ trek, company, reviews, rating, guides, otherTrek
     suitability: <SuitabilityCard suitability={trek.suitability} />,
     itinerary: <TrekItinerary trekName={trek.name} itinerary={trek.itinerary} />,
     inclusions: <TrekInclusions inclusions={trek.inclusions} meals={trek.meals} currency={trek.currency} />,
-    reviews: <TrekReviews reviews={reviews} rating={rating} />,
+    // The trek's video reviews come just above the Google reviews.
+    reviews: (
+      <>
+        <TrekReviewVideos trekSlug={trek.mainSlug} anchorId={trek.showsGoogleReviews && reviews.length > 0 ? "video-reviews" : SECTION_IDS.reviews} />
+        {trek.showsGoogleReviews && <TrekReviews reviews={reviews} rating={rating} />}
+      </>
+    ),
     guides: <TrekGuides guides={trek.guides} photo={laterPhotos(trek.photos, 6, 1)[0]} />,
     route_map: <TrekMapCard name={trek.name} shortName={trek.shortName} routeMap={trek.routeMap} days={trek.itinerary.days} photos={laterPhotos(trek.photos, 7, 6)} />,
     pricing: trek.months && <BestMonths months={trek.months} season={trek.top.bestSeason} />,

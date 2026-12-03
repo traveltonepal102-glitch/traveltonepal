@@ -1,7 +1,7 @@
 import { TREK_PAGE_SECTIONS, isFullWidthTrekSection, orderTrekSections } from "@ttn/config/trekPageSections";
 import { describe, expect, it } from "vitest";
 
-import { fullWidthGroups, trekSectionLinks } from "./sections";
+import { fullWidthGroups, reviewSlotAnchors, trekSectionLinks } from "./sections";
 
 describe("orderTrekSections", () => {
   it("gives the default order when none is saved", () => {
@@ -62,5 +62,15 @@ describe("trekSectionLinks", () => {
     const order = orderTrekSections([]);
     expect(trekSectionLinks({ hasReviews: true, order }).some((link) => link.id === "reviews")).toBe(true);
     expect(trekSectionLinks({ hasReviews: false, order }).some((link) => link.id === "reviews")).toBe(false);
+  });
+});
+
+describe("reviewSlotAnchors", () => {
+  it("gives the menu's Reviews anchor to the video reviews, which come first", () => {
+    expect(reviewSlotAnchors({ hasVideos: true })).toEqual({ videos: "reviews", written: "google-reviews" });
+  });
+
+  it("gives it to the written reviews when the trek has no videos", () => {
+    expect(reviewSlotAnchors({ hasVideos: false }).written).toBe("reviews");
   });
 });

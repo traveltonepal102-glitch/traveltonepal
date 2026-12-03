@@ -1,6 +1,7 @@
 import type { SiteImageSource } from "@ttn/site-data/images";
 
 import { listTeam } from "@/features/about/services/aboutRepository";
+import { getTrekReviewVideos } from "@/features/review-videos/services/reviewVideosRepository";
 
 import { BookingProvider } from "./BookingContext";
 import { HeroGallery } from "./HeroGallery";
@@ -29,7 +30,9 @@ export const TrekPageBody = async ({ heading, photos, ...sections }: TrekPageBod
   const { trek, company, reviews } = sections;
   // The office team, the founder first (design: "The people behind Trek Langtang").
   const team = (await listTeam()).filter((person) => person.group === "office").toSorted((a, b) => Number(b.name === company.founder?.name) - Number(a.name === company.founder?.name));
-  const shownSections = trek.sections.filter((section) => section !== "reviews" || reviews.length > 0);
+  // The tabs' "Reviews" leads to the Google reviews, else to the video reviews in their place.
+  const videos = await getTrekReviewVideos(trek.mainSlug);
+  const shownSections = trek.sections.filter((section) => section !== "reviews" || (trek.showsGoogleReviews && reviews.length > 0) || videos.length > 0);
   const hasPrices = trek.pricing.prices.length > 0;
 
   return (

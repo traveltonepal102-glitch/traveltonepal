@@ -1,10 +1,12 @@
 import type { TrekPageSection } from "@ttn/config/trekPageSections";
+import type { ReviewVideo } from "@ttn/site-data/reviewVideos";
 import type { ReactNode } from "react";
 
 import { NewsletterBand } from "@/features/newsletter/components/NewsletterBand";
+import { TrekReviewVideos } from "@/features/review-videos/components/TrekReviewVideos";
 import type { RatingSummary, Review } from "@/features/reviews/types";
 
-import { isTrekSectionHidden } from "../sections";
+import { isTrekSectionHidden, reviewSlotAnchors } from "../sections";
 import type { SharedSection, TrekDetail } from "../types";
 import { DirectConsultationCard } from "./DirectConsultationCard";
 import { TrekElevation } from "./elevation/TrekElevation";
@@ -31,14 +33,17 @@ import { WhyBookWithUs } from "./WhyBookWithUs";
 
 type SectionBlocksOptions = {
   trek: TrekDetail;
-  /** This trek's published reviews (empty when hidden or none). */
+  /** This trek's published written reviews (empty when the trek hides its shared reviews section, or none). */
   reviews: readonly Review[];
   rating: RatingSummary | null;
+  /** This trek's video reviews, shown in the reviews' slot even when the trek hides the written reviews. */
+  videos: readonly ReviewVideo[];
 };
 
 /** Every section of the trek page with a heading, by key, so the page can show them in the trek's order. */
-export const trekSectionBlocks = ({ trek, reviews, rating }: SectionBlocksOptions): Record<TrekPageSection, ReactNode> => {
+export const trekSectionBlocks = ({ trek, reviews, rating, videos }: SectionBlocksOptions): Record<TrekPageSection, ReactNode> => {
   const shows = (section: SharedSection) => !trek.hiddenSections.includes(section);
+  const reviewAnchors = reviewSlotAnchors({ hasVideos: videos.length > 0 });
   const requestProps = { name: trek.name, days: trek.days, groupPrices: trek.groupPrices };
 
   return {
@@ -57,7 +62,13 @@ export const trekSectionBlocks = ({ trek, reviews, rating }: SectionBlocksOption
     why_book: shows("why_book") && <WhyBookWithUs />,
     pricing: !isTrekSectionHidden("pricing") && <TrekPricing heading={trek.headings.pricing} intro={trek.pricingIntro} name={trek.name} days={trek.days} route={trek.route} groupPrices={trek.groupPrices} />,
     credentials: shows("credentials") && <TrekCredentials />,
-    reviews: reviews.length > 0 && <TrekReviews reviews={reviews} rating={rating} />,
+    // The reviews' slot: the video reviews whenever the trek has some, then the written reviews unless hidden.
+    reviews: (
+      <>
+        {videos.length > 0 && <TrekReviewVideos videos={videos} id={reviewAnchors.videos} />}
+        {reviews.length > 0 && <TrekReviews reviews={reviews} rating={rating} id={reviewAnchors.written} />}
+      </>
+    ),
     booking_form: shows("booking_form") && <TrekRequestSection {...requestProps} />,
     packing: <TrekPacking heading={trek.headings.packing} packing={trek.packing} />,
     field_guide: <TrekFieldGuide fieldGuide={trek.fieldGuide} />,

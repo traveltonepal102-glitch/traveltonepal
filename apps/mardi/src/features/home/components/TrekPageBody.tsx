@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { getTrekReviewVideos } from "@/features/review-videos/services/reviewVideosRepository";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
 import { currentLanguage } from "@/lib/i18n/currentLanguage";
 
@@ -37,13 +38,16 @@ const lowestPrice = (trek: HomeTrek) => (trek.pricing.prices.length ? Math.min(.
  */
 export const TrekPageBody = async ({ trek, company, reviews, rating, top, mainPhoto, before, children }: TrekPageBodyProps) => {
   const language = await currentLanguage();
-  const { phoneDigits, phoneDisplay } = await getSiteSettings(language);
-  const blocks = columnBlocks(trek, { hasReviews: reviews.length > 0, hasStory: Boolean(company.storyTeaser) });
+  const [{ phoneDigits, phoneDisplay }, videos] = await Promise.all([getSiteSettings(language), getTrekReviewVideos(trek.mainSlug)]);
+  // A trek that hides "reviews" hides only the Google reviews (and the rating that links to them), never its videos.
+  const googleReviews = trek.showsGoogleReviews ? reviews : [];
+  // The reviews' slot also holds the trek's video reviews, so it stays while either has something to show.
+  const blocks = columnBlocks(trek, { hasReviews: googleReviews.length > 0 || videos.length > 0, hasStory: Boolean(company.storyTeaser) });
   const fromPrice = lowestPrice(trek);
 
   return (
     <BookingProvider prices={trek.pricing.prices} currency={trek.currency}>
-      <TrekTop top={top} trek={trek} rating={reviews.length > 0 ? rating : null} mainPhoto={mainPhoto} before={before} />
+      <TrekTop top={top} trek={trek} rating={googleReviews.length > 0 ? rating : null} mainPhoto={mainPhoto} before={before} />
       <div className="wrap mt-4.5 grid items-start gap-10 min-[1001px]:grid-cols-[minmax(0,1fr)_360px]">
         {/* First in the page's order, so a phone shows it under the title; beside the column from 1001px. */}
         <BookingCard
@@ -58,7 +62,7 @@ export const TrekPageBody = async ({ trek, company, reviews, rating, top, mainPh
         <div className="min-w-0 [--text-measure:none] min-[1001px]:col-start-1 min-[1001px]:row-start-1">
           {top.intro && <p className="m-0 text-[17px] leading-[1.65] text-text">{top.intro}</p>}
           {trek.facts.length > 0 && <TrekFacts facts={trek.facts} />}
-          <TrekSections blocks={blocks} trek={trek} company={company} reviews={reviews} rating={rating} />
+          <TrekSections blocks={blocks} trek={trek} company={company} reviews={googleReviews} rating={rating} />
         </div>
       </div>
       {children}

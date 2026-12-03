@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { OtherLanguageLabel } from "@/components/shared/OtherLanguageLabel";
 
+import { showsGoogleReviews } from "@/features/home/reviewsSlot";
 import { getHomeData } from "@/features/home/services/homeRepository";
 import { NewsletterBox } from "@/features/newsletter/components/NewsletterBox";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
@@ -29,7 +30,7 @@ type FooterColumn = { title: string; links: { label: string; href: string; langu
  */
 export const SiteFooter = async () => {
   const language = await currentLanguage();
-  const [{ officeAddress, officeHours, email, phoneDisplay, legalName, licence, social, year }, { trekCard, otherTreks, latestGuides, reviews }] = await Promise.all([
+  const [{ officeAddress, officeHours, email, phoneDisplay, legalName, licence, social, year }, { trek, trekCard, otherTreks, latestGuides, reviews }] = await Promise.all([
     getSiteSettings(language),
     getHomeData(),
   ]);
@@ -49,7 +50,8 @@ export const SiteFooter = async () => {
       title: words.company,
       links: [
         { label: nav.about, href: routes.about },
-        ...(reviews.length > 0 ? [{ label: words.reviews, href: `${routes.home}#reviews` }] : []),
+        // Jumps to the Google reviews: left out while the main trek hides them or there are none.
+        ...(showsGoogleReviews(trek, reviews) ? [{ label: words.reviews, href: `${routes.home}#reviews` }] : []),
         { label: nav.blogs, href: routes.blogs },
         { label: nav.contact, href: routes.contact },
       ],

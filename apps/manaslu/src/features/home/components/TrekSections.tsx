@@ -1,4 +1,7 @@
+import type { ReviewVideo } from "@ttn/site-data/reviewVideos";
 import type { ReactNode } from "react";
+
+import { TrekReviewVideos } from "@/features/review-videos/components/TrekReviewVideos";
 
 import type { HomeCompany, HomeRating, HomeReview, HomeSectionKey, HomeTrek } from "../types";
 import { BestMonths } from "./BestMonths";
@@ -20,13 +23,22 @@ import { TrekRouteMap } from "./TrekRouteMap";
 import { TrekSuitability } from "./TrekSuitability";
 import { WhyBookWithUs } from "./WhyBookWithUs";
 
-type TrekSectionsProps = { trek: HomeTrek; company: HomeCompany; reviews: readonly HomeReview[]; rating: HomeRating | null };
+type TrekSectionsProps = {
+  trek: HomeTrek;
+  /** The trek's sections as the page shows them (reviewsSlot's shownSections). */
+  sections: readonly HomeSectionKey[];
+  company: HomeCompany;
+  /** The Google reviews to show: none when the trek hides them. */
+  reviews: readonly HomeReview[];
+  rating: HomeRating | null;
+  videos: readonly ReviewVideo[];
+};
 
 /**
  * A trek's sections in the order set in its editor, each in this website's design. The altitude chart ("elevation"
  * on a trek page) is part of the itinerary here, and the "Other treks" band stands for the similar treks.
  */
-export const TrekSections = ({ trek, company, reviews, rating }: TrekSectionsProps) => {
+export const TrekSections = ({ trek, sections, company, reviews, rating, videos }: TrekSectionsProps) => {
   const blocks: Record<HomeSectionKey, ReactNode> = {
     intro: <TrekIntro intro={trek.intro} />,
     founder: <FounderStory company={company} />,
@@ -48,12 +60,18 @@ export const TrekSections = ({ trek, company, reviews, rating }: TrekSectionsPro
     credentials: <TrekCredentials />,
     packing: <TrekPacking packing={trek.packing} />,
     field_guide: <TrekFieldGuide fieldGuide={trek.fieldGuide} />,
-    reviews: <TrekReviews reviews={reviews} rating={rating} />,
+    // The trek's video reviews come just above the Google reviews, each a section of the column.
+    reviews: (
+      <>
+        <TrekReviewVideos videos={videos} />
+        <TrekReviews reviews={reviews} rating={rating} />
+      </>
+    ),
     booking_form: <TrekRequest name={trek.name} days={trek.days} />,
     faq: <TrekFaq faq={trek.faq} />,
     // As wide as the page: TrekPageBody shows it after these columns.
     booking_cta: null,
   };
 
-  return trek.sections.map((section) => <div key={section} className="contents">{blocks[section]}</div>);
+  return sections.map((section) => <div key={section} className="contents">{blocks[section]}</div>);
 };

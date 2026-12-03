@@ -117,6 +117,23 @@ export type TrekVideoChoice = {
 /** A trek video with its title from the library (changed on the Photos and videos screen). */
 export type TrekVideo = TrekVideoChoice & { title: string };
 
+/**
+ * A video review (trek_review_videos): a library video in which a trekker talks about this trek, shown above the Google
+ * reviews. The words are the trekker's own (never translated); `id` is null until saved.
+ */
+export type TrekReviewVideoChoice = {
+  id: string | null;
+  youtubeId: string;
+  /** Shown until the visitor allows YouTube (nothing loads from YouTube before). */
+  coverPhotoId: string;
+  name: string;
+  country: string;
+  quote: string;
+};
+
+/** A video review as the editor shows it: with the library's title and the cover photo itself. */
+export type TrekReviewVideo = Omit<TrekReviewVideoChoice, "coverPhotoId"> & { title: string; cover: Photo | null };
+
 /** One topic of the trek guide ("Practical field knowledge"), e.g. "Best season and weather windows". */
 export type KnowTopic = {
   icon: KnowIcon;
@@ -260,6 +277,7 @@ export type TrekValues = {
   similarHeading: string;
   similarIntro: string;
   videos: TrekVideo[];
+  reviewVideos: TrekReviewVideo[];
   /** The printable map (trek-files bucket), or null: "Download PDF map" shows only with one. */
   pdfMapPath: string | null;
   /** The GPS track (trek-files bucket, gpx-tracks/<uuid>.gpx), or null: "Download the GPS track" shows only with one. */
@@ -272,9 +290,10 @@ export type TrekFileUrls = Record<"pdfMap" | "gpxTrack", string | null>;
 export type TrekPhotos = PhotoSelection;
 
 /** What the editor's Save sends (checked by trekSchema). */
-export type TrekFormValues = Omit<TrekValues, "days" | "maxAltitudeM" | "itinerary" | "groupPrices" | "sharePhoto" | "introPhoto" | "videos"> & {
+export type TrekFormValues = Omit<TrekValues, "days" | "maxAltitudeM" | "itinerary" | "groupPrices" | "sharePhoto" | "introPhoto" | "videos" | "reviewVideos"> & {
   /** Saved without the titles (they belong to the library). */
   videos: TrekVideoChoice[];
+  reviewVideos: TrekReviewVideoChoice[];
   sharePhotoId: string | null;
   introPhotoId: string | null;
   groupPrices: (Omit<GroupPrice, "priceUsd"> & { priceUsd: number })[];
@@ -326,6 +345,7 @@ export type TrekSectionKey =
   | "itinerary"
   | "inclusions"
   | "guides"
+  | "reviewVideos"
   | "route"
   | "pricing"
   | "packing"

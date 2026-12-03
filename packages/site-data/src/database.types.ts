@@ -495,6 +495,27 @@ export type WebReviewRow = {
   photos?: unknown;
 };
 
+/**
+ * A trek's video review (web_trek_review_videos, 2026-12-03): a YouTube video in which a trekker talks about the trek,
+ * with the cover photo the admin picked (shown until the visitor allows YouTube), in the trek's page order. `trek_slug`
+ * is the trek's main address; `trek_names` its name in each language it is published in. `show_on_home` and
+ * `home_position`: Travel To Nepal's home page section. The words are the trekker's own, never translated.
+ */
+export type WebTrekReviewVideoRow = CoverColumns & {
+  id: string;
+  trek_slug: string;
+  trek_has_page: boolean;
+  trek_names: Record<string, string>;
+  position: number;
+  youtube_id: string;
+  video_title: string;
+  reviewer_name: string;
+  country: string | null;
+  quote: string | null;
+  show_on_home: boolean;
+  home_position: number | null;
+};
+
 /** The overall rating on a review site, as typed in the admin, with the profile from Site settings. */
 export type WebReviewRatingRow = { source: "google" | "tripadvisor"; rating: number; review_count: number; profile_url: string };
 
@@ -560,6 +581,7 @@ export type Database = {
       web_about_team: View<WebAboutTeamRow>;
       web_reviews: View<WebReviewRow>;
       web_review_ratings: View<WebReviewRatingRow>;
+      web_trek_review_videos: View<WebTrekReviewVideoRow>;
       web_adventure_section: View<WebAdventureSectionRow>;
       web_adventures: View<WebAdventureRow>;
       web_page_schemas: View<WebPageSchemaRow>;

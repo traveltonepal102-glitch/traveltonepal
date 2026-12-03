@@ -14,6 +14,7 @@ import { TreksSection } from "@/features/home/components/TreksSection";
 import { WhyUsSection } from "@/features/home/components/WhyUsSection";
 import { homeGuides, homeTreks } from "@/features/home/homeContent";
 import { listRegions } from "@/features/regions/services/regionsRepository";
+import { HomeReviewVideosSection } from "@/features/review-videos/components/home/HomeReviewVideosSection";
 import { PageSchemasJsonLd } from "@/features/seo/PageSchemasJsonLd";
 import { webPageJsonLd } from "@/features/seo/webPage";
 import { websiteJsonLd } from "@/features/seo/website";
@@ -60,6 +61,7 @@ const HomePage = async () => {
         <CustomAdventuresSection />
         <WhyUsSection />
         <HowBookingWorksSection />
+        <HomeReviewVideosSection />
         <ReviewsSection />
         <GuidesSection guides={homeGuides(guides)} />
         <PlanTrekCta />

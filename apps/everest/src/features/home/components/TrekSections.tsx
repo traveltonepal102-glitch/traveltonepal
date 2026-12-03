@@ -1,5 +1,9 @@
+import type { ReviewVideo } from "@ttn/site-data/reviewVideos";
 import type { ReactNode } from "react";
 
+import { TrekReviewVideos } from "@/features/review-videos/components/TrekReviewVideos";
+
+import { hasGoogleReviews } from "../reviewsPlace";
 import type { HomeCompany, HomeRating, HomeReview, HomeSectionKey, HomeTrek } from "../types";
 import { BestMonths } from "./BestMonths";
 import { FounderStory } from "./FounderStory";
@@ -20,22 +24,33 @@ import { TrekRouteMap } from "./TrekRouteMap";
 import { TrekSuitability } from "./TrekSuitability";
 import { WhyBookWithUs } from "./WhyBookWithUs";
 
-type TrekSectionsProps = { trek: HomeTrek; company: HomeCompany; reviews: readonly HomeReview[]; rating: HomeRating | null };
+type TrekSectionsProps = {
+  trek: HomeTrek;
+  company: HomeCompany;
+  reviews: readonly HomeReview[];
+  rating: HomeRating | null;
+  /** The trek's video reviews (TrekPageBody reads them for the menu too). */
+  videos: readonly ReviewVideo[];
+};
+
+/** A band of the page: one of the trek's sections, or its video reviews, which come just above the Google reviews. */
+type Band = HomeSectionKey | "review_videos";
 
 /**
  * The bands with a fixed dark ground (design: the itinerary on ink, "Why book with us" on ocean; the question band from
  * deep ocean to ocean, so it doesn't merge with "Why book" when they meet); the others alternate mist and ice.
  */
-const DARK_BANDS: Partial<Record<HomeSectionKey, string>> = { itinerary: "bg-ink", why_book: "bg-ocean", consultation: "bg-linear-to-r from-ocean-deep to-ocean" };
+const DARK_BANDS: Partial<Record<Band, string>> = { itinerary: "bg-ink", why_book: "bg-ocean", consultation: "bg-linear-to-r from-ocean-deep to-ocean" };
 /** The short question band needs less room above and below than a full section. */
-const BAND_PADDING: Partial<Record<HomeSectionKey, string>> = { consultation: "py-14 max-md:py-11" };
+const BAND_PADDING: Partial<Record<Band, string>> = { consultation: "py-14 max-md:py-11" };
 const LIGHT_BANDS = ["bg-mist", "bg-ice"] as const;
 
 /** Sections with nothing to show render nothing: their band is left out with them (see `isShown`). */
 const isShown = (section: HomeSectionKey, trek: HomeTrek, company: HomeCompany, reviews: readonly HomeReview[]) => {
   if (section === "booking_cta") return false;
   if (section === "route_map") return Boolean(trek.routeMap);
-  if (section === "reviews") return reviews.length > 0;
+  // Hiding "reviews" in the trek editor hides only the Google reviews (its video reviews have their own band).
+  if (section === "reviews") return hasGoogleReviews(trek, reviews);
   if (section === "founder") return Boolean(company.storyTeaser);
   if (section === "why_book") return company.promises.length > 0;
   return true;
@@ -47,8 +62,8 @@ const isShown = (section: HomeSectionKey, trek: HomeTrek, company: HomeCompany, 
  * the dark ones keep theirs. The altitude chart is part of the itinerary, and the "Other treks" band stands for the
  * similar treks.
  */
-export const TrekSections = ({ trek, company, reviews, rating }: TrekSectionsProps) => {
-  const blocks: Record<HomeSectionKey, ReactNode> = {
+export const TrekSections = ({ trek, company, reviews, rating, videos }: TrekSectionsProps) => {
+  const blocks: Record<Band, ReactNode> = {
     intro: <TrekIntro intro={trek.intro} photo={trek.intro.photo ?? trek.photos[1] ?? trek.photos[0]} guide={trek.guides.team.find((guide) => guide.quote)} />,
     founder: <FounderStory company={company} />,
     consultation: <TrekConsultation name={trek.name} />,
@@ -69,6 +84,7 @@ export const TrekSections = ({ trek, company, reviews, rating }: TrekSectionsPro
     credentials: <TrekCredentials />,
     packing: <TrekPacking packing={trek.packing} />,
     field_guide: <TrekFieldGuide fieldGuide={trek.fieldGuide} />,
+    review_videos: <TrekReviewVideos videos={videos} />,
     reviews: <TrekReviews reviews={reviews} rating={rating} />,
     booking_form: <TrekRequest name={trek.name} days={trek.days} photo={trek.photos[2] ?? trek.photos[0]} />,
     faq: <TrekFaq faq={trek.faq} trekName={trek.name} />,
@@ -78,7 +94,9 @@ export const TrekSections = ({ trek, company, reviews, rating }: TrekSectionsPro
 
   let light = 0;
   return trek.sections
-    .filter((section) => isShown(section, trek, company, reviews))
+    // The video reviews take the reviews' place whenever the trek has some, as a band just above the Google reviews.
+    .flatMap((section): Band[] => (section === "reviews" && videos.length > 0 ? ["review_videos", section] : [section]))
+    .filter((band) => band === "review_videos" || isShown(band, trek, company, reviews))
     .map((section) => {
       const ground = DARK_BANDS[section] ?? LIGHT_BANDS[light++ % LIGHT_BANDS.length];
       return (

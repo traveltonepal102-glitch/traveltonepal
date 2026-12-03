@@ -127,6 +127,12 @@ const guides = (trek: TrekValues): SectionReadiness => {
   return { status: "done", note: plural(trek.guideIds.length, "guide") };
 };
 
+/** Optional: the section shows only with a video. */
+const reviewVideos = (trek: TrekValues): SectionReadiness => ({
+  status: "done",
+  note: trek.reviewVideos.length ? plural(trek.reviewVideos.length, "video") : "None yet (optional)",
+});
+
 /** Nothing to fill in: it says how many of the shared sections show. */
 const shared = (trek: TrekValues): SectionReadiness => ({
   status: "done",
@@ -150,6 +156,7 @@ export const getTrekReadiness = (trek: TrekValues, trekPhotos: TrekPhotos): Reco
   itinerary: itinerary(trek),
   inclusions: included(trek),
   guides: guides(trek),
+  reviewVideos: reviewVideos(trek),
   route: route(trek),
   pricing: prices(trek),
   packing: packing(trek),

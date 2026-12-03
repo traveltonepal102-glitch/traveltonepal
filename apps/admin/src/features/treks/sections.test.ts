@@ -16,6 +16,11 @@ describe("trekSectionsInPageOrder", () => {
     expect(keys.slice(-3)).toEqual(["seo", "shared", "order"]);
   });
 
+  it("places the video reviews where the Google reviews are", () => {
+    const keys = keysFor(["reviews", ...TREK_PAGE_SECTIONS.filter((section) => section !== "reviews")]);
+    expect(keys.slice(0, 3)).toEqual(["top", "photos", "reviewVideos"]);
+  });
+
   it("places the route section where its first heading is", () => {
     const keys = keysFor(["route_map", ...TREK_PAGE_SECTIONS.filter((section) => section !== "route_map")]);
     expect(keys.indexOf("route")).toBe(2);

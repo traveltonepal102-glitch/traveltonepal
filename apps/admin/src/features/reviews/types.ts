@@ -35,3 +35,13 @@ export type ReviewTrekOption = { id: string; name: string };
 
 /** The overall rating on a review site, from that site's own numbers. */
 export type ReviewRating = { source: ReviewSource; rating: number; reviewCount: number };
+
+/** A video review of one of the website's treks (added in the trek editor), for the home page choice (Travel To Nepal). */
+export type HomeReviewVideo = {
+  id: string;
+  youtubeId: string;
+  name: string;
+  trekName: string;
+  cover: Photo | null;
+  isOnHome: boolean;
+};

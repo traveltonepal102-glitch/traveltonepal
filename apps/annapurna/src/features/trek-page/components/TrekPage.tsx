@@ -4,6 +4,7 @@ import { HomeGuides } from "@/features/home/components/HomeGuides";
 import { OtherTreks } from "@/features/home/components/OtherTreks";
 import { TrekPageBody } from "@/features/home/components/TrekPageBody";
 import { TrekTop } from "@/features/home/components/TrekTop";
+import { hasGoogleReviews } from "@/features/home/reviewsPlace";
 import { routesOf } from "@/lib/routes";
 
 import { OWN_TREK_PAGE_WORDS } from "../ownTrekPageWords";
@@ -23,7 +24,7 @@ export const TrekPage = ({ data }: { data: TrekPageData }) => {
         top={top}
         trek={trek}
         rating={rating}
-        hasReviews={trek.sections.includes("reviews") && reviews.length > 0}
+        hasReviews={hasGoogleReviews(trek, reviews)}
       />
       <TrekPageBody trek={trek} company={company} reviews={reviews} rating={rating}>
         <OtherTreks current={card} treks={others} eyebrow={words.othersEyebrow} title={words.othersTitle} />
