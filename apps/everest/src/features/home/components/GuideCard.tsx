@@ -1,14 +1,26 @@
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import Link from "next/link";
 
+import { OtherLanguageLabel } from "@/components/shared/OtherLanguageLabel";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { TrailIcon } from "@/components/ui/TrailIcon";
-import { pagePath } from "@/lib/routes";
 
 import type { HomeGuide } from "../types";
+import { SMALL_PART_WORDS } from "../words/clientWords";
 import { GUIDE_TOPIC_ICONS } from "./guideTopicIcons";
 
-/** A travel guide: its photo with the topic on it, the title and "Zum Blogartikel". The whole card is the link. */
-export const GuideCard = ({ guide, isPriority = false }: { guide: HomeGuide; isPriority?: boolean }) => (
+type GuideCardProps = {
+  guide: HomeGuide;
+  /** The page's language: a guide not translated into it links to its German page and says so. */
+  pageLanguage: SiteLanguage;
+  isPriority?: boolean;
+};
+
+/**
+ * A travel guide: its photo with the topic on it, the title and "Zum Blogartikel", in the page's language (from its prop:
+ * the Blog page draws the cards in the browser). The whole card is the link.
+ */
+export const GuideCard = ({ guide, pageLanguage, isPriority = false }: GuideCardProps) => (
   <article className="group relative flex flex-col overflow-hidden rounded-[20px] border border-solid border-line bg-snow shadow-card transition-shadow hover:shadow-raised">
     <div className="relative aspect-4/3 overflow-hidden bg-ocean-tint">
       {guide.image && <SiteImage image={guide.image} isPriority={isPriority} sizes="(min-width: 1024px) 460px, (min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100" />}
@@ -18,16 +30,17 @@ export const GuideCard = ({ guide, isPriority = false }: { guide: HomeGuide; isP
       </span>
     </div>
     <div className="flex flex-1 flex-col gap-1.5 px-4.5 pt-4 pb-4.5">
-      <h3 className="text-[21px]! leading-6.75!">
+      <h3 lang={guide.language === pageLanguage ? undefined : guide.language} className="text-[21px]! leading-6.75!">
         {/* The link's ::after covers the card, so the whole card opens the guide. */}
-        <Link href={pagePath(guide.slug)} className="text-ink no-underline after:absolute after:inset-0 group-hover:underline">
+        <Link href={guide.href} className="text-ink no-underline after:absolute after:inset-0 group-hover:underline">
           {guide.title}
         </Link>
       </h3>
       {guide.text && <p className="text-[15px] leading-5.75">{guide.text}</p>}
       <p className="text-sm leading-5 text-muted">{guide.meta}</p>
+      <OtherLanguageLabel itemLanguage={guide.language} pageLanguage={pageLanguage} className="self-start" />
       <span aria-hidden="true" className="mt-auto inline-flex items-center gap-1 pt-1.5 text-[15px] font-semibold text-ocean">
-        Zum Blogartikel
+        {SMALL_PART_WORDS[pageLanguage].guideCard.read}
         <TrailIcon name="arrow" size={16} />
       </span>
     </div>

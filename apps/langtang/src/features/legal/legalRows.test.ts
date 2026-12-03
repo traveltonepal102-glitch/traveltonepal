@@ -68,3 +68,23 @@ describe("a legal page", () => {
     expect(toLegalDoc("terms", row([], { content: "broken" }), settings).sections).toEqual([]);
   });
 });
+
+describe("a German legal page", () => {
+  const german = (body: unknown[]) => row(body, { locale: "de" });
+
+  it("writes the cookie table, the registers and the date in German", () => {
+    const table = JSON.stringify(toLegalDoc("cookies", german([text("{cookieTable}")]), settings).lead);
+    expect(table).toContain("Speicherdauer");
+    expect(table).toContain("Zählt Seitenaufrufe (nur mit Ihrer Zustimmung zur Analyse)");
+    expect(JSON.stringify(toLegalDoc("impressum", german([text("{registers}")]), settings).lead)).toContain("Steuernummer (PAN / VAT)");
+    expect(toLegalDoc("terms", german([]), settings).updated).toBe("20. Oktober 2026");
+  });
+
+  it("shows a missing detail as a German gap and the company card in German", () => {
+    const doc = toLegalDoc("terms", german([text("{address}")]), settings);
+    expect(JSON.stringify(doc.lead)).toContain("[BÜROADRESSE]");
+    expect(doc.company.details).toEqual(["Firmenregistrierung 123"]);
+    expect(doc.language).toBe("de");
+  });
+});
+

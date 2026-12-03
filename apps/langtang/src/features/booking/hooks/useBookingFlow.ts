@@ -4,11 +4,13 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { todayInNepal } from "@/features/home/startDate";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 
 import { bookingCost, maxPeopleOf } from "../bookingCost";
 import { isStartDateValid } from "../bookingDates";
 import { EMPTY_DETAILS, checkDetails, hasErrors } from "../bookingRequest";
 import { pickTrek } from "../bookingRows";
+import { BOOKING_WORDS } from "../bookingWords";
 import type { BookingDetails, BookingTrek, DepositMethod, DetailsErrors } from "../types";
 
 export type BookingStep = 1 | 2 | 3 | 4;
@@ -22,6 +24,7 @@ const clampPeople = (trek: BookingTrek, people: number) => Math.min(Math.max(1, 
  */
 export const useBookingFlow = (treks: readonly BookingTrek[]) => {
   const params = useSearchParams();
+  const language = useLanguage();
   // Today in Nepal, from the browser (the page is built ahead).
   const [today] = useState(todayInNepal);
   const [trekSlug, setTrekSlug] = useState(() => pickTrek(treks, params.get("trek")).slug);
@@ -47,6 +50,7 @@ export const useBookingFlow = (treks: readonly BookingTrek[]) => {
   };
 
   return {
+    language,
     today,
     trek,
     step,
@@ -84,12 +88,12 @@ export const useBookingFlow = (treks: readonly BookingTrek[]) => {
     },
     /** Step 1 → 2: a start day within the year ahead is needed. */
     submitTrek: () => {
-      if (!isStartDateValid(startDate, today)) return setDateError("Please pick a start date between today and a year from now.");
+      if (!isStartDateValid(startDate, today)) return setDateError(BOOKING_WORDS[language].errors.startDate);
       goTo(2);
     },
     /** Step 2 → 3: the details' checks. */
     submitDetails: () => {
-      const found = checkDetails(details);
+      const found = checkDetails(details, language);
       setErrors(found);
       if (!hasErrors(found)) goTo(3);
     },

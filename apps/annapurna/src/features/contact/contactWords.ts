@@ -1,0 +1,61 @@
+import { defineWords } from "@/lib/i18n/words";
+
+/** The Contact page's fixed words around the form: the top, the ways to reach us, the office and the questions. German says "Sie". */
+export const CONTACT_WORDS = defineWords({
+  de: {
+    breadcrumb: { home: "Startseite", page: "Kontakt" },
+    details: {
+      heading: "Kontaktdaten",
+      whatsApp: "WhatsApp",
+      whatsAppMessage: "Hallo! Ich habe eine Frage zu einem Trek.",
+      email: "E-Mail",
+      emailSubject: (site: string) => `Frage an ${site}`,
+      office: "Büro",
+      hours: "Bürozeiten",
+      replyIn: (languages: string) => `Wir antworten auf ${languages}.`,
+      follow: "Folgen Sie uns",
+    },
+    nextSteps: "So geht es weiter",
+    office: {
+      heading: "So finden Sie uns",
+      map: (site: string) => `Büro von ${site}`,
+      hoursHeading: "Unsere Bürozeiten in Ihrer Ortszeit",
+      nepalTime: "In Nepal gilt UTC+5:45.",
+      city: "Stadt",
+      summer: "Sommer",
+      winter: "Winter",
+      timeNote: "Außerhalb dieser Zeiten? Schreiben Sie uns auf WhatsApp. Wir antworten gleich am nächsten Morgen.",
+      reviewLead: "Schon mit uns unterwegs gewesen?",
+      review: "Bewertung auf Google schreiben",
+    },
+    faqHeading: "Bevor Sie uns schreiben",
+  },
+  en: {
+    breadcrumb: { home: "Home", page: "Contact" },
+    details: {
+      heading: "Contact details",
+      whatsApp: "WhatsApp",
+      whatsAppMessage: "Hello! I'd like to ask about a trek.",
+      email: "Email",
+      emailSubject: (site: string) => `Question for ${site}`,
+      office: "Office",
+      hours: "Office hours",
+      replyIn: (languages: string) => `We reply in ${languages}.`,
+      follow: "Follow us",
+    },
+    nextSteps: "What happens after you write",
+    office: {
+      heading: "Find us",
+      map: (site: string) => `${site} office`,
+      hoursHeading: "Our office hours in your time",
+      nepalTime: "Nepal time is UTC+5:45.",
+      city: "City",
+      summer: "Summer",
+      winter: "Winter",
+      timeNote: "Outside these hours? Leave a WhatsApp message. We reply first thing in the morning.",
+      reviewLead: "Trekked with us?",
+      review: "Write a review on Google",
+    },
+    faqHeading: "Before you get in touch",
+  },
+});

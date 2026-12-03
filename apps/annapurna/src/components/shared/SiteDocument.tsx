@@ -1,0 +1,47 @@
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
+import localFont from "next/font/local";
+import type { ReactNode } from "react";
+
+import { JsonLd } from "@/components/shared/JsonLd";
+import { AnalyticsScripts } from "@/features/analytics/AnalyticsScripts";
+import { CookieBanner } from "@/features/consent/components/CookieBanner";
+import { SiteFooter } from "@/features/site-footer/SiteFooter";
+import { SiteHeader } from "@/features/site-header/SiteHeader";
+import { organizationJsonLd } from "@/features/site-settings/organizationJsonLd";
+import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
+
+// This website's own fonts, served from here (no requests to Google) and cut down to Latin letters: Archivo for headings,
+// Inter for text, both variable. "optional": a font that is late is simply not swapped in, so text never jumps while the
+// page is being read.
+const archivo = localFont({ src: "../../fonts/Archivo-Variable.woff2", weight: "500 800", variable: "--font-archivo", display: "optional" });
+const inter = localFont({ src: "../../fonts/Inter-Variable.woff2", weight: "400 700", variable: "--font-inter", display: "optional" });
+
+const SKIP_LINK: Record<SiteLanguage, string> = { de: "Zum Hauptinhalt springen", en: "Skip to the main content" };
+
+type SiteDocumentProps = { language: SiteLanguage; children: ReactNode };
+
+/**
+ * The whole document around a page: header, footer, cookie banner and the company's structured data. Shared by the root
+ * layout (`app/[lang]/layout.tsx`) and the 404 page for addresses that match no route (`app/global-not-found.tsx`),
+ * which Next renders without any layout.
+ */
+export const SiteDocument = async ({ language, children }: SiteDocumentProps) => {
+  const settings = await getSiteSettings(language);
+  return (
+    <html lang={language} className={`${archivo.variable} ${inter.variable}`}>
+      {/* Browser extensions add attributes to <body> before React loads. */}
+      <body suppressHydrationWarning>
+        <JsonLd data={organizationJsonLd(settings)} />
+        <a href="#main" className="sr-only rounded-[10px] bg-snow px-4 py-2 font-semibold focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50">
+          {SKIP_LINK[language]}
+        </a>
+        <SiteHeader />
+        {children}
+        <SiteFooter />
+        {/* Asks on the first visit: Google Tag Manager loads only after "Analyse" is allowed. */}
+        <CookieBanner />
+        <AnalyticsScripts />
+      </body>
+    </html>
+  );
+};

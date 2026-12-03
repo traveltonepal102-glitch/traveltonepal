@@ -1,5 +1,7 @@
 "use client";
 
+import { canHaveSeveralLanguages, codeLanguagesOf } from "@ttn/config/sites";
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { Icon } from "@ttn/ui/icon";
 import { cn } from "@ttn/ui/lib/utils";
 import Link from "next/link";
@@ -21,6 +23,8 @@ type EditSiteFormProps = {
   /** saveSite bound to this site's id. */
   action: EditorSaveAction;
   site: Site;
+  /** A live site's other languages with a page published in them: kept (shown, their currency may change). */
+  publishedLanguages: readonly SiteLanguage[];
   /** The region site's region; null for the main site. */
   regionName: string | null;
   /** Only a Super admin may save. */
@@ -28,7 +32,7 @@ type EditSiteFormProps = {
 };
 
 /** A site's edit page: its name, address and "Live" switch. The site id and region are shown but never change. */
-export const EditSiteForm = ({ action, site, regionName, canEdit }: EditSiteFormProps) => {
+export const EditSiteForm = ({ action, site, publishedLanguages, regionName, canEdit }: EditSiteFormProps) => {
   const form = useEditorForm({ action, firstKey: "site", firstSectionWithError: () => undefined, isNew: false });
   const { errors, markDirty } = form;
   const isMain = site.kind === "main";
@@ -68,7 +72,18 @@ export const EditSiteForm = ({ action, site, regionName, canEdit }: EditSiteForm
           </div>
         </FormSection>
 
-        <SiteLanguageFields language={site.language} currency={site.currency} isLocked={site.isLive} errors={errors} />
+        {/* Other languages only for a website whose code shows them, and only those (SITE_CODE_LANGUAGES); the others keep one. */}
+        <SiteLanguageFields
+          language={site.language}
+          extraLanguages={canHaveSeveralLanguages(site.id) ? site.extraLanguages : undefined}
+          languageCurrencies={site.languageCurrencies}
+          availableLanguages={codeLanguagesOf(site.id) ?? undefined}
+          currency={site.currency}
+          isLocked={site.isLive}
+          publishedLanguages={publishedLanguages}
+          oneLanguageNote={canHaveSeveralLanguages(site.id) ? undefined : "This website's pages are built for one language. Showing it in more languages is a development task first (as for Trek Langtang); then the choice appears here."}
+          errors={errors}
+        />
 
         <FormSection title="Address and Live">
           <TextField

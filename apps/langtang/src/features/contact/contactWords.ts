@@ -1,0 +1,71 @@
+import { defineWords } from "@/lib/i18n/words";
+
+/** The Contact page's fixed words around the form (top, ways to reach us, time difference, office). German says "Sie". */
+export const CONTACT_WORDS = defineWords({
+  en: {
+    breadcrumb: { label: "Breadcrumb", home: "Home", page: "Contact" },
+    formSection: "Send us a message",
+    clock: { now: "Time in Kathmandu now", zone: "Nepal time, UTC+5:45" },
+    ways: {
+      label: "Ways to reach us",
+      whatsApp: "WhatsApp, the fastest",
+      whatsAppMessage: "Hello! I'd like to ask about a trek.",
+      chat: "Chat on WhatsApp",
+      email: "Email",
+      emailSubject: (site: string) => `Question for ${site}`,
+      emailNote: "Best for long questions, group trips and documents.",
+      office: "Our office",
+      open: (hours: string) => `Open ${hours}. `,
+      map: "See it on the map",
+    },
+    aside: {
+      label: "Time difference",
+      heading: "Our office hours in your time",
+      nepalTime: "Nepal time is UTC+5:45, with no summer time.",
+      city: "City",
+      summer: "Summer",
+      winter: "Winter",
+      timeNote: "Outside these hours? Leave a WhatsApp message. We reply first thing in the morning.",
+      tipLead: "The red panda says:",
+      tip: " include your dates and group size, and we can send a clear price in our first reply.",
+    },
+    office: {
+      label: "Our office and questions",
+      map: (site: string) => `${site} office`,
+      faqHeading: "Before you write",
+    },
+  },
+  de: {
+    breadcrumb: { label: "Brotkrümelnavigation", home: "Startseite", page: "Kontakt" },
+    formSection: "Schreiben Sie uns",
+    clock: { now: "Aktuelle Uhrzeit in Kathmandu", zone: "Ortszeit Nepal, UTC+5:45" },
+    ways: {
+      label: "So erreichen Sie uns",
+      whatsApp: "WhatsApp, am schnellsten",
+      whatsAppMessage: "Hallo! Ich habe eine Frage zu einem Trek.",
+      chat: "Auf WhatsApp schreiben",
+      email: "E-Mail",
+      emailSubject: (site: string) => `Frage an ${site}`,
+      emailNote: "Am besten für ausführliche Fragen, Gruppenreisen und Dokumente.",
+      office: "Unser Büro",
+      open: (hours: string) => `Geöffnet: ${hours}. `,
+      map: "Auf der Karte ansehen",
+    },
+    aside: {
+      label: "Zeitunterschied",
+      heading: "Unsere Bürozeiten in Ihrer Ortszeit",
+      nepalTime: "In Nepal gilt UTC+5:45, ohne Sommerzeit.",
+      city: "Stadt",
+      summer: "Sommer",
+      winter: "Winter",
+      timeNote: "Außerhalb dieser Zeiten? Schreiben Sie uns auf WhatsApp. Wir antworten gleich am nächsten Morgen.",
+      tipLead: "Der Rote Panda rät:",
+      tip: " Nennen Sie Ihre Termine und Ihre Gruppengröße, dann senden wir Ihnen schon mit der ersten Antwort einen klaren Preis.",
+    },
+    office: {
+      label: "Unser Büro und häufige Fragen",
+      map: (site: string) => `Büro von ${site}`,
+      faqHeading: "Bevor Sie uns schreiben",
+    },
+  },
+});

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { ROUTES } from "@/lib/routes";
+import { languageOfPath } from "@/lib/languages";
+import { addressOfPath, routesOf } from "@/lib/routes";
 
 import { isCurrentPage } from "./isCurrentPage";
 import { NavDropdown } from "./NavDropdown";
@@ -11,16 +12,19 @@ import { NAV_LINK, navLinkColour } from "./navStyles";
 import type { NavMenu } from "./types";
 
 type MainNavProps = {
+  /** The menu's name for screen readers, in the page's language. */
+  label: string;
   treks: NavMenu;
   links: readonly { href: string; label: string }[];
 };
 
 /** The menu itself; `pathname` is null where the address isn't known yet, and then nothing is marked. */
-const MainNavView = ({ treks, links, pathname }: MainNavProps & { pathname: string | null }) => {
+const MainNavView = ({ label, treks, links, pathname }: MainNavProps & { pathname: string | null }) => {
   // "Treks" is marked on another trek's page; the home page (the main trek) marks nothing, as in the design.
-  const currentTrek = pathname !== ROUTES.home ? treks.items.find((item) => item.href === pathname)?.href : undefined;
+  const isHome = pathname !== null && pathname === routesOf(languageOfPath(pathname)).home;
+  const currentTrek = pathname !== null && !isHome ? treks.items.find((item) => item.href === pathname)?.href : undefined;
   return (
-    <nav aria-label="Main" className="flex items-center gap-7 max-[1000px]:hidden">
+    <nav aria-label={label} className="flex items-center gap-7 max-[1000px]:hidden">
       <NavDropdown {...treks} isCurrent={currentTrek !== undefined} currentHref={currentTrek} />
       {links.map((link) => {
         const isCurrent = isCurrentPage(pathname, link.href);
@@ -36,7 +40,8 @@ const MainNavView = ({ treks, links, pathname }: MainNavProps & { pathname: stri
 
 /** The header's menu on a wide screen (design: Treks, Blog, About us, Contact), marking the page shown (aria-current, in forest). */
 export const MainNav = (props: MainNavProps) => {
-  const pathname = usePathname();
+  // The address shown, whether the page is being built ("/en/about") or open in the browser ("/about"), so both mark the same link.
+  const pathname = addressOfPath(usePathname());
   return <MainNavView {...props} pathname={pathname} />;
 };
 

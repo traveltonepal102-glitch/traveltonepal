@@ -16,6 +16,7 @@ export const toBookingTrek = (card: HomeTrekCard, trek: HomeTrek): BookingTrek =
     image: card.image ?? trek.photos[0],
     prices: prices.map((price, index) => ({ label: price.label, priceUsd: price.priceUsd, range: ranges[index] })),
     ratings: trek.months?.ratings ?? [],
+    currency: trek.currency,
     porter: porterOf(trek.inclusions.excluded),
     included: trek.inclusions.included.map((point) => point.title).filter(Boolean),
   };

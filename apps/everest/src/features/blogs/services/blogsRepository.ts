@@ -6,27 +6,36 @@ import { toLatestGuides } from "@/features/home/homeRows";
 import { check } from "@/features/home/services/trekRowsRepository";
 import { toSitePageTop } from "@/features/site-pages/sitePageRows";
 import { getSitePageRow } from "@/features/site-pages/services/sitePagesRepository";
-import { CACHE_TAGS, DATABASE_CACHE_LIFE, WEBSITE_LOCALE, createDatabaseClient } from "@/lib/database";
+import { CACHE_TAGS, DATABASE_CACHE_LIFE, createDatabaseClient } from "@/lib/database";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
+import { pickLanguage, readLanguagesFor } from "@/lib/i18n/inLanguage";
 
+import { BLOGS_WORDS } from "../blogsWords";
 import type { BlogsPageData } from "../types";
 
-/** This website's blogs that have a page, with when each last changed. */
+/** This website's blogs that have a page in the page's language (published in it), with when each last changed. */
 export const listBlogPages = async () => {
   "use cache";
+  const language = await currentLanguage();
   cacheTag(CACHE_TAGS.travelGuides);
   cacheLife(DATABASE_CACHE_LIFE);
 
-  const blogs = await createDatabaseClient().from("web_travel_guides").select("slug, published_on, updated_on").eq("locale", WEBSITE_LOCALE);
+  const blogs = await createDatabaseClient().from("web_travel_guides").select("slug, published_on, updated_on").eq("locale", language);
   return check(blogs, "the travel guides").map((blog) => ({ slug: blog.slug, modified: blog.updated_on ?? blog.published_on }));
 };
 
-/** The Blogs page, read once and cached. Throws when the database can't be read (a failed refresh keeps the last good page). */
+/**
+ * The Blogs page in the page's language, read once and cached per language. Throws when the database can't be read (a
+ * failed refresh keeps the last good page).
+ */
 export const getBlogsPage = async (): Promise<BlogsPageData> => {
   "use cache";
+  const language = await currentLanguage();
   cacheTag(CACHE_TAGS.pages, CACHE_TAGS.travelGuides);
   cacheLife(DATABASE_CACHE_LIFE);
 
-  const [row, guides] = await Promise.all([getSitePageRow("travel-guides"), createDatabaseClient().from("web_travel_guides").select("*").eq("locale", WEBSITE_LOCALE)]);
-  const rows = check(guides, "the travel guides");
-  return { top: toSitePageTop(row, photosPublicBaseUrl, "Blog"), guides: toLatestGuides(rows, photosPublicBaseUrl, rows.length) };
+  // Every blog: in this language where translated, else in the main language (linking to its page there).
+  const [row, guides] = await Promise.all([getSitePageRow("travel-guides"), createDatabaseClient().from("web_travel_guides").select("*").in("locale", readLanguagesFor(language))]);
+  const rows = pickLanguage(check(guides, "the travel guides"), language, (guide) => guide.main_slug);
+  return { language, top: toSitePageTop(row, photosPublicBaseUrl, BLOGS_WORDS[language].blogs), guides: toLatestGuides(rows, photosPublicBaseUrl, language, rows.length) };
 };

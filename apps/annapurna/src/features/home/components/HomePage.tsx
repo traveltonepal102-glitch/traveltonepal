@@ -1,8 +1,9 @@
 import { JsonLd } from "@/components/shared/JsonLd";
-import { ROUTES } from "@/lib/routes";
+import { routesOf } from "@/lib/routes";
 
 import { homeJsonLd } from "../homeJsonLd";
 import type { HomeData } from "../types";
+import { TREK_PAGE_WORDS } from "../words/trekPageWords";
 import { HomeAdventures } from "./HomeAdventures";
 import { HomeGuides } from "./HomeGuides";
 import { OtherTreks } from "./OtherTreks";
@@ -15,12 +16,12 @@ import { TrekTop } from "./TrekTop";
  * and what else exists.
  */
 export const HomePage = ({ data }: { data: HomeData }) => {
-  const { top, trek, trekCard, otherTreks, reviews, rating, guides, company, adventures } = data;
-  const breadcrumbs = trek ? [{ label: "Startseite", href: ROUTES.home }, { label: trek.name }] : [];
+  const { language, top, trek, trekCard, otherTreks, reviews, rating, guides, company, adventures } = data;
+  const breadcrumbs = trek ? [{ label: TREK_PAGE_WORDS[language].top.home, href: routesOf(language).home }, { label: trek.name }] : [];
 
   return (
     <main id="main">
-      {trek && <JsonLd data={homeJsonLd(trek, data.seo)} />}
+      {trek && <JsonLd data={homeJsonLd(trek, data.seo, routesOf(language).home, language)} />}
       <TrekTop breadcrumbs={breadcrumbs} top={top} trek={trek} rating={rating} hasReviews={Boolean(trek?.sections.includes("reviews")) && reviews.length > 0} />
 
       {trek ? (

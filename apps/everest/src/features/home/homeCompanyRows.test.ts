@@ -27,12 +27,16 @@ describe("the company's words on the home page", () => {
 describe("the adventure cards", () => {
   it("keeps the admin's order and leaves out a card without a photo", () => {
     const row = (title: string, position: number, cover: string | null) => ({ id: title, title, summary: "", photo_alt: "", position, cover_id: cover, cover_variant_widths: cover ? [400] : null }) as unknown as WebAdventureRow;
-    const { cards } = toHomeAdventures(null, [row("Second", 2, "b"), row("No photo", 0, null), row("First", 1, "a")], "https://photos");
+    const { cards } = toHomeAdventures(null, [row("Second", 2, "b"), row("No photo", 0, null), row("First", 1, "a")], "https://photos", "de");
     expect(cards.map((card) => card.title)).toEqual(["First", "Second"]);
   });
 
   it("uses the admin's words, and this design's where they are blank", () => {
     const section = { eyebrow: " ", heading: "Your dream adventure", intro: " Tell us. ", ask_title: "", ask_text: "" } as unknown as WebAdventureSectionRow;
-    expect(toHomeAdventures(section, [], "https://photos")).toMatchObject({ eyebrow: "Mehr als Trekking", heading: "Your dream adventure", intro: "Tell us.", askTitle: "Du hast eine eigene Idee?" });
+    expect(toHomeAdventures(section, [], "https://photos", "de")).toMatchObject({ eyebrow: "Mehr als Trekking", heading: "Your dream adventure", intro: "Tell us.", askTitle: "Du hast eine eigene Idee?" });
+  });
+
+  it("takes this design's English words on an English page", () => {
+    expect(toHomeAdventures(null, [], "https://photos", "en")).toMatchObject({ eyebrow: "Beyond the trail", heading: "More to do in Nepal", askTitle: "Have your own idea?" });
   });
 });

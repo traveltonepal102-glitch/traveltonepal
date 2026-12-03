@@ -96,7 +96,7 @@ describe("the altitude chart's layout", () => {
     const profile = altitudeProfile(days);
     if (!profile) throw new Error("No profile");
     const dots = chartDots(profile, count);
-    const labels = chartLabels(dots, profile);
+    const labels = chartLabels(dots, profile, "en");
     expect(labels.filter((label) => label.isPeak)).toHaveLength(1);
     expect(dots[0]?.x).toBe(CHART.left);
     expect(dots.at(-1)?.x).toBe(CHART.right);
@@ -115,8 +115,15 @@ describe("the altitude chart's layout", () => {
     const profile = altitudeProfile(KHOPRA);
     if (!profile) throw new Error("No profile");
     expect(profile.points.filter((point) => point.kind === "high").map((point) => point.place)).toEqual(["Mulde Viewpoint", "Khayer Lake"]);
-    const peak = chartLabels(chartDots(profile, KHOPRA.length), profile).find((label) => label.isPeak);
+    const peak = chartLabels(chartDots(profile, KHOPRA.length), profile, "en").find((label) => label.isPeak);
     expect(peak).toMatchObject({ lines: ["Khayer Lake", "4,660 m"], hasName: true });
+  });
+
+  it("writes the altitudes the German way on a German page", () => {
+    const profile = altitudeProfile(KHOPRA);
+    if (!profile) throw new Error("No profile");
+    const peak = chartLabels(chartDots(profile, KHOPRA.length), profile, "de").find((label) => label.isPeak);
+    expect(peak).toMatchObject({ lines: ["Khayer Lake", "4.660 m"], hasName: true });
   });
 
   it("puts each night's place under its day, wrapped to the room between days", () => {
@@ -131,7 +138,7 @@ describe("the altitude chart's layout", () => {
   it("labels a rest day's night only once", () => {
     const profile = altitudeProfile(KHOPRA);
     if (!profile) throw new Error("No profile");
-    const keys = chartLabels(chartDots(profile, KHOPRA.length), profile).map((label) => label.key);
+    const keys = chartLabels(chartDots(profile, KHOPRA.length), profile, "en").map((label) => label.key);
     expect(keys).toContain("night-4");
     expect(keys).not.toContain("night-5");
   });

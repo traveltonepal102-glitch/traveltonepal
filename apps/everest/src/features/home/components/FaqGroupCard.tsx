@@ -4,8 +4,10 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { useWords } from "@/lib/i18n/useWords";
 
 import type { HomeFaqGroup } from "../types";
+import { SMALL_PART_WORDS } from "../words/clientWords";
 
 type FaqGroupCardProps = {
   group: HomeFaqGroup;
@@ -22,6 +24,7 @@ type FaqGroupCardProps = {
  * <details>, so it works without JavaScript and every answer is in the page for search engines.
  */
 export const FaqGroupCard = ({ group, id, isFirstOpen = false, answers }: FaqGroupCardProps) => {
+  const words = useWords(SMALL_PART_WORDS).faq;
   const [openItems, setOpenItems] = useState<ReadonlySet<number>>(() => new Set(isFirstOpen ? [0] : []));
   const isAllOpen = openItems.size === group.items.length;
 
@@ -48,7 +51,7 @@ export const FaqGroupCard = ({ group, id, isFirstOpen = false, answers }: FaqGro
           onClick={() => setOpenItems(isAllOpen ? new Set() : new Set(group.items.map((_, index) => index)))}
           className="flex-none cursor-pointer rounded-full border border-solid border-line bg-mist px-4 py-1.5 font-[inherit] text-[13px] font-semibold text-ocean hover:border-ocean"
         >
-          {isAllOpen ? "Alle schließen" : "Alle öffnen"}
+          {isAllOpen ? words.collapseAll : words.expandAll}
         </button>
       </div>
       {group.items.map((item, index) => (

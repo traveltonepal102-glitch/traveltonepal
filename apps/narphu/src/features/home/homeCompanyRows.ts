@@ -1,8 +1,10 @@
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { coverImage } from "@ttn/site-data/images";
 import type { WebAdventureRow, WebAdventureSectionRow, WebSitePageRow } from "@ttn/site-data/database.types";
 import { readPoints } from "@ttn/site-data/trekPageJson";
 
 import type { HomeAdventures, HomeCompany } from "./types";
+import { ROW_WORDS } from "./words/rowWords";
 
 const textOf = (content: unknown, key: string) => {
   const value = content && typeof content === "object" && key in content ? (content as Record<string, unknown>)[key] : "";
@@ -33,17 +35,23 @@ export const toHomeCompany = (about: WebSitePageRow | null, photosBaseUrl: strin
   };
 };
 
-/** The section's words from the admin (blank ones take this design's) and its cards in the admin's order; a card needs a photo. */
-export const toHomeAdventures = (section: WebAdventureSectionRow | null, rows: readonly WebAdventureRow[], photosBaseUrl: string): HomeAdventures => ({
-  eyebrow: section?.eyebrow.trim() || "Beyond the trail",
-  heading: section?.heading.trim() || "More to do in Nepal",
-  intro: section?.intro.trim() ?? "",
-  askTitle: section?.ask_title.trim() || "Have your own idea?",
-  askText: section?.ask_text.trim() || "Tell us what you would like to do and we plan it with you.",
-  cards: rows
-    .toSorted((a, b) => a.position - b.position)
-    .flatMap((row) => {
-      const photo = coverImage(row, photosBaseUrl, row.title, row.photo_alt);
-      return photo ? [{ id: row.id, title: row.title.trim(), summary: row.summary.trim(), photo }] : [];
-    }),
-});
+/**
+ * The section's words from the admin (blank ones take this design's, in the page's `language`) and its cards in the
+ * admin's order; a card needs a photo.
+ */
+export const toHomeAdventures = (section: WebAdventureSectionRow | null, rows: readonly WebAdventureRow[], photosBaseUrl: string, language: SiteLanguage): HomeAdventures => {
+  const words = ROW_WORDS[language].adventures;
+  return {
+    eyebrow: section?.eyebrow.trim() || words.eyebrow,
+    heading: section?.heading.trim() || words.heading,
+    intro: section?.intro.trim() ?? "",
+    askTitle: section?.ask_title.trim() || words.askTitle,
+    askText: section?.ask_text.trim() || words.askText,
+    cards: rows
+      .toSorted((a, b) => a.position - b.position)
+      .flatMap((row) => {
+        const photo = coverImage(row, photosBaseUrl, row.title, row.photo_alt);
+        return photo ? [{ id: row.id, title: row.title.trim(), summary: row.summary.trim(), photo }] : [];
+      }),
+  };
+};

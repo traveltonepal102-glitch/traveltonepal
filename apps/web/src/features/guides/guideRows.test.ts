@@ -9,6 +9,7 @@ const BASE = "https://photos.example.com";
 const row = (slug: string, overrides: Partial<WebTravelGuideRow> = {}): WebTravelGuideRow => ({
   id: `id-${slug}`,
   slug,
+  main_slug: slug,
   locale: "en",
   title: slug,
   card_text: "Card text",

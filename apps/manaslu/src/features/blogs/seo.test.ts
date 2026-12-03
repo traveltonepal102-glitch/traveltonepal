@@ -4,8 +4,13 @@ import { blogsJsonLd, blogsPageTitle } from "./seo";
 import type { BlogsPageData } from "./types";
 
 const data = {
+  language: "en",
   top: { seo: { title: "Blogs", description: "All of them" }, dates: { published: "2026-10-26", modified: "2026-11-01" } },
-  guides: [{ slug: "first", title: "First" }, { slug: "second", title: "Second" }, { slug: "third", title: "Third" }],
+  guides: [
+    { slug: "first", href: "/first", title: "First" },
+    { slug: "second", href: "/second", title: "Second" },
+    { slug: "third", href: "/third", title: "Third" },
+  ],
 } as unknown as BlogsPageData;
 
 describe("blogsJsonLd", () => {
@@ -25,9 +30,27 @@ describe("blogsJsonLd", () => {
   });
 });
 
+describe("blogsJsonLd in German", () => {
+  const german = { ...data, language: "de", guides: [{ slug: "erste", href: "/de/erste", title: "Erste" }, { slug: "second", href: "/second", title: "Second" }] } as unknown as BlogsPageData;
+
+  it("is at the German address, in German, linking each blog in its own language", () => {
+    const [page, breadcrumb] = blogsJsonLd(german, 2, 1)["@graph"];
+    expect(page).toMatchObject({ url: expect.stringMatching(/\/de\/blog\/seite\/2$/), inLanguage: "de" });
+    expect(JSON.stringify(page)).toMatch(/"name":"Second","url":"[^"]*\/second"/);
+    expect(JSON.stringify(breadcrumb)).toMatch(/\/de\/blog"/);
+    expect(breadcrumb).toMatchObject({ itemListElement: [{ name: "Startseite" }, { name: "Blog" }] });
+    expect(page).toMatchObject({ name: "Blogs (Seite 2)" });
+  });
+});
+
 describe("blogsPageTitle", () => {
   it("adds the page number after the first page", () => {
-    expect(blogsPageTitle("Blogs", 1)).toBe("Blogs");
-    expect(blogsPageTitle("Blogs", 3)).toBe("Blogs (page 3)");
+    expect(blogsPageTitle("Blogs", 1, "en")).toBe("Blogs");
+    expect(blogsPageTitle("Blogs", 3, "en")).toBe("Blogs (page 3)");
+  });
+
+  it("says Seite in German", () => {
+    expect(blogsPageTitle("Blog", 1, "de")).toBe("Blog");
+    expect(blogsPageTitle("Blog", 2, "de")).toBe("Blog (Seite 2)");
   });
 });

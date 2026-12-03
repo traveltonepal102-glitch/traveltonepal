@@ -1,42 +1,44 @@
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { coverImage } from "@ttn/site-data/images";
 import type { WebReviewRatingRow, WebReviewRow, WebSitePageRow, WebTravelGuideRow } from "@ttn/site-data/database.types";
 import { reviewAge } from "@ttn/site-data/reviewAge";
 import { firstText } from "@ttn/site-data/rowText";
 
+import { formatDay } from "@/lib/format";
+import { guideTopicLabel, minReadLabel } from "@/lib/i18n/sharedWords";
+import { pagePath } from "@/lib/routes";
+
 import type { HomeGuide, HomeRating, HomeReview, HomeTop } from "./types";
+import { ROW_WORDS } from "./words/rowWords";
 
 const REVIEWS_SHOWN = 6;
-
-export const GUIDE_TOPICS: Record<WebTravelGuideRow["topic"], string> = { planning: "Planning", "best-time": "Best time to trek", health: "Health and safety", gear: "Gear and packing" };
-
-const DATE = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-
-/** "Oct 25, 2026" from a saved date. */
-export const formatGuideDate = (day: string) => DATE.format(new Date(`${day}T00:00:00Z`));
 
 const textOf = (content: unknown, key: string) => {
   const value = content && typeof content === "object" && key in content ? (content as Record<string, unknown>)[key] : "";
   return typeof value === "string" ? value.trim() : "";
 };
 
-/** The top of the page from its row: `content` holds what only a region website's Home has (read leniently). */
 /** The top's photo with its own image text from Pages › Home, and its place for the caption chip. */
 const toTopPhoto = (row: WebSitePageRow, photosBaseUrl: string) => {
   const photo = coverImage(row, photosBaseUrl, row.heading, textOf(row.content, "photoAlt"));
   return photo && { ...photo, place: row.cover_place?.trim() || undefined };
 };
 
-export const toHomeTop = (row: WebSitePageRow, photosBaseUrl: string): HomeTop => ({
+/**
+ * The top of the page from its row: `content` holds what only a region website's Home has (read leniently). A blank
+ * button label takes this design's, in the page's `language`.
+ */
+export const toHomeTop = (row: WebSitePageRow, photosBaseUrl: string, language: SiteLanguage): HomeTop => ({
   eyebrow: row.eyebrow.trim(),
   heading: row.heading.trim(),
   intro: row.intro.trim(),
   photo: toTopPhoto(row, photosBaseUrl),
-  buttonLabel: textOf(row.content, "buttonLabel") || "Plan my trek",
+  buttonLabel: textOf(row.content, "buttonLabel") || ROW_WORDS[language].homeButton,
   secondLabel: textOf(row.content, "secondLabel"),
 });
 
-/** The newest reviews; "5 months ago" is worked out here, so it stays true while the page is cached. */
-export const toHomeReviews = (rows: readonly WebReviewRow[], photosBaseUrl: string, now: Date): HomeReview[] =>
+/** The newest reviews; "5 months ago" ("vor 5 Monaten") is worked out here, so it stays true while the page is cached. */
+export const toHomeReviews = (rows: readonly WebReviewRow[], photosBaseUrl: string, now: Date, language: SiteLanguage): HomeReview[] =>
   rows
     .toSorted((a, b) => b.reviewed_on.localeCompare(a.reviewed_on))
     .slice(0, REVIEWS_SHOWN)
@@ -44,7 +46,7 @@ export const toHomeReviews = (rows: readonly WebReviewRow[], photosBaseUrl: stri
       id: row.id,
       source: row.source,
       name: row.reviewer_name,
-      when: reviewAge(row.reviewed_on, now),
+      when: reviewAge(row.reviewed_on, now, language),
       rating: row.rating,
       text: row.quote,
       url: row.url,
@@ -59,13 +61,17 @@ export const toHomeRating = (rows: readonly WebReviewRatingRow[]): HomeRating | 
   return google ? { rating: Number(google.rating), count: google.review_count, profileUrl: google.profile_url } : null;
 };
 
-const toGuide = (row: WebTravelGuideRow, photosBaseUrl: string): HomeGuide => ({
+/** A guide's card on a page in `language`: its topic, date and reading time in the page's words, its text in its own (`row.locale`). */
+const toGuide = (row: WebTravelGuideRow, photosBaseUrl: string, language: SiteLanguage): HomeGuide => ({
   slug: row.slug,
+  href: pagePath(row.slug, row.locale),
+  mainSlug: row.main_slug,
+  language: row.locale,
   title: row.title,
   text: firstText(row.card_text) ?? "",
   topic: row.topic,
-  tag: GUIDE_TOPICS[row.topic],
-  meta: `${formatGuideDate(row.published_on)} · ${row.read_minutes} min read`,
+  tag: guideTopicLabel(row.topic, language),
+  meta: `${formatDay(row.published_on, language)} · ${minReadLabel(row.read_minutes, language)}`,
   author: row.author_name.trim(),
   image: coverImage(row, photosBaseUrl, row.title, row.cover_alt),
   isFeatured: row.is_featured,
@@ -73,12 +79,12 @@ const toGuide = (row: WebTravelGuideRow, photosBaseUrl: string): HomeGuide => ({
 });
 
 /** Every guide, the featured one first, then the newest. */
-export const toAllGuides = (rows: readonly WebTravelGuideRow[], photosBaseUrl: string): HomeGuide[] =>
-  rows.toSorted((a, b) => Number(b.is_featured) - Number(a.is_featured) || b.published_on.localeCompare(a.published_on)).map((row) => toGuide(row, photosBaseUrl));
+export const toAllGuides = (rows: readonly WebTravelGuideRow[], photosBaseUrl: string, language: SiteLanguage): HomeGuide[] =>
+  rows.toSorted((a, b) => Number(b.is_featured) - Number(a.is_featured) || b.published_on.localeCompare(a.published_on)).map((row) => toGuide(row, photosBaseUrl, language));
 
 /** The newest guides, whichever is featured: the menu's ten, or every one for the Blogs page. */
-export const toLatestGuides = (rows: readonly WebTravelGuideRow[], photosBaseUrl: string, count = 10): HomeGuide[] =>
-  rows.toSorted((a, b) => b.published_on.localeCompare(a.published_on)).slice(0, count).map((row) => toGuide(row, photosBaseUrl));
+export const toLatestGuides = (rows: readonly WebTravelGuideRow[], photosBaseUrl: string, language: SiteLanguage, count = 10): HomeGuide[] =>
+  rows.toSorted((a, b) => b.published_on.localeCompare(a.published_on)).slice(0, count).map((row) => toGuide(row, photosBaseUrl, language));
 
 /** How many guides "Read before you go" shows: one large and four beside and under it. */
 const SHOWN_GUIDES = 5;
@@ -89,6 +95,7 @@ const SHOWN_GUIDES = 5;
  * order (its featured guide, then the newest).
  */
 export const toTrekPageGuides = (allGuides: readonly HomeGuide[], pickedSlugs: readonly string[]): HomeGuide[] => {
-  const picked = pickedSlugs.flatMap((slug) => allGuides.filter((guide) => guide.slug === slug));
+  // The trek picks guides by their main slug (the same in every language).
+  const picked = pickedSlugs.flatMap((slug) => allGuides.filter((guide) => guide.mainSlug === slug));
   return (picked.length > 0 ? picked : allGuides).slice(0, SHOWN_GUIDES);
 };

@@ -4,7 +4,7 @@ import type { HomeGuide } from "@/features/home/types";
 
 import { EMPTY_BLOG_FILTERS, blogTopics, matchesBlogSearch, pageNumbers, parseBlogFilters, serializeBlogFilters, toBlogPage } from "./blogFiltering";
 
-const guide = (slug: string, topic = "planning", extra: Partial<HomeGuide> = {}): HomeGuide => ({ slug, title: `Blog ${slug}`, text: "", topic, tag: topic.toUpperCase(), meta: "", isFeatured: false, regionSlugs: [], ...extra });
+const guide = (slug: string, topic = "planning", extra: Partial<HomeGuide> = {}): HomeGuide => ({ slug, href: `/${slug}`, mainSlug: slug, language: "de", title: `Blog ${slug}`, text: "", topic, tag: topic.toUpperCase(), meta: "", isFeatured: false, regionSlugs: [], ...extra });
 const many = (count: number) => Array.from({ length: count }, (_, index) => guide(String(index + 1)));
 
 describe("matchesBlogSearch", () => {

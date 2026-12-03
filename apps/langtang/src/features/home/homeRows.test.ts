@@ -8,12 +8,13 @@ const pageRow = (content: unknown) =>
 
 describe("the top of the home page", () => {
   it("reads the admin's words and the photo's description", () => {
-    const top = toHomeTop(pageRow({ photoAlt: "Manaslu at sunrise", buttonLabel: "Plan it", secondLabel: "See days" }), "https://photos");
+    const top = toHomeTop(pageRow({ photoAlt: "Manaslu at sunrise", buttonLabel: "Plan it", secondLabel: "See days" }), "https://photos", "en");
     expect(top).toMatchObject({ eyebrow: "Season", buttonLabel: "Plan it", secondLabel: "See days", photo: { alt: "Manaslu at sunrise", src: "https://photos/p1" } });
   });
 
   it("has a default WhatsApp button, however broken the content", () => {
-    expect(toHomeTop(pageRow(null), "https://photos")).toMatchObject({ buttonLabel: "See the itinerary", secondLabel: "" });
+    expect(toHomeTop(pageRow(null), "https://photos", "en")).toMatchObject({ buttonLabel: "See the itinerary", secondLabel: "" });
+    expect(toHomeTop(pageRow(null), "https://photos", "de").buttonLabel).toBe("Zum Reiseverlauf");
   });
 });
 
@@ -22,19 +23,20 @@ const review = (id: string, reviewed_on: string) => ({ id, reviewer_name: id, re
 describe("reviews", () => {
   it("shows the newest six, saying how long ago", () => {
     const rows = ["2026-01-01", "2026-10-01", "2026-02-01", "2026-03-01", "2026-04-01", "2026-05-01", "2026-06-01"].map((day) => review(day, day));
-    const shown = toHomeReviews(rows, "https://photos", new Date("2026-11-01T00:00:00Z"));
+    const shown = toHomeReviews(rows, "https://photos", new Date("2026-11-01T00:00:00Z"), "en");
     expect(shown).toHaveLength(6);
     expect(shown[0]).toMatchObject({ id: "2026-10-01", when: "a month ago" });
     expect(shown.map((item) => item.id)).not.toContain("2026-01-01");
+    expect(toHomeReviews(rows, "https://photos", new Date("2026-11-01T00:00:00Z"), "de")[0]?.when).toBe("vor einem Monat");
   });
 
   it("keeps the photos posted with a review in order, leaving out a broken one and reading none from an older view", () => {
     const photo = (id: string) => ({ cover_id: id, cover_width: 1200, cover_height: 900, cover_variant_widths: [400, 800], cover_file_name: `kyanjin-${id}`, cover_placeholder: "", cover_place: "Kyanjin Gompa", cover_alt_text: "", cover_caption: "" });
     const row = { ...review("Anna", "2026-10-01"), photos: [photo("b"), { cover_id: "broken" }, photo("a")] } as WebReviewRow;
-    const [shown] = toHomeReviews([row], "https://photos", new Date("2026-11-01T00:00:00Z"));
+    const [shown] = toHomeReviews([row], "https://photos", new Date("2026-11-01T00:00:00Z"), "en");
     expect(shown?.photos.map((item) => item.src)).toEqual(["https://photos/b", "https://photos/a"]);
     expect(shown?.photos[0]).toMatchObject({ fileName: "kyanjin-b", variantWidths: [400, 800] });
-    expect(toHomeReviews([review("Old", "2026-10-01")], "https://photos", new Date("2026-11-01T00:00:00Z"))[0]?.photos).toEqual([]);
+    expect(toHomeReviews([review("Old", "2026-10-01")], "https://photos", new Date("2026-11-01T00:00:00Z"), "en")[0]?.photos).toEqual([]);
   });
 
   it("takes the rating from Google only", () => {
@@ -43,18 +45,24 @@ describe("reviews", () => {
   });
 });
 
-const guide = (slug: string, published_on: string, is_featured = false) => ({ slug, title: slug, card_text: "", topic: "planning", published_on, read_minutes: 4, is_featured, cover_id: null, cover_variant_widths: null, cover_alt: "" }) as unknown as WebTravelGuideRow;
+const guide = (slug: string, published_on: string, is_featured = false) => ({ slug, main_slug: slug, locale: "en", title: slug, card_text: "", topic: "planning", published_on, read_minutes: 4, is_featured, cover_id: null, cover_variant_widths: null, cover_alt: "" }) as unknown as WebTravelGuideRow;
 
 describe("guides", () => {
   it("puts the featured guide first, then the newest", () => {
-    const shown = toAllGuides([guide("old", "2026-01-01"), guide("new", "2026-09-01"), guide("featured", "2025-01-01", true)], "https://photos");
+    const shown = toAllGuides([guide("old", "2026-01-01"), guide("new", "2026-09-01"), guide("featured", "2025-01-01", true)], "https://photos", "en");
     expect(shown.map((item) => item.slug)).toEqual(["featured", "new", "old"]);
     expect(shown[1].meta).toBe("Sep 1, 2026 · 4 min read");
+  });
+
+  it("writes a guide's topic, date and reading time in German on a German page", () => {
+    const [shown] = toAllGuides([guide("neu", "2026-09-01")], "https://photos", "de");
+    expect(shown).toMatchObject({ tag: "Planung", meta: "1. Sept. 2026 · 4 Min. Lesezeit" });
   });
 
   const all = toAllGuides(
     ["a", "b", "c", "d", "e", "f"].map((slug, index) => guide(slug, `2026-0${9 - index}-01`, slug === "a")),
     "https://photos",
+    "en",
   );
   const slugs = (guides: readonly { slug: string }[]) => guides.map((item) => item.slug);
 

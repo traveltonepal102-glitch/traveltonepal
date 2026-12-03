@@ -1,7 +1,9 @@
 import { InnerPageBanner } from "@/components/shared/InnerPageBanner";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { getHomeData } from "@/features/home/services/homeRepository";
+import { routesOf } from "@/lib/routes";
 
+import { CONTACT_WORDS } from "../contactWords";
 import { CONTACT_SECTIONS } from "../sections";
 import { contactJsonLd } from "../seo";
 import { getContactPage } from "../services/contactRepository";
@@ -18,17 +20,18 @@ import { OfficeHoursCard } from "./OfficeHoursCard";
  * A part with nothing in it is left out.
  */
 export const ContactPage = async () => {
-  const [page, { trekCard, otherTreks }] = await Promise.all([getContactPage(), getHomeData()]);
+  const [page, { language, trekCard, otherTreks }] = await Promise.all([getContactPage(), getHomeData()]);
   const trekNames = [...(trekCard ? [trekCard.name] : []), ...otherTreks.map((trek) => trek.name)];
   const { top } = page;
+  const words = CONTACT_WORDS[language];
 
   return (
     <main id="main">
-      <JsonLd data={contactJsonLd(page)} />
-      <InnerPageBanner crumbs={[{ label: "Contact" }]} label={top.eyebrow} labelTone="online" title={top.heading} intro={top.intro} />
+      <JsonLd data={contactJsonLd(page, language)} />
+      <InnerPageBanner homeHref={routesOf(language).home} crumbs={[{ label: words.breadcrumb.page }]} label={top.eyebrow} labelTone="online" title={top.heading} intro={top.intro} />
       <div id={CONTACT_SECTIONS.plan} className="wrap grid items-start gap-8 pt-7 pb-12 lg:grid-cols-[minmax(0,1fr)_380px]">
         <ContactForm trekNames={trekNames} />
-        <aside aria-label="Other ways to reach us" className="flex flex-col gap-3.5 lg:sticky lg:top-4">
+        <aside aria-label={words.asideLabel} className="flex flex-col gap-3.5 lg:sticky lg:top-4">
           <ContactHelp replyTimes={page.replyTimes} />
           <OfficeHoursCard timeZones={page.timeZones} timeNote={page.timeNote} />
           <OfficeCard directions={page.officeDirections} />

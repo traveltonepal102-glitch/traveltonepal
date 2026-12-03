@@ -25,7 +25,7 @@ export const homeJsonLd = (trek: HomeTrek, seo: HomeSeo, path = "/") => {
         touristType: "Trekkers",
         provider: { "@id": absoluteUrl("/#organization"), name: SITE_NAME },
         ...(prices.length
-          ? { offers: { "@type": "AggregateOffer", priceCurrency: "USD", lowPrice: Math.min(...prices), highPrice: Math.max(...prices), offerCount: prices.length, url } }
+          ? { offers: { "@type": "AggregateOffer", priceCurrency: trek.currency, lowPrice: Math.min(...prices), highPrice: Math.max(...prices), offerCount: prices.length, url } }
           : {}),
       },
       ...(trek.faq.items.length

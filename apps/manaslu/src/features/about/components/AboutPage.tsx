@@ -1,7 +1,9 @@
 import { JsonLd } from "@/components/shared/JsonLd";
 import { PageSectionLinks } from "@/components/shared/PageSectionLinks";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
 
+import { ABOUT_WORDS } from "../aboutWords";
 import { ABOUT_SECTIONS } from "../sections";
 import { aboutJsonLd } from "../seo";
 import { getAboutContent, listTeam } from "../services/aboutRepository";
@@ -23,26 +25,28 @@ import { TeamSection } from "./TeamSection";
  * responsible travel, in plain sections on white and stone. A section with nothing saved is left out.
  */
 export const AboutPage = async () => {
-  const [about, team, { foundedYear }] = await Promise.all([getAboutContent(), listTeam(), getSiteSettings()]);
+  const [about, team, language] = await Promise.all([getAboutContent(), listTeam(), currentLanguage()]);
+  const { foundedYear } = await getSiteSettings(language);
+  const words = ABOUT_WORDS[language];
   const stats: AboutStat[] = [
-    ...(foundedYear ? [{ value: String(foundedYear), label: "Founded" }] : []),
-    ...(about.trekkingRegions ? [{ value: about.trekkingRegions, label: "Trekking regions" }] : []),
-    ...(about.trekkersGuided ? [{ value: about.trekkersGuided, label: "Trekkers guided" }] : []),
+    ...(foundedYear ? [{ value: String(foundedYear), label: words.stats.founded }] : []),
+    ...(about.trekkingRegions ? [{ value: about.trekkingRegions, label: words.stats.regions }] : []),
+    ...(about.trekkersGuided ? [{ value: about.trekkersGuided, label: words.stats.trekkers }] : []),
     ...(about.stat ? [about.stat] : []),
   ];
   const links = [
-    { id: ABOUT_SECTIONS.beliefs, label: "What we believe" },
-    { id: ABOUT_SECTIONS.story, label: "Our story" },
-    ...(team.length > 0 ? [{ id: ABOUT_SECTIONS.team, label: "Our team" }] : []),
-    { id: ABOUT_SECTIONS.licences, label: "Licences" },
-    { id: ABOUT_SECTIONS.responsible, label: "Responsible travel" },
+    { id: ABOUT_SECTIONS.beliefs, label: words.menu.beliefs },
+    { id: ABOUT_SECTIONS.story, label: words.menu.story },
+    ...(team.length > 0 ? [{ id: ABOUT_SECTIONS.team, label: words.menu.team }] : []),
+    { id: ABOUT_SECTIONS.licences, label: words.menu.licences },
+    { id: ABOUT_SECTIONS.responsible, label: words.menu.responsible },
   ];
 
   return (
     <main id="main">
-      <JsonLd data={aboutJsonLd(about)} />
-      <AboutHero top={about.top} stats={stats} />
-      <section aria-label="Sections of this page" className="sticky top-0 z-20 border-0 border-b border-solid border-line bg-white/97 backdrop-blur-sm">
+      <JsonLd data={aboutJsonLd(about, language)} />
+      <AboutHero top={about.top} stats={stats} language={language} />
+      <section aria-label={words.menu.label} className="sticky top-0 z-20 border-0 border-b border-solid border-line bg-white/97 backdrop-blur-sm">
         <div className="wrap">
           <PageSectionLinks links={links} />
         </div>

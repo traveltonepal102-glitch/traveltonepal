@@ -42,7 +42,7 @@ export const TrekSections = ({ trek, company, reviews, rating }: TrekSectionsPro
         {trek.months && <BestMonths heading={trek.months.heading} line={trek.months.line} ratings={trek.months.ratings} />}
       </>
     ),
-    inclusions: <TrekInclusions inclusions={trek.inclusions} meals={trek.meals} />,
+    inclusions: <TrekInclusions inclusions={trek.inclusions} meals={trek.meals} currency={trek.currency} />,
     route_map: trek.routeMap && <TrekRouteMap name={trek.name} routeMap={trek.routeMap} />,
     why_book: <WhyBookWithUs company={company} />,
     credentials: <TrekCredentials />,

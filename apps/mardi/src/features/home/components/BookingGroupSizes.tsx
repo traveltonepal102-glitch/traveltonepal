@@ -3,6 +3,9 @@
 import { useId } from "react";
 
 import { formatUsd } from "@/lib/format";
+import { useLanguage } from "@/lib/i18n/useLanguage";
+
+import { BOOKING_WORDS } from "../words/bookingWords";
 
 import { useBooking } from "./BookingContext";
 import { LABEL, XS } from "./contentStyles";
@@ -13,14 +16,16 @@ import { LABEL, XS } from "./contentStyles";
  * group chosen goes into the WhatsApp message and the email.
  */
 export const BookingGroupSizes = () => {
-  const { prices, chosenIndex, choose } = useBooking();
+  const { prices, currency, chosenIndex, choose } = useBooking();
+  const language = useLanguage();
+  const words = BOOKING_WORDS[language].groups;
   const id = useId();
   const chosen = prices[chosenIndex];
   if (prices.length < 2) return null;
 
   return (
     <fieldset className="m-0 mt-4 min-w-0 border-0 p-0">
-      <legend className={`${LABEL} p-0`}>Price per person by group size</legend>
+      <legend className={`${LABEL} p-0`}>{words.legend}</legend>
       <div className="mt-2 overflow-hidden rounded-[10px] border border-solid border-rule">
         {prices.map((price, index) => {
           const isChosen = index === chosenIndex;
@@ -35,8 +40,8 @@ export const BookingGroupSizes = () => {
                 {price.label}
               </span>
               <strong className="font-bold text-night">
-                {formatUsd(price.priceUsd)}
-                <span className="sr-only"> per person</span>
+                {formatUsd(price.priceUsd, language, currency)}
+                <span className="sr-only">{words.perPerson}</span>
               </strong>
             </label>
           );

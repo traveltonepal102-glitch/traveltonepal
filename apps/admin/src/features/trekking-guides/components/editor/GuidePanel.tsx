@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { cn } from "@ttn/ui/lib/utils";
 import { useRouter } from "next/navigation";
@@ -36,6 +37,8 @@ type GuidePanelProps = {
   /** removeTrekkingGuide bound to the website and this guide; null for a new guide or an admin who can't remove. */
   removeAction: (() => Promise<RemoveState>) | null;
   isJustAdded: boolean;
+  /** The language tabs, for a website with several languages (EditorLanguageTabs). */
+  languageTabs?: ReactNode;
 };
 
 const STATUS_TONE = { saved: "text-whatsapp", unsaved: "text-saffron-ink", neutral: "text-muted-foreground" } as const;
@@ -44,7 +47,7 @@ const STATUS_TONE = { saved: "text-whatsapp", unsaved: "text-saffron-ink", neutr
  * Add or edit one guide in a drawer over the list (design: the edit drawer; full screen on phones and tablets).
  * One Save sends everything. Closing goes back to the list, after asking when there are unsaved changes.
  */
-export const GuidePanel = ({ action, guide, values, regions, today, removeAction, isJustAdded }: GuidePanelProps) => {
+export const GuidePanel = ({ action, guide, values, regions, today, removeAction, isJustAdded, languageTabs }: GuidePanelProps) => {
   const form = useEditorForm<"guide">({
     action,
     firstKey: "guide",
@@ -84,6 +87,7 @@ export const GuidePanel = ({ action, guide, values, regions, today, removeAction
         className="flex min-h-0 flex-1 flex-col"
       >
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-5 max-tablet:px-5">
+          {languageTabs}
           {form.state.status === "error" && <FormAlert message={form.state.message} />}
           <GuideCardPreview view={guideCardView(draft, firstRegion?.name, today)} name={draft.name} role={draft.role} quote={draft.quote} languages={draft.languages} photo={draft.photo} />
           <PhotoAndNameFields
@@ -108,7 +112,7 @@ export const GuidePanel = ({ action, guide, values, regions, today, removeAction
           <FormGroup title="Short bio">
             <TextField
               name="bio"
-              label="Short bio in English"
+              label="Short bio"
               hint="Shown when this guide writes or checks a travel guide. In the website's language."
               multiline
               rows={3}

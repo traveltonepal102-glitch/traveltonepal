@@ -1,24 +1,30 @@
 import type { NextStep } from "@ttn/site-data/contactContent";
 
 import { SectionHeading } from "@/components/shared/SectionHeading";
+import { localWords } from "@/lib/i18n/localWords";
+
+import { CONTACT_WORDS } from "../contactWords";
 
 /** What happens after they write: three numbered steps. */
-export const NextSteps = ({ steps }: { steps: readonly NextStep[] }) => (
-  <section aria-labelledby="contact-next-h" className="wrap flex flex-col gap-8 py-10 md:py-12">
-    <SectionHeading id="contact-next-h" title="What happens after you write" />
-    <ol className="grid gap-8 md:grid-cols-3">
-      {steps.map((step, index) => (
-        <li key={step.title} className="flex gap-4">
-          <span aria-hidden="true" className="inline-flex size-10 flex-none items-center justify-center rounded-full bg-maroon font-semibold text-snow">
-            {index + 1}
-          </span>
-          <div className="flex flex-col gap-1">
-            <h3 className="text-xl! leading-6.5!">{step.title}</h3>
-            {step.when && <p className="text-sm leading-5 font-semibold text-maroon">{step.when}</p>}
-            <p className="text-base leading-6.5">{step.text}</p>
-          </div>
-        </li>
-      ))}
-    </ol>
-  </section>
-);
+export const NextSteps = async ({ steps }: { steps: readonly NextStep[] }) => {
+  const words = await localWords(CONTACT_WORDS);
+  return (
+    <section aria-labelledby="contact-next-h" className="wrap flex flex-col gap-8 py-10 md:py-12">
+      <SectionHeading id="contact-next-h" title={words.nextSteps} />
+      <ol className="grid gap-8 md:grid-cols-3">
+        {steps.map((step, index) => (
+          <li key={step.title} className="flex gap-4">
+            <span aria-hidden="true" className="inline-flex size-10 flex-none items-center justify-center rounded-full bg-maroon font-semibold text-snow">
+              {index + 1}
+            </span>
+            <div className="flex flex-col gap-1">
+              <h3 className="text-xl! leading-6.5!">{step.title}</h3>
+              {step.when && <p className="text-sm leading-5 font-semibold text-maroon">{step.when}</p>}
+              <p className="text-base leading-6.5">{step.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+};

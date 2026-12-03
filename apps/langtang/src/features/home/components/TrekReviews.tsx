@@ -1,9 +1,13 @@
+import { INTL_LOCALES } from "@ttn/config/siteLanguage";
+
 import { ghostButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
 import { ROUTES } from "@/lib/routes";
 
 import type { HomeRating, HomeReview } from "../types";
+import { CARD_WORDS } from "../words/cardWords";
 import { ReviewCard } from "./ReviewCard";
 import { SECTION_IDS } from "./sectionIds";
 import { TripHeading } from "./TripHeading";
@@ -16,30 +20,31 @@ type TrekReviewsProps = { reviews: readonly HomeReview[]; rating: HomeRating | n
  */
 export const TrekReviews = async ({ reviews, rating }: TrekReviewsProps) => {
   if (reviews.length === 0) return null;
-  const { googleWriteUrl, googleProfileUrl } = await getSiteSettings();
+  const [{ googleWriteUrl, googleProfileUrl }, language] = await Promise.all([getSiteSettings(), currentLanguage()]);
+  const words = CARD_WORDS[language].reviews;
   const isAllGoogle = reviews.every((review) => review.source === "google");
 
   return (
     <section aria-labelledby="reviews-h" id={SECTION_IDS.reviews} className="card flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2.5">
-          <TripHeading id="reviews-h" eyebrow="Reviews" title={isAllGoogle ? "What trekkers say on Google" : "What our trekkers say"} />
+          <TripHeading id="reviews-h" eyebrow={words.eyebrow} title={isAllGoogle ? words.titleGoogle : words.title} />
           {rating && (
             <p className="flex flex-wrap items-center gap-3">
-              <span className="font-display text-[34px] leading-none font-extrabold">{rating.rating.toFixed(1)}</span>
+              <span className="font-display text-[34px] leading-none font-extrabold">{rating.rating.toLocaleString(INTL_LOCALES[language], { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>
               <span aria-hidden="true" className="inline-flex gap-0.5 text-panda">
                 {Array.from({ length: Math.round(rating.rating) }, (_, star) => (
                   <TrailIcon key={star} name="star" size={20} className="fill-panda" />
                 ))}
               </span>
-              <span className="text-sm text-muted">from {rating.count} reviews on Google</span>
+              <span className="text-sm text-muted">{words.count(rating.count)}</span>
             </p>
           )}
-          <p className="text-sm text-muted">Copied word for word from {isAllGoogle ? "our Google profile" : "the review sites"}.</p>
+          <p className="text-sm text-muted">{words.copied(isAllGoogle)}</p>
         </div>
         {googleProfileUrl && (
           <a href={googleProfileUrl} target="_blank" rel="noopener noreferrer" className={`${ghostButton} min-h-10.5!`}>
-            Read all on Google
+            {words.readAll}
           </a>
         )}
       </div>
@@ -50,11 +55,12 @@ export const TrekReviews = async ({ reviews, rating }: TrekReviewsProps) => {
       </ul>
       {(googleWriteUrl || googleProfileUrl) && (
         <p className="text-sm text-muted">
-          Trekked with us?{" "}
+          {words.trekked}{" "}
+          {/* "/review" is the same address in every language. */}
           <a href={ROUTES.review} target="_blank" rel="nofollow noopener noreferrer">
-            Leave a review on Google
+            {words.leave}
           </a>{" "}
-          — it helps the next trekker and the families we work with.
+          {words.helps}
         </p>
       )}
     </section>

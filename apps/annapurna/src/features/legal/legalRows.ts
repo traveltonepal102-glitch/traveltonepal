@@ -1,4 +1,5 @@
-import { CONSENT_MAX_AGE_LABEL_DE, CONSENT_STORAGE_KEY } from "@ttn/site-data/consent";
+import { INTL_LOCALES } from "@ttn/config/siteLanguage";
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import type { WebSitePageRow } from "@ttn/site-data/database.types";
 import { fillLegalPlaceholders, legalTable, sectionIds } from "@ttn/site-data/legalText";
 import { toPageDates } from "@ttn/site-data/pageDates";
@@ -6,8 +7,10 @@ import { splitLegalSections, toLegalTextDoc } from "@ttn/ui/lib/legalText";
 import { z } from "zod";
 
 import type { SiteSettings } from "@/features/site-settings/types";
+import { MAIN_LANGUAGE, isWebsiteLanguage } from "@/lib/languages";
 
 import { legalPage } from "./legalPages";
+import { LEGAL_TEXT_WORDS } from "./legalTextWords";
 import type { LegalDoc, LegalSlug } from "./types";
 
 const contentSchema = z
@@ -18,9 +21,12 @@ const contentSchema = z
   })
   .catch({ body: undefined, lawyerChecked: false, lastUpdated: "" });
 
-/** "2026-10-26" → "26 October 2026" (a calendar day: no time zone to shift it). */
-const formatDay = (day: string) =>
-  day ? new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`)) : "";
+/** "2026-10-26" → "26. Oktober 2026" ("October 26, 2026"; a calendar day: no time zone to shift it). */
+const formatDay = (day: string, language: SiteLanguage) =>
+  day ? new Intl.DateTimeFormat(INTL_LOCALES[language], { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`)) : "";
+
+/** The language the row's text is in (the main language's while the page isn't published in the page's language). */
+const textLanguageOf = (row: WebSitePageRow): SiteLanguage => (isWebsiteLanguage(row.locale) ? row.locale : MAIN_LANGUAGE);
 
 /** A blank detail shows as a visible gap ("[OFFICE ADDRESS]"), so it is noticed and never invented. */
 const orGap = (value: string, gap: string) => value.trim() || `[${gap}]`;
@@ -36,41 +42,25 @@ const placeholderValues = (settings: SiteSettings): Record<string, string> => ({
   pan: orGap(settings.panNumber, "PAN NUMBER"),
 });
 
-/** The registers the company is entered in: only the ones typed in Site settings. */
-const companyRegisters = ({ tourismRegistration, licence, panNumber }: SiteSettings) =>
-  [
-    ["Tourismusbehörde Nepal (Department of Tourism), Registrierung als Trekkingagentur", tourismRegistration],
-    ["Tourismusbehörde Nepal (Department of Tourism), Tourismuslizenz", licence],
-    ["Steuernummer (PAN / VAT)", panNumber],
+/** The registers the company is entered in (in the text's language): only the ones typed in Site settings. */
+const companyRegisters = ({ tourismRegistration, licence, panNumber }: SiteSettings, language: SiteLanguage) => {
+  const { registers } = LEGAL_TEXT_WORDS[language];
+  return [
+    [registers.registration, tourismRegistration],
+    [registers.licence, licence],
+    [registers.pan, panNumber],
   ].filter(([, number]) => number);
-
-/** "What we use" on Cookie settings ({cookieTable}): only what this website really uses (keep in step with CookieSettingsPanel). */
-const cookieTable = () =>
-  legalTable(
-    ["Name", "Zweck", "Speicherdauer"],
-    [
-      [CONSENT_STORAGE_KEY, "Speichert Ihre Auswahl auf dieser Seite (im Browser gespeichert, kein Cookie)", CONSENT_MAX_AGE_LABEL_DE],
-      ["Google Tag Manager", "Lädt unsere Messwerkzeuge von Google (nur mit Ihrer Zustimmung zur Analyse)", "Von Google festgelegt"],
-      ["Google Analytics", "Zählt Seitenaufrufe (nur mit Ihrer Zustimmung zur Analyse)", "Von Google festgelegt"],
-      [
-        "Google Maps",
-        "Die Routenkarten auf Trekseiten und in Blogs (sie laden mit der Seite); die Bürokarte auf der Kontaktseite nur mit Ihrer Zustimmung oder nach einem Klick zum Laden",
-        "Von Google festgelegt",
-      ],
-      [
-        "Eingebettete Videos, Karten und Widgets",
-        "YouTube, Vimeo, Komoot, Wikiloc und andere in einem Blog eingebettete Dienste, nur mit Ihrer Zustimmung oder nach einem Klick zum Laden",
-        "Vom jeweiligen Dienst festgelegt",
-      ],
-    ],
-  );
+};
 
 /** A legal page's web_site_pages row as the page shows it, with the company details from Site settings filled in. */
 export const toLegalDoc = (slug: LegalSlug, row: WebSitePageRow, settings: SiteSettings): LegalDoc => {
   const content = contentSchema.parse(row.content ?? {});
+  const language = textLanguageOf(row);
+  const words = LEGAL_TEXT_WORDS[language];
   const body = fillLegalPlaceholders(toLegalTextDoc(content.body), placeholderValues(settings), {
-    registers: legalTable(["Register", "Nummer"], companyRegisters(settings)),
-    cookieTable: cookieTable(),
+    registers: legalTable(words.registersHead, companyRegisters(settings, language)),
+    // "What we use" on Cookie settings ({cookieTable}): only what this website really uses.
+    cookieTable: legalTable(words.cookieHead, words.cookieRows),
   });
   const { lead, sections } = splitLegalSections(body);
   const ids = sectionIds(sections.map((section) => section.heading));
@@ -78,12 +68,13 @@ export const toLegalDoc = (slug: LegalSlug, row: WebSitePageRow, settings: SiteS
   const intro = row.intro.trim();
   return {
     slug,
+    language,
     title,
     intro,
     seo: { title: row.seo_title.trim() || title, description: row.seo_description.trim() || intro },
-    updated: formatDay(content.lastUpdated),
+    updated: formatDay(content.lastUpdated, language),
     dates: toPageDates(row.published_at, content.lastUpdated || row.updated_at),
-    ownerNote: content.lawyerChecked ? undefined : legalPage(slug).uncheckedNote,
+    ownerNote: content.lawyerChecked ? undefined : legalPage(slug, language).uncheckedNote,
     lead,
     sections: sections.map((section, index) => ({ ...section, id: ids[index] })),
   };

@@ -1,5 +1,9 @@
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
+
 import type { TrailIconName } from "@/components/ui/TrailIcon";
-import { ROUTES } from "@/lib/routes";
+import { defineWords } from "@/lib/i18n/words";
+import { MAIN_LANGUAGE } from "@/lib/languages";
+import { routesOf } from "@/lib/routes";
 
 import type { LegalSlug } from "./types";
 
@@ -13,12 +17,37 @@ type LegalMenuItem = {
   uncheckedNote: string;
 };
 
-/** The legal pages, in menu order. */
-export const LEGAL_PAGES: readonly LegalMenuItem[] = [
-  { slug: "terms", path: ROUTES.terms, label: "AGB", icon: "doc", isListed: true, uncheckedNote: "Mustertext. Lassen Sie diese AGB von einem Anwalt prüfen, auch ob das EU-Pauschalreiserecht für Ihre Buchungen gilt." },
-  { slug: "privacy", path: ROUTES.privacy, label: "Datenschutz", icon: "lock", isListed: true, uncheckedNote: "Mustertext. Lassen Sie diese Datenschutzerklärung vor dem Start der Website von einer Fachperson für Datenschutz prüfen." },
-  { slug: "impressum", path: ROUTES.impressum, label: "Impressum", icon: "shield", isListed: false, uncheckedNote: "Ersetzen Sie jede eckige Klammer durch Ihre echten Firmendaten. Das Impressum muss vor dem Start der Website vollständig sein." },
-  { slug: "cookies", path: ROUTES.cookies, label: "Cookie-Einstellungen", icon: "tag", isListed: false, uncheckedNote: "Prüfen Sie, ob die Liste mit dem übereinstimmt, was die Website lädt." },
-];
+const ORDER: readonly LegalSlug[] = ["terms", "privacy", "impressum", "cookies"];
 
-export const legalPage = (slug: LegalSlug) => LEGAL_PAGES.find((page) => page.slug === slug) ?? LEGAL_PAGES[0];
+const ICONS: Record<LegalSlug, TrailIconName> = { terms: "doc", privacy: "lock", impressum: "shield", cookies: "tag" };
+
+const LISTED: Record<LegalSlug, boolean> = { terms: true, privacy: true, impressum: false, cookies: false };
+
+const MENU_WORDS = defineWords<Record<LegalSlug, { label: string; uncheckedNote: string }>>({
+  de: {
+    terms: { label: "AGB", uncheckedNote: "Mustertext. Lassen Sie diese AGB von einem Anwalt prüfen, auch ob das EU-Pauschalreiserecht für Ihre Buchungen gilt." },
+    privacy: { label: "Datenschutz", uncheckedNote: "Mustertext. Lassen Sie diese Datenschutzerklärung vor dem Start der Website von einer Fachperson für Datenschutz prüfen." },
+    impressum: { label: "Impressum", uncheckedNote: "Ersetzen Sie jede eckige Klammer durch Ihre echten Firmendaten. Das Impressum muss vor dem Start der Website vollständig sein." },
+    cookies: { label: "Cookie-Einstellungen", uncheckedNote: "Prüfen Sie, ob die Liste mit dem übereinstimmt, was die Website lädt." },
+  },
+  en: {
+    terms: { label: "Terms", uncheckedNote: "Template text. Have these terms checked by a lawyer, including whether EU package travel rules apply to your bookings." },
+    privacy: { label: "Privacy", uncheckedNote: "Template text. Have this policy checked by a data protection specialist before going live." },
+    impressum: { label: "Impressum", uncheckedNote: "Fill in every bracket with your real company details. The Impressum must be complete before going live." },
+    cookies: { label: "Cookie settings", uncheckedNote: "Check that the list matches what the website loads." },
+  },
+});
+
+/** The legal pages in `language`, at that language's addresses ("/agb", "/en/terms"), in menu order. */
+export const legalPagesIn = (language: SiteLanguage): readonly LegalMenuItem[] => {
+  const routes = routesOf(language);
+  return ORDER.map((slug) => ({ slug, path: routes[slug], icon: ICONS[slug], isListed: LISTED[slug], ...MENU_WORDS[language][slug] }));
+};
+
+/** The main language's legal pages (the sitemap reads their slugs and isListed). */
+export const LEGAL_PAGES = legalPagesIn(MAIN_LANGUAGE);
+
+export const legalPage = (slug: LegalSlug, language: SiteLanguage = MAIN_LANGUAGE) => {
+  const pages = legalPagesIn(language);
+  return pages.find((page) => page.slug === slug) ?? pages[0];
+};

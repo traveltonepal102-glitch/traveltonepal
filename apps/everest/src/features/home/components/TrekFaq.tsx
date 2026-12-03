@@ -6,8 +6,10 @@ import { SectionHeading } from "@/components/shared/SectionHeading";
 import { whatsAppButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
+import { localWords } from "@/lib/i18n/localWords";
 
 import type { HomeTrek } from "../types";
+import { TREK_PAGE_WORDS } from "../words/trekPageWords";
 import { FaqGroupCard } from "./FaqGroupCard";
 
 /** "Höhe und Gesundheit" → "faq-hoehe-und-gesundheit" */
@@ -17,17 +19,19 @@ const groupAnchor = (title: string) => `faq-${toSlugText(title)}`;
  * The trek's questions (after Travel To Nepal's FAQ): the topics as a list that stays in view on a wide screen (a row
  * that scrolls sideways on a phone) with a way to ask beside it, and every topic as a card of questions that open in place.
  */
-export const TrekFaq = ({ faq, trekName }: { faq: HomeTrek["faq"]; trekName: string }) => {
+export const TrekFaq = async ({ faq, trekName }: { faq: HomeTrek["faq"]; trekName: string }) => {
+  const words = (await localWords(TREK_PAGE_WORDS)).faq;
+  const askUrl = getWhatsAppUrl(words.whatsAppMessage(trekName));
   const hasTopicList = faq.groups.length > 1;
 
   return (
     <section aria-labelledby="faq-h" id="faq" className="flex flex-col gap-8">
-      <SectionHeading id="faq-h" eyebrow="Fragen" title={faq.heading} />
+      <SectionHeading id="faq-h" eyebrow={words.eyebrow} title={faq.heading} />
       {/* grid-cols-1 (minmax(0, 1fr)) keeps the sideways topic row from widening the column on a phone. */}
       <div className={`grid grid-cols-1 items-start gap-6 ${hasTopicList ? "lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]" : ""}`}>
         {hasTopicList && (
           <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24">
-            <nav aria-label="Themen der Fragen" className="rounded-[20px] border border-solid border-line bg-snow p-3 shadow-card">
+            <nav aria-label={words.topics} className="rounded-[20px] border border-solid border-line bg-snow p-3 shadow-card">
               <ul className="m-0 flex list-none gap-1 overflow-x-auto p-0 lg:flex-col">
                 {faq.groups.map((group) => (
                   <li key={group.title} className="flex-none">
@@ -41,11 +45,11 @@ export const TrekFaq = ({ faq, trekName }: { faq: HomeTrek["faq"]; trekName: str
               </ul>
             </nav>
             <div className="flex flex-col gap-3 rounded-[20px] bg-ink p-5.5 text-on-ocean-muted max-lg:hidden">
-              <strong className="text-lg leading-6 font-semibold text-snow">Noch etwas unklar?</strong>
-              <p className="m-0 text-[15px] leading-6">Frag unser Team. Wir beantworten jede Nachricht selbst, meist innerhalb weniger Stunden.</p>
-              <a href={getWhatsAppUrl(`Hallo! Ich habe eine Frage zum ${trekName}.`)} target="_blank" rel="nofollow noopener" className={`${whatsAppButton} min-h-11 self-start`}>
+              <strong className="text-lg leading-6 font-semibold text-snow">{words.stillWondering}</strong>
+              <p className="m-0 text-[15px] leading-6">{words.askText}</p>
+              <a href={askUrl} target="_blank" rel="nofollow noopener" className={`${whatsAppButton} min-h-11 self-start`}>
                 <WhatsAppLogo />
-                Per WhatsApp fragen
+                {words.ask}
               </a>
             </div>
           </div>
@@ -64,10 +68,10 @@ export const TrekFaq = ({ faq, trekName }: { faq: HomeTrek["faq"]; trekName: str
           ))}
           {/* On a phone and tablet the way to ask follows the questions. */}
           <p className={`m-0 flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-ink px-5.5 py-4.5 text-on-ocean-muted ${hasTopicList ? "lg:hidden" : ""}`}>
-            <span className="font-semibold text-snow">Noch etwas unklar? Frag unser Team.</span>
-            <a href={getWhatsAppUrl(`Hallo! Ich habe eine Frage zum ${trekName}.`)} target="_blank" rel="nofollow noopener" className={`${whatsAppButton} min-h-11`}>
+            <span className="font-semibold text-snow">{words.askTeam}</span>
+            <a href={askUrl} target="_blank" rel="nofollow noopener" className={`${whatsAppButton} min-h-11`}>
               <WhatsAppLogo />
-              Per WhatsApp fragen
+              {words.ask}
             </a>
           </p>
         </div>

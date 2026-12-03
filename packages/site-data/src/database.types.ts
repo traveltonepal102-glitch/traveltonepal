@@ -121,6 +121,7 @@ export type WebRegionGuideRow = CoverColumns & {
 
 export type WebTrekRow = CoverColumns & {
   id: string;
+  /** The address in this row's language (one row per language the trek is published in, since 2026-11-29). */
   slug: string;
   locale: Locale;
   name: string;
@@ -147,6 +148,8 @@ export type WebTrekRow = CoverColumns & {
   has_page: boolean;
   /** Every region on the route in order, the main region (region_slug) first. */
   route_regions: { slug: string; name: string }[];
+  /** Its address in the website's main language (= slug on a main-language row): references between pages use it. */
+  main_slug: string;
 };
 
 /**
@@ -252,6 +255,8 @@ export type WebTrekPageRow = ShareColumns & {
   guide_slugs: string[];
   /** The photo chosen beside the introduction (the cover_* photo columns, as a day's photo); null: the page's default. */
   intro_photo: unknown;
+  /** Its address in the website's main language (= slug on a main-language row): references between pages use it. */
+  main_slug: string;
 };
 
 /** A trek's gallery photo (the photo columns named as in the other views). */
@@ -281,6 +286,7 @@ export type WebTrekGuideRow = CoverColumns & {
 
 export type WebTravelGuideRow = CoverColumns & {
   id: string;
+  /** The address in this row's language (one row per language the guide is published in, since 2026-11-29). */
   slug: string;
   locale: Locale;
   title: string;
@@ -299,6 +305,8 @@ export type WebTravelGuideRow = CoverColumns & {
   region_slugs: string[];
   /** About 200 words a minute, at least 1. */
   read_minutes: number;
+  /** Its address in the website's main language (= slug on a main-language row): references between pages use it. */
+  main_slug: string;
 };
 
 /**
@@ -343,6 +351,8 @@ export type WebTravelGuidePageRow = CoverColumns & ShareColumns & {
   read_minutes: number;
   /** In order: [{ type, settings, content, trek_slug, trek_slugs, guides, photos, days }]. */
   sections: unknown;
+  /** Its address in the website's main language (= slug on a main-language row): references between pages use it. */
+  main_slug: string;
 };
 
 /** The website asking (one row): a region website's main trek shows once it is published and has a page. */
@@ -356,6 +366,8 @@ export type WebSiteRow = {
   home_trek_slug: string | null;
   language: SiteLanguage;
   currency: SiteCurrency;
+  /** The languages it offers, the main one (`language`) first; each other one at /<language>/…. */
+  languages: SiteLanguage[];
 };
 
 /** Site settings, as the website shows them (one row: contact details, company and licences, social links). */
@@ -408,7 +420,8 @@ export type WebSiteSettingsRow = {
 };
 
 /** An old address that answers with a permanent redirect to today's (only to a page that exists). */
-export type WebRedirectRow = { kind: "trek" | "region" | "guide"; from_slug: string; to_slug: string };
+/** In the old address's language: the new one is in the same language. */
+export type WebRedirectRow = { kind: "trek" | "region" | "guide"; from_slug: string; to_slug: string; locale: Locale };
 
 export type SitePageSlug = "about" | "contact" | "home" | "treks" | "regions" | "travel-guides" | "terms" | "privacy" | "impressum" | "cookies";
 
@@ -434,6 +447,8 @@ export type WebSitePageRow = CoverColumns & ShareColumns & {
   founder_photo_placeholder: string | null;
   /** The page's photos by place: [{ id, width, height, variant_widths, file_name, placeholder, place, position }] (About: 1 the founder, 2 "flexible", 3–5 the villages). */
   story_photos: unknown;
+  /** One row per language the page is published in (the photos are shared). */
+  locale: Locale;
 };
 
 /** About › "Our guides and team": office authors, then trekking guides. */
@@ -446,6 +461,8 @@ export type WebAboutTeamRow = CoverColumns & {
   languages: string[];
   sort_group: number;
   years_guiding: number;
+  /** One row per person and language their text is in. */
+  locale: Locale;
 };
 
 type View<Row> = { Row: Row; Relationships: [] };
@@ -464,9 +481,11 @@ export type WebReviewRow = {
   quote: string;
   /** "YYYY-MM-DD". */
   reviewed_on: string;
-  /** Set while the trek it is about is published. */
+  /** Set while the trek it is about is published: its main slug, and its name in the main language. */
   trek_slug: string | null;
   trek_name: string | null;
+  /** The trek's name in each language it is published in ({} without a trek). */
+  trek_names: Partial<Record<Locale, string>>;
   /** The reviewer's photo (photo library), or null: the card shows their initial. */
   photo_id: string | null;
   photo_variant_widths: number[] | null;

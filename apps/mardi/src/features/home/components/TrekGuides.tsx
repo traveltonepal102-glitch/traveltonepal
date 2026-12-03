@@ -1,12 +1,15 @@
 import { SiteImage } from "@/components/ui/SiteImage";
+import { localWords } from "@/lib/i18n/localWords";
 
 import type { HomeTrek, HomeTrekGuide } from "../types";
+import { TRUST_WORDS } from "../words/trustWords";
 import { SECTION, SUBHEADING } from "./contentStyles";
 
 /** Without a photo, the guide's initial on forest or sun, in turn (design: Your trek leaders). */
 const INITIAL_LOOKS = ["bg-forest text-snow", "bg-sun text-night"] as const;
 
-const GuideCard = ({ guide, index }: { guide: HomeTrekGuide; index: number }) => {
+const GuideCard = async ({ guide, index }: { guide: HomeTrekGuide; index: number }) => {
+  const { quote } = await localWords(TRUST_WORDS);
   const details = [guide.role, guide.experience, guide.languages.join(", ")].filter(Boolean);
   return (
     <li className="card flex gap-3.5 p-4">
@@ -22,7 +25,7 @@ const GuideCard = ({ guide, index }: { guide: HomeTrekGuide; index: number }) =>
       <div className="min-w-0 [--text-measure:none]">
         <h3 className={SUBHEADING}>{guide.name}</h3>
         {details.length > 0 && <p className="m-0 text-fine text-muted">{details.join(" · ")}</p>}
-        {guide.quote && <blockquote className="m-0 mt-1.5 text-small text-text-soft">“{guide.quote}”</blockquote>}
+        {guide.quote && <blockquote className="m-0 mt-1.5 text-small text-text-soft">{quote(guide.quote)}</blockquote>}
       </div>
     </li>
   );

@@ -4,6 +4,9 @@ import { useState } from "react";
 
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { useConsent } from "@/features/consent/useConsent";
+import { useWords } from "@/lib/i18n/useWords";
+
+import { SHARED_COMPONENT_WORDS } from "./sharedWords";
 
 type OfficeMapProps = {
   /** Opens the office in Google Maps; "" for none. */
@@ -23,12 +26,13 @@ const BUTTON = "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded
 export const OfficeMap = ({ mapsUrl, embedUrl, label }: OfficeMapProps) => {
   const [isShown, setIsShown] = useState(false);
   const consent = useConsent();
+  const words = useWords(SHARED_COMPONENT_WORDS).map;
   if (!mapsUrl && !embedUrl) return null;
 
   if (embedUrl && (isShown || consent?.externalMedia)) {
     return (
       <div className={FRAME}>
-        <iframe src={embedUrl} title={`Google Maps: ${label}`} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" className="absolute inset-0 size-full border-0" />
+        <iframe src={embedUrl} title={words.title(label)} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" className="absolute inset-0 size-full border-0" />
       </div>
     );
   }
@@ -41,17 +45,17 @@ export const OfficeMap = ({ mapsUrl, embedUrl, label }: OfficeMapProps) => {
         {embedUrl && (
           <button type="button" onClick={() => setIsShown(true)} className={`${BUTTON} bg-snow text-ink hover:bg-cloud`}>
             <TrailIcon name="map" />
-            Karte anzeigen
+            {words.show}
           </button>
         )}
         {mapsUrl && (
           <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className={`${BUTTON} bg-navy text-snow hover:bg-navy-deep hover:text-snow`}>
             <TrailIcon name="pin" />
-            In Google Maps öffnen
+            {words.open}
           </a>
         )}
       </div>
-      {embedUrl && <p className="max-w-100 text-sm leading-5 text-muted">Beim Anzeigen der Karte wird eine Verbindung zu Google Maps hergestellt. Dabei wird Ihre IP-Adresse übermittelt.</p>}
+      {embedUrl && <p className="max-w-100 text-sm leading-5 text-muted">{words.note}</p>}
     </div>
   );
 };

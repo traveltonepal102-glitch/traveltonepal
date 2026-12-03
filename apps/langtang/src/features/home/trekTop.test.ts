@@ -5,7 +5,7 @@ import { topicLabelOf } from "./topicLabel";
 import { toHomeTrekTop } from "./trekTop";
 import type { HomeDay } from "./types";
 
-const summary = { days: 8, difficulty: "moderate", max_altitude_m: 4773 } as WebTrekRow;
+const summary = { days: 8, difficulty: "moderate", max_altitude_m: 4773, season_label: " Mar–May, Oct–Nov " } as WebTrekRow;
 const page = {
   current_season: " 2026/2027 ",
   days_note: "Kathmandu return",
@@ -21,8 +21,9 @@ const days = [day("Thulosyabru", 2210), day("Kyanjin Gompa", 3870), day("Kathman
 
 describe("toHomeTrekTop", () => {
   it("writes the facts under the title from the trek editor", () => {
-    expect(toHomeTrekTop(summary, page, days)).toEqual({
+    expect(toHomeTrekTop(summary, page, days, "en")).toEqual({
       season: "2026/2027",
+      bestSeason: "Mar–May, Oct–Nov",
       grade: "Moderate (grade 3 of 5)",
       daysText: "8 days (Kathmandu return)",
       maxAltitude: "4,984 m (Tserko Ri)",
@@ -32,23 +33,29 @@ describe("toHomeTrekTop", () => {
   });
 
   it("takes the main high point when the optional one is lower or missing", () => {
-    expect(toHomeTrekTop(summary, { ...page, optional_high_point_m: null }, days).maxAltitude).toBe("4,773 m (Kyanjin Ri)");
+    expect(toHomeTrekTop(summary, { ...page, optional_high_point_m: null }, days, "en").maxAltitude).toBe("4,773 m (Kyanjin Ri)");
   });
 
   it("leaves out what the trek editor left blank", () => {
     const blank = { ...page, current_season: "", days_note: "", grade: 0, start_finish: "", photo_badges: null, high_point: "", optional_high_point_m: null };
-    expect(toHomeTrekTop({ ...summary, max_altitude_m: null }, blank, days)).toEqual({ season: "", grade: "Moderate", daysText: "8 days", maxAltitude: "", route: "", badges: [] });
+    expect(toHomeTrekTop({ ...summary, max_altitude_m: null, season_label: "" }, blank, days, "en")).toEqual({ season: "", bestSeason: "", grade: "Moderate", daysText: "8 days", maxAltitude: "", route: "", badges: [] });
+  });
+
+  it("writes the facts in German on a German page", () => {
+    expect(toHomeTrekTop(summary, page, days, "de")).toMatchObject({ grade: "Mittel (Grad 3 von 5)", daysText: "8 Tage (Kathmandu return)", maxAltitude: "4.984 m (Tserko Ri)" });
   });
 
   it("doesn't repeat the highest night when it is the start or finish", () => {
-    expect(toHomeTrekTop(summary, page, [day("Thulosyabru", 2210)]).route).toBe("Kathmandu → Thulosyabru");
+    expect(toHomeTrekTop(summary, page, [day("Thulosyabru", 2210)], "en").route).toBe("Kathmandu → Thulosyabru");
   });
 });
 
 describe("topicLabelOf", () => {
   it("names a topic by its icon, with a fallback", () => {
-    expect(topicLabelOf("soup_kitchen")).toBe("Food");
-    expect(topicLabelOf("unknown")).toBe("Good to know");
-    expect(topicLabelOf(undefined)).toBe("Good to know");
+    expect(topicLabelOf("soup_kitchen", "en")).toBe("Food");
+    expect(topicLabelOf("unknown", "en")).toBe("Good to know");
+    expect(topicLabelOf(undefined, "en")).toBe("Good to know");
+    expect(topicLabelOf("soup_kitchen", "de")).toBe("Essen");
+    expect(topicLabelOf("unknown", "de")).toBe("Gut zu wissen");
   });
 });

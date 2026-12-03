@@ -1,3 +1,4 @@
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import type { WebTrekPageRow, WebTrekRow } from "@ttn/site-data/database.types";
 import { toPageDates } from "@ttn/site-data/pageDates";
 import { firstText } from "@ttn/site-data/rowText";
@@ -5,13 +6,15 @@ import { photoShareUrl } from "@ttn/ui/lib/photos";
 
 import type { HomeSeo, HomeTop } from "@/features/home/types";
 
-/** A trek page's top: its headline (else its name) and summary, with the same buttons as the home page's. */
-export const toTrekTop = (summary: WebTrekRow, page: WebTrekPageRow): HomeTop => ({
+import { TREK_PAGE_WORDS } from "./trekPageWords";
+
+/** A trek page's top: its headline (else its name) and summary, with the same buttons as the home page's, in the page's language. */
+export const toTrekTop = (summary: WebTrekRow, page: WebTrekPageRow, language: SiteLanguage): HomeTop => ({
   eyebrow: "",
   heading: firstText(page.headline) ?? summary.name,
   intro: summary.summary.trim(),
-  buttonLabel: "Trek planen",
-  secondLabel: "Zum Reiseverlauf",
+  buttonLabel: TREK_PAGE_WORDS[language].planButton,
+  secondLabel: TREK_PAGE_WORDS[language].itineraryButton,
 });
 
 /** A trek page's Google result: the trek's own, else its name and summary. The share picture is its chosen one, else its cover, else the website's from Site settings. */

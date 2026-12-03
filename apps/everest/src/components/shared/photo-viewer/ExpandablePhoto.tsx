@@ -5,8 +5,10 @@ import { useState } from "react";
 
 import { SiteImage } from "@/components/ui/SiteImage";
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { useWords } from "@/lib/i18n/useWords";
 
 import { PhotoViewer } from "./PhotoViewer";
+import { PHOTO_VIEWER_WORDS } from "./photoViewerWords";
 
 type ExpandablePhotoProps = {
   photo: SiteImageSource;
@@ -21,13 +23,14 @@ type ExpandablePhotoProps = {
 /** A photo on the page that opens full size in the viewer, with an expand mark in its corner (as on Travel To Nepal). */
 export const ExpandablePhoto = ({ photo, title, sizes, className }: ExpandablePhotoProps) => {
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+  const words = useWords(PHOTO_VIEWER_WORDS);
 
   return (
     <>
       <button
         type="button"
         onClick={() => setViewerIndex(0)}
-        aria-label={`Foto in voller Größe öffnen: ${photo.alt}`}
+        aria-label={words.openFullSize(photo.alt)}
         className={`group block cursor-zoom-in overflow-hidden border-0 p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${className}`}
       >
         {/* The image keeps its own text: Google Images reads it, not the button's label. */}

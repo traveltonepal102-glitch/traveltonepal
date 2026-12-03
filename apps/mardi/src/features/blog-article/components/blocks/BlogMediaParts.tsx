@@ -4,6 +4,9 @@ import type { SiteImageSource } from "@ttn/site-data/images";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { RouteMapFrame } from "@/features/home/components/RouteMapFrame";
+import { localWords } from "@/lib/i18n/localWords";
+
+import { BLOG_BLOCK_WORDS } from "./blogBlockWords";
 
 /** The article's reading column: 780px at most. */
 const COLUMN_SIZES = "(min-width: 820px) 780px, 100vw";
@@ -30,11 +33,12 @@ export const BlogGallery = ({ images }: { images: readonly SiteImageSource[] }) 
 );
 
 /** A place on a Google map, loaded only on request or with "External media" allowed. */
-export const BlogMap = ({ title, place }: { title: string; place: string }) => {
+export const BlogMap = async ({ title, place }: { title: string; place: string }) => {
   const { embedUrl } = googleMapLinks({ place });
+  const words = await localWords(BLOG_BLOCK_WORDS);
   return (
     <figure className="flex flex-col gap-2">
-      <RouteMapFrame embedUrl={embedUrl} title={title || `Map of ${place}`} hidesTitleBar={false} />
+      <RouteMapFrame embedUrl={embedUrl} title={title || words.mapOf(place)} hidesTitleBar={false} />
       {title && <figcaption className="text-small text-muted">{title}</figcaption>}
     </figure>
   );
@@ -43,18 +47,21 @@ export const BlogMap = ({ title, place }: { title: string; place: string }) => {
 type BlogFileProps = { url: string; title: string; description: string; size: string; format: string; opensInBrowser: boolean };
 
 /** A file to open (a PDF, a photo, a recording) or save (Word, Excel, an archive…), with its format and size. */
-export const BlogFile = ({ url, title, description, size, format, opensInBrowser }: BlogFileProps) => (
-  <a href={url} target="_blank" rel="noopener noreferrer" className="card flex items-center gap-4 p-5 text-text no-underline hover:border-forest hover:text-text">
-    <span className="icon-box size-11">
-      <TrailIcon name="doc" size={22} />
-    </span>
-    <span className="flex min-w-0 flex-col">
-      <span className="font-bold text-night">{title}</span>
-      {description && <span className="text-base leading-6">{description}</span>}
-      <span className="text-small text-muted">
-        {format}
-        {size && `, ${size}`} {opensInBrowser ? "(opens in a new tab)" : "(downloads)"}
+export const BlogFile = async ({ url, title, description, size, format, opensInBrowser }: BlogFileProps) => {
+  const words = await localWords(BLOG_BLOCK_WORDS);
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" className="card flex items-center gap-4 p-5 text-text no-underline hover:border-forest hover:text-text">
+      <span className="icon-box size-11">
+        <TrailIcon name="doc" size={22} />
       </span>
-    </span>
-  </a>
-);
+      <span className="flex min-w-0 flex-col">
+        <span className="font-bold text-night">{title}</span>
+        {description && <span className="text-base leading-6">{description}</span>}
+        <span className="text-small text-muted">
+          {format}
+          {size && `, ${size}`} {opensInBrowser ? words.opensInTab : words.downloads}
+        </span>
+      </span>
+    </a>
+  );
+};

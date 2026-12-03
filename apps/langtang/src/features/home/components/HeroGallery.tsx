@@ -7,8 +7,10 @@ import { useState } from "react";
 import { PhotoViewer } from "@/components/shared/photo-viewer/PhotoViewer";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { useWords } from "@/lib/i18n/useWords";
 
 import type { HomeBadge } from "../types";
+import { GALLERY_WORDS } from "../words/clientWords";
 
 const THUMBS = 6;
 const ARROW = "absolute top-1/2 inline-flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-0 bg-snow p-0 text-ink shadow-card hover:bg-fur";
@@ -22,6 +24,7 @@ type HeroGalleryProps = { photos: readonly SiteImageSource[]; title: string; bad
  * "+N" for the rest. The first photo is the page's LCP image.
  */
 export const HeroGallery = ({ photos, title, badges }: HeroGalleryProps) => {
+  const words = useWords(GALLERY_WORDS);
   const [shown, setShown] = useState(0);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const count = photos.length;
@@ -47,10 +50,10 @@ export const HeroGallery = ({ photos, title, badges }: HeroGalleryProps) => {
         <Image src="/brand/red-panda.png" alt="" width={116} height={128} sizes="48px" className="absolute top-3.5 right-3.5 h-auto w-12" />
         {count > 1 && (
           <>
-            <button type="button" onClick={() => show(shown - 1)} aria-label="Previous photo" className={`${ARROW} left-4.5`}>
+            <button type="button" onClick={() => show(shown - 1)} aria-label={words.previous} className={`${ARROW} left-4.5`}>
               <TrailIcon name="arrow" size={20} className="rotate-180" />
             </button>
-            <button type="button" onClick={() => show(shown + 1)} aria-label="Next photo" className={`${ARROW} right-4.5`}>
+            <button type="button" onClick={() => show(shown + 1)} aria-label={words.next} className={`${ARROW} right-4.5`}>
               <TrailIcon name="arrow" size={20} />
             </button>
           </>
@@ -59,7 +62,7 @@ export const HeroGallery = ({ photos, title, badges }: HeroGalleryProps) => {
           <span className="line-clamp-2 max-w-[60%] rounded-[8px] bg-night/70 px-3 py-2 max-sm:hidden">{photo.caption || photo.alt}</span>
           <button type="button" onClick={() => setViewerIndex(shown)} className="ml-auto inline-flex min-h-10 flex-none cursor-pointer items-center gap-2 rounded-[8px] border-0 bg-night/85 px-3 font-[inherit] text-sm font-bold whitespace-nowrap text-snow hover:bg-night">
             <TrailIcon name="expand" size={16} />
-            {shown + 1} / {count} · View full size
+            {words.viewFullSize(shown + 1, count)}
           </button>
         </div>
       </div>
@@ -72,7 +75,7 @@ export const HeroGallery = ({ photos, title, badges }: HeroGalleryProps) => {
                 <button
                   type="button"
                   onClick={() => (isMore ? setViewerIndex(index) : setShown(index))}
-                  aria-label={isMore ? `All ${count} photos` : thumb.caption || thumb.alt}
+                  aria-label={isMore ? words.allPhotos(count) : thumb.caption || thumb.alt}
                   aria-pressed={isMore ? undefined : shown === index}
                   className={`relative block aspect-4/3 w-full cursor-pointer overflow-hidden rounded-[8px] border-2 border-solid bg-mist p-0 ${shown === index && !isMore ? "border-rust" : "border-transparent"}`}
                 >

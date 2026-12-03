@@ -1,4 +1,7 @@
+import { localWords } from "@/lib/i18n/localWords";
+
 import type { HomeTrekCard } from "../types";
+import { PAGE_WORDS } from "../words/pageWords";
 import { OtherTrekCard } from "./OtherTrekCard";
 
 type OtherTreksProps = {
@@ -12,14 +15,15 @@ type OtherTreksProps = {
  * The website's other treks on the paper band (design: Similar treks): a card each, three across on a laptop. The
  * website has no list of all its treks, so the design's "View all treks" is left out. Hidden while there are none.
  */
-export const OtherTreks = ({ treks, title = "Similar treks" }: OtherTreksProps) => {
+export const OtherTreks = async ({ treks, title }: OtherTreksProps) => {
   if (treks.length === 0) return null;
+  const words = await localWords(PAGE_WORDS);
 
   return (
     <section aria-labelledby="other-treks-h" id="other-treks" className="mt-14 scroll-mt-18 bg-paper py-12">
       <div className="wrap">
         <h2 id="other-treks-h" className="section-heading">
-          {title}
+          {title ?? words.otherTreks.title}
         </h2>
         <ul className="m-0 mt-4.5 grid list-none gap-5 p-0 sm:grid-cols-2 min-[62.5625rem]:grid-cols-3">
           {treks.map((trek) => (

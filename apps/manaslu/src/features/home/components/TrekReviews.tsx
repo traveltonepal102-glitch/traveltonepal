@@ -1,8 +1,10 @@
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
-import { ROUTES } from "@/lib/routes";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
+import { routesOf } from "@/lib/routes";
 
 import type { HomeRating, HomeReview } from "../types";
+import { TREK_PAGE_WORDS } from "../words/trekPageWords";
 import { ReviewCard } from "./ReviewCard";
 
 type TrekReviewsProps = { reviews: readonly HomeReview[]; rating: HomeRating | null };
@@ -10,17 +12,19 @@ type TrekReviewsProps = { reviews: readonly HomeReview[]; rating: HomeRating | n
 /** The website's reviews and the rating typed from Google. Hidden while there are none. */
 export const TrekReviews = async ({ reviews, rating }: TrekReviewsProps) => {
   if (reviews.length === 0) return null;
-  const { googleWriteUrl, googleProfileUrl } = await getSiteSettings();
+  const language = await currentLanguage();
+  const { googleWriteUrl, googleProfileUrl } = await getSiteSettings(language);
+  const { reviews: words, top } = TREK_PAGE_WORDS[language];
   const isAllGoogle = reviews.every((review) => review.source === "google");
 
   return (
     <section aria-labelledby="reviews-h" id="reviews" className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <SectionHeading id="reviews-h" eyebrow={isAllGoogle ? "Google reviews" : "Reviews"} title="What trekkers say" />
+        <SectionHeading id="reviews-h" eyebrow={words.eyebrow(isAllGoogle)} title={words.title} />
         {rating && (
           <span className="inline-flex items-center gap-2.5 rounded-full border border-solid border-line px-4 py-2 font-semibold text-ink">
             <span className="font-[Arial,sans-serif] font-bold text-[#4285f4]">G</span>
-            {rating.rating.toFixed(1)} · {rating.count} reviews
+            {top.rating(rating.rating)} · {words.count(rating.count)}
           </span>
         )}
       </div>
@@ -30,16 +34,16 @@ export const TrekReviews = async ({ reviews, rating }: TrekReviewsProps) => {
         ))}
       </div>
       <p className="text-[15px] leading-5.5 text-muted">
-        Copied word for word from {isAllGoogle ? "our Google profile" : "the review sites"}.{" "}
+        {words.copied(isAllGoogle)}{" "}
         {googleProfileUrl && (
           <a href={googleProfileUrl} rel="noopener noreferrer" className="underline">
-            See all on Google
+            {words.seeAll}
           </a>
         )}
         {googleProfileUrl && " · "}
         {(googleWriteUrl || googleProfileUrl) && (
-          <a href={ROUTES.review} rel="nofollow" className="underline">
-            Write a review
+          <a href={routesOf(language).review} rel="nofollow" className="underline">
+            {words.write}
           </a>
         )}
       </p>

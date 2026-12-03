@@ -10,6 +10,7 @@ const TREK: BookingTrek = {
   name: "Langtang Valley Trek",
   days: 8,
   href: "/",
+  currency: "USD",
   prices: [
     { label: "1 person", priceUsd: 570, range: { min: 1, max: 1 } },
     { label: "2 people", priceUsd: 375, range: { min: 2, max: 2 } },
@@ -37,15 +38,20 @@ describe("bookingCost", () => {
   });
 
   it("hints the next cheaper group size only at the top of a group", () => {
-    expect(nextPriceHint(TREK, 2)).toBe("At 3 people, each pays $340.");
-    expect(nextPriceHint(TREK, 4)).toBeNull();
-    expect(nextPriceHint(TREK, 12)).toBeNull();
+    expect(nextPriceHint(TREK, 2, "en")).toBe("At 3 people, each pays $340.");
+    expect(nextPriceHint(TREK, 4, "en")).toBeNull();
+    expect(nextPriceHint(TREK, 12, "en")).toBeNull();
+    expect(nextPriceHint(TREK, 2, "de")).toBe("Bei 3 Personen zahlt jede Person 340 $.");
   });
 });
 
 describe("porterOf", () => {
   it("reads the porter's price from the not-included lines", () => {
     expect(porterOf([{ title: "Meals", text: "About USD 15 a day" }, { title: "Porter", text: "Optional, USD 260 per porter for the 12 days." }])).toEqual({ priceUsd: 260, text: "Optional, USD 260 per porter for the 12 days." });
+  });
+
+  it("reads a German line, with the amount before its sign", () => {
+    expect(porterOf([{ title: "Träger", text: "Optional, 1.170 USD pro Träger für den Trek." }])?.priceUsd).toBe(1170);
   });
 
   it("is null when no line names a porter with a price", () => {
@@ -63,33 +69,36 @@ describe("dates", () => {
   });
 
   it("names the first and last day", () => {
-    expect(tripDates("2027-04-12", 8)).toBe("12 Apr 2027 – 19 Apr 2027");
+    expect(tripDates("2027-04-12", 8, "en")).toBe("12 Apr 2027 – 19 Apr 2027");
+    expect(tripDates("2027-04-12", 8, "de")).toBe("12. Apr. 2027 – 19. Apr. 2027");
   });
 
   it("warns about a month to avoid", () => {
-    expect(seasonNote(TREK.ratings, "2027-07-01")?.isWarning).toBe(true);
-    expect(seasonNote(TREK.ratings, "2027-10-10")?.isWarning).toBe(false);
-    expect(seasonNote([], "2027-10-10")).toBeNull();
+    expect(seasonNote(TREK.ratings, "2027-07-01", "en")?.isWarning).toBe(true);
+    expect(seasonNote(TREK.ratings, "2027-07-01", "de")?.text).toMatch(/^Nicht ideal/);
+    expect(seasonNote(TREK.ratings, "2027-10-10", "en")?.isWarning).toBe(false);
+    expect(seasonNote([], "2027-10-10", "en")).toBeNull();
   });
 });
 
 describe("checkDetails", () => {
   it("needs a name and a real email", () => {
-    expect(checkDetails(EMPTY_DETAILS)).toEqual({ name: "Please tell us your name.", email: "Please check your email, e.g. name@mail.com." });
+    expect(checkDetails(EMPTY_DETAILS, "en")).toEqual({ name: "Please tell us your name.", email: "Please check your email, e.g. name@mail.com." });
+    expect(checkDetails(EMPTY_DETAILS, "de")).toEqual({ name: "Bitte geben Sie Ihren Namen ein.", email: "Bitte prüfen Sie Ihre E-Mail-Adresse, z. B. name@mail.com." });
   });
 
   it("checks a WhatsApp number only when one is given", () => {
     const valid = { ...EMPTY_DETAILS, name: "Anna", email: "anna@mail.com" };
-    expect(checkDetails(valid)).toEqual({});
-    expect(checkDetails({ ...valid, phone: "+49 151 2345678" })).toEqual({});
-    expect(checkDetails({ ...valid, phone: "call me" }).phone).toBeDefined();
+    expect(checkDetails(valid, "en")).toEqual({});
+    expect(checkDetails({ ...valid, phone: "+49 151 2345678" }, "en")).toEqual({});
+    expect(checkDetails({ ...valid, phone: "call me" }, "en").phone).toBeDefined();
   });
 });
 
 describe("buildBookingRequest", () => {
   it("writes everything the steps collected, and leaves out what is blank", () => {
     const choices = { trek: TREK, startDate: "2027-04-12", people: 2, hasPorter: true, method: "bank" as const, details: { ...EMPTY_DETAILS, name: " Anna ", email: "anna@mail.com" } };
-    expect(buildBookingRequest(choices, bookingCost(TREK, 2, true))).toBe(
+    expect(buildBookingRequest(choices, bookingCost(TREK, 2, true), "en")).toBe(
       [
         "Hello! I would like to book the Langtang Valley Trek (8 days).",
         "",
@@ -102,6 +111,25 @@ describe("buildBookingRequest", () => {
         "Email: anna@mail.com",
       ].join("\n"),
     );
-    expect(bookingSubject(choices)).toBe("Booking request: Langtang Valley Trek from 12 Apr 2027");
+    expect(bookingSubject(choices, "en")).toBe("Booking request: Langtang Valley Trek from 12 Apr 2027");
+  });
+
+  it("writes the German request and subject on a German page", () => {
+    const choices = { trek: TREK, startDate: "2027-04-12", people: 2, hasPorter: true, method: "card" as const, details: { ...EMPTY_DETAILS, name: "Anna", email: "anna@mail.com", notes: "Vegetarisch" } };
+    expect(buildBookingRequest(choices, bookingCost(TREK, 2, true), "de")).toBe(
+      [
+        "Hallo! Ich möchte den Langtang Valley Trek (8 Tage) buchen.",
+        "",
+        "Startdatum: 12. Apr. 2027",
+        "Gruppe: 2 Personen + 1 Träger",
+        "Preis: 375 $ pro Person, 920 $ insgesamt (20 % Anzahlung: 184 $)",
+        "Anzahlung: per Karte",
+        "",
+        "Name: Anna",
+        "E-Mail: anna@mail.com",
+        "Anmerkungen: Vegetarisch",
+      ].join("\n"),
+    );
+    expect(bookingSubject(choices, "de")).toBe("Buchungsanfrage: Langtang Valley Trek ab 12. Apr. 2027");
   });
 });

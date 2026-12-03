@@ -1,4 +1,5 @@
 import { JsonLd } from "@/components/shared/JsonLd";
+import { routesOf } from "@/lib/routes";
 
 import { homeJsonLd } from "../homeJsonLd";
 import type { HomeData } from "../types";
@@ -14,19 +15,19 @@ import { TrekTop } from "./TrekTop";
  * what else exists.
  */
 export const HomePage = ({ data }: { data: HomeData }) => {
-  const { top, trek, trekCard, otherTreks, reviews, rating, guides, company, adventures } = data;
+  const { language, top, trek, trekCard, otherTreks, reviews, rating, guides, company, adventures } = data;
   const hasReviews = Boolean(trek?.sections.includes("reviews")) && reviews.length > 0;
   const followers = (
     <>
-      <OtherTreks current={trekCard} treks={otherTreks} />
+      <OtherTreks current={trekCard} treks={otherTreks} language={language} />
       <HomeAdventures section={adventures} />
-      <HomeGuides guides={guides} />
+      <HomeGuides guides={guides} language={language} />
     </>
   );
 
   return (
     <main id="main">
-      {trek && <JsonLd data={homeJsonLd(trek, data.seo)} />}
+      {trek && <JsonLd data={homeJsonLd(trek, data.seo, routesOf(language).home, language)} />}
       {trek ? (
         <TrekPageBody trek={trek} company={company} reviews={reviews} rating={rating} top={<TrekTop top={top} trek={trek} rating={rating} hasReviews={hasReviews} mainPhoto={top.photo} />}>
           {followers}

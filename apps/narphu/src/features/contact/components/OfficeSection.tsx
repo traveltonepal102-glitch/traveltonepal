@@ -3,9 +3,11 @@ import { officeHoursAbroad } from "@ttn/site-data/officeHours";
 import { OfficeMap } from "@/components/shared/OfficeMap";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
-import { SITE_NAME } from "@/lib/site";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
 import { ROUTES } from "@/lib/routes";
+import { SITE_NAME } from "@/lib/site";
 
+import { CONTACT_WORDS } from "../contactWords";
 import { CONTACT_SECTIONS } from "../sections";
 import type { ContactPageContent } from "../types";
 
@@ -13,33 +15,35 @@ type OfficeSectionProps = { page: Pick<ContactPageContent, "officeDirections" | 
 
 /** Where we are, and our hours in the visitor's own time (the places picked in Pages › Contact). */
 export const OfficeSection = async ({ page }: OfficeSectionProps) => {
-  const { officeAddress, officeMap, schedule, googleWriteUrl } = await getSiteSettings();
+  const language = await currentLanguage();
+  const { officeAddress, officeMap, schedule, googleWriteUrl } = await getSiteSettings(language);
+  const { office: words } = CONTACT_WORDS[language];
   const times = officeHoursAbroad(schedule, page.timeZones);
 
   return (
     <section id={CONTACT_SECTIONS.office} aria-labelledby="contact-office-h" className="bg-cream py-10 md:py-12">
       <div className="wrap flex flex-col gap-8">
-        <SectionHeading id="contact-office-h" title="Find us">
+        <SectionHeading id="contact-office-h" title={words.heading}>
           {officeAddress && <p>{[officeAddress, page.officeDirections].filter(Boolean).join(". ")}</p>}
         </SectionHeading>
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-          <OfficeMap mapsUrl={officeMap.url} embedUrl={officeMap.embedUrl} label={`${SITE_NAME} office`} />
+          <OfficeMap mapsUrl={officeMap.url} embedUrl={officeMap.embedUrl} label={words.map(SITE_NAME)} />
           <div className="flex flex-col gap-4">
             {times.length > 0 && (
               <div className="flex flex-col gap-3 rounded-2xl border border-solid border-line bg-snow p-6">
-                <h3 className="text-xl! leading-6.5!">Our office hours in your time</h3>
-                <p className="text-[15px] leading-5.75">Nepal time is UTC+5:45.</p>
+                <h3 className="text-xl! leading-6.5!">{words.hoursHeading}</h3>
+                <p className="text-[15px] leading-5.75">{words.nepalTime}</p>
                 <table className="w-full border-collapse text-[15px] leading-5.5">
                   <thead>
                     <tr className="text-left">
                       <th scope="col" className="py-2 pr-3 font-semibold text-muted">
-                        City
+                        {words.city}
                       </th>
                       <th scope="col" className="py-2 pr-3 font-semibold text-muted">
-                        Summer
+                        {words.summer}
                       </th>
                       <th scope="col" className="py-2 font-semibold text-muted">
-                        Winter
+                        {words.winter}
                       </th>
                     </tr>
                   </thead>
@@ -55,14 +59,14 @@ export const OfficeSection = async ({ page }: OfficeSectionProps) => {
                     ))}
                   </tbody>
                 </table>
-                <p className="text-sm leading-5 text-muted">{page.timeNote || "Outside these hours? Leave a WhatsApp message. We reply first thing in the morning."}</p>
+                <p className="text-sm leading-5 text-muted">{page.timeNote || words.timeNote}</p>
               </div>
             )}
             {googleWriteUrl && (
               <p className="text-[15px] leading-5.75">
-                Trekked with us?{" "}
+                {words.reviewLead}{" "}
                 <a href={ROUTES.review} target="_blank" rel="nofollow noopener noreferrer" className="font-semibold underline underline-offset-2">
-                  Write a review on Google
+                  {words.review}
                 </a>
               </p>
             )}

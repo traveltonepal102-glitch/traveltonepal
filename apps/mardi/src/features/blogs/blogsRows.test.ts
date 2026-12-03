@@ -8,7 +8,7 @@ const row = (slug: string, extra: Partial<WebTravelGuideRow> = {}) =>
 
 describe("toBlogListPosts", () => {
   it("lists the newest first, with the author, reading time and date", () => {
-    const posts = toBlogListPosts([row("old", { published_on: "2026-01-02" }), row("new")], "https://photos");
+    const posts = toBlogListPosts([row("old", { published_on: "2026-01-02" }), row("new")], "https://photos", "en");
     expect(posts.map((post) => post.slug)).toEqual(["new", "old"]);
     expect(posts[0]).toMatchObject({ author: "Lena", readMinutes: 6, publishedOn: "2026-10-25", dateLabel: "Oct 25, 2026", tag: "Gear and packing" });
   });

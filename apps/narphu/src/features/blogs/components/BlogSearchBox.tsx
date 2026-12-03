@@ -3,13 +3,18 @@
 import { useEffect, useRef } from "react";
 
 import { TrailIcon } from "@/components/ui/TrailIcon";
-import { ROUTES } from "@/lib/routes";
+import { useRoutes } from "@/lib/i18n/useLanguage";
+import { useWords } from "@/lib/i18n/useWords";
+
+import { BLOGS_WORDS } from "../blogsWords";
 
 type BlogSearchBoxProps = { value: string; onSearch?: (q: string) => void };
 
 /** The search: a real form, so it also works before the page's script has loaded; afterwards the list follows each letter typed. */
 export const BlogSearchBox = ({ value, onSearch }: BlogSearchBoxProps) => {
   const input = useRef<HTMLInputElement>(null);
+  const routes = useRoutes();
+  const words = useWords(BLOGS_WORDS);
 
   // The field isn't controlled, so a fast typist never loses a letter while the address catches up; Back and links still update it.
   useEffect(() => {
@@ -19,7 +24,7 @@ export const BlogSearchBox = ({ value, onSearch }: BlogSearchBoxProps) => {
   return (
     <form
       role="search"
-      action={ROUTES.blogs}
+      action={routes.blogs}
       onSubmit={(event) => {
         if (!onSearch) return;
         event.preventDefault();
@@ -28,7 +33,7 @@ export const BlogSearchBox = ({ value, onSearch }: BlogSearchBoxProps) => {
       className="relative w-full"
     >
       <label htmlFor="blog-search" className="sr-only">
-        Search the blogs
+        {words.searchLabel}
       </label>
       <TrailIcon name="search" size={20} className="pointer-events-none absolute top-3.5 left-3.5 text-muted" />
       <input
@@ -38,7 +43,7 @@ export const BlogSearchBox = ({ value, onSearch }: BlogSearchBoxProps) => {
         name="q"
         maxLength={100}
         defaultValue={value}
-        placeholder="Search the blogs"
+        placeholder={words.searchPlaceholder}
         autoComplete="off"
         onChange={(event) => onSearch?.(event.target.value)}
         className="min-h-12 w-full rounded-xl border border-solid border-field bg-snow pr-12 pl-11 text-base text-ink [&::-webkit-search-cancel-button]:hidden"
@@ -46,7 +51,7 @@ export const BlogSearchBox = ({ value, onSearch }: BlogSearchBoxProps) => {
       {value && (
         <button
           type="button"
-          aria-label="Clear the search"
+          aria-label={words.clearSearch}
           onClick={() => {
             if (input.current) input.current.value = "";
             onSearch?.("");

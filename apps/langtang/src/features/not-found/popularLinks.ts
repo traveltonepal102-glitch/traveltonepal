@@ -1,19 +1,26 @@
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
+
 import type { HomeData } from "@/features/home/types";
 import { formatUsd } from "@/lib/format";
-import { ROUTES, pagePath } from "@/lib/routes";
+import { routesOf } from "@/lib/routes";
 
-export type PopularLink = { href: string; title: string; text: string };
+import { NOT_FOUND_WORDS } from "./notFoundWords";
+
+/** `language`: the language of the linked page, when it may differ from the page's (a travel guide not translated yet). */
+export type PopularLink = { href: string; title: string; text: string; language?: SiteLanguage };
 
 /**
  * "Most people were looking for" (design: 404 page): the main trek's itinerary and prices, the featured travel guide
- * and About, each only when the website has it.
+ * and About, each only when the website has it, in the page's language.
  */
-export const popularLinks = ({ trek, trekCard, allGuides }: Pick<HomeData, "trek" | "trekCard" | "allGuides">): PopularLink[] => {
+export const popularLinks = ({ language, trek, trekCard, allGuides }: Pick<HomeData, "language" | "trek" | "trekCard" | "allGuides">): PopularLink[] => {
+  const routes = routesOf(language);
+  const words = NOT_FOUND_WORDS[language].links;
   const guide = allGuides.find((item) => item.isFeatured) ?? allGuides[0];
   return [
-    ...(trek && trek.itinerary.days.length > 0 ? [{ href: `${ROUTES.home}#itinerary`, title: `${trek.days}-day itinerary`, text: `Day by day on the ${trek.name}.` }] : []),
-    ...(trekCard?.priceFromUsd ? [{ href: `${ROUTES.home}#price`, title: "Price for your group", text: `From ${formatUsd(trekCard.priceFromUsd)} per person, by group size.` }] : []),
-    ...(guide ? [{ href: pagePath(guide.slug), title: guide.title, text: guide.text }] : []),
-    { href: ROUTES.about, title: "About our team", text: "Local guides from the Langtang region." },
+    ...(trek && trek.itinerary.days.length > 0 ? [{ href: `${routes.home}#itinerary`, title: words.itineraryTitle(trek.days), text: words.itineraryText(trek.name) }] : []),
+    ...(trekCard?.priceFromUsd ? [{ href: `${routes.home}#price`, title: words.priceTitle, text: words.priceText(formatUsd(trekCard.priceFromUsd, language, trekCard.currency)) }] : []),
+    ...(guide ? [{ href: guide.href, title: guide.title, text: guide.text, language: guide.language }] : []),
+    { href: routes.about, title: words.aboutTitle, text: words.aboutText },
   ];
 };

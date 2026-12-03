@@ -82,7 +82,8 @@ const page = {
   photo_badges: [],
 } as unknown as WebTrekPageRow;
 
-const trek = (overrides: Partial<WebTrekPageRow> = {}, guides: readonly WebTrekGuideRow[] = []) => toHomeTrek({ summary, page: { ...page, ...overrides }, photos: [], guides }, "https://photos", "https://files");
+const trek = (overrides: Partial<WebTrekPageRow> = {}, guides: readonly WebTrekGuideRow[] = [], language: "en" | "de" = "en") =>
+  toHomeTrek({ summary, page: { ...page, ...overrides }, photos: [], guides }, "https://photos", "https://files", language);
 
 describe("the home page's main trek", () => {
   it("keeps the trek editor's order, only for sections this design has and that have content", () => {
@@ -139,7 +140,7 @@ describe("the home page's main trek", () => {
   });
 
   it("leaves the word region out of the local badge", () => {
-    expect(toHomeGuideTeam([{ id: "a", name: "A", role: "Guide", position: 1, badge: "local", home_village: "", home_district: "", quote: "", languages: [], other_certificates: [] } as unknown as WebTrekGuideRow], "Manaslu Region", "https://photos")[0]?.badge).toBe("Manaslu local");
+    expect(toHomeGuideTeam([{ id: "a", name: "A", role: "Guide", position: 1, badge: "local", home_village: "", home_district: "", quote: "", languages: [], other_certificates: [] } as unknown as WebTrekGuideRow], "Manaslu Region", "https://photos", "en")[0]?.badge).toBe("Manaslu local");
   });
 
   it("builds the route map from a My Maps id, else the place, and leaves it out with neither", () => {
@@ -223,5 +224,23 @@ describe("the home page's main trek", () => {
   it("has best months only with all twelve ratings", () => {
     expect(trek().months?.ratings).toHaveLength(12);
     expect(trek({ region_month_ratings: ["best"] }).months).toBeNull();
+  });
+
+  it("writes its own words in German on a German page", () => {
+    const guide = { id: "a", name: "Pemba", role: "Guide", position: 1, badge: "local", home_village: "", home_district: "", quote: "", languages: [], other_certificates: [], years_guiding: 12 } as unknown as WebTrekGuideRow;
+    const result = trek({ my_maps_id: "12OcfrtJkhJ8Z3YFw" }, [guide], "de");
+    expect(result.facts.map((fact) => [fact.label, fact.value])).toEqual([
+      ["Dauer", "13 Tage"],
+      ["Schwierigkeit", "Anspruchsvoll"],
+      ["Höchster Punkt", "5.106 m"],
+      ["Start und Ziel", "Kathmandu"],
+      ["Unterkunft", "Teahouses"],
+    ]);
+    expect(result.difficulty).toBe("Anspruchsvoll");
+    expect(result.faq.heading).toBe("Fragen zum Manaslu Circuit");
+    expect(result.itinerary.heading).toBe("2-Tage-Reiseverlauf, Nacht für Nacht");
+    expect(result.routeMap?.heading).toBe("Routenkarte Manaslu Circuit");
+    expect(result.guides.team[0]).toMatchObject({ badge: "Aus der Region Manaslu", experience: "12+ Jahre als Guide" });
+    expect(result.top.grade).toBe("Anspruchsvoll");
   });
 });

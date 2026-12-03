@@ -10,6 +10,7 @@ const NO_COVER = { cover_id: null, cover_width: null, cover_height: null, cover_
 const row = (slug: string, overrides: Partial<WebTrekRow> = {}): WebTrekRow => ({
   id: `id-${slug}`,
   slug,
+  main_slug: slug,
   locale: "en",
   name: slug,
   summary: "A trek",

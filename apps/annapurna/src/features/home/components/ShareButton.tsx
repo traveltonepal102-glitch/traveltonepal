@@ -3,12 +3,16 @@
 import { useState } from "react";
 
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { useWords } from "@/lib/i18n/useWords";
 
-const WORDS = { idle: "Teilen", copied: "Link kopiert", failed: "Link konnte nicht kopiert werden" } as const;
+import { SMALL_PART_WORDS } from "../words/clientWords";
+
+type ShareStatus = "idle" | "copied" | "failed";
 
 /** Shares the page with the phone's share sheet, else copies its address. */
 export const ShareButton = ({ title, className }: { title: string; className: string }) => {
-  const [status, setStatus] = useState<keyof typeof WORDS>("idle");
+  const words = useWords(SMALL_PART_WORDS).share;
+  const [status, setStatus] = useState<ShareStatus>("idle");
 
   const share = async () => {
     const url = window.location.href;
@@ -25,7 +29,7 @@ export const ShareButton = ({ title, className }: { title: string; className: st
   return (
     <button type="button" onClick={share} aria-live="polite" className={`${className} cursor-pointer`}>
       <TrailIcon name={status === "copied" ? "check" : "share"} />
-      {WORDS[status]}
+      {words[status]}
     </button>
   );
 };

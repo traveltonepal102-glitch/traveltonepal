@@ -4,8 +4,10 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { OtherLanguageLabel } from "@/components/shared/OtherLanguageLabel";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 
 import type { NavMenu } from "./types";
 
@@ -20,6 +22,7 @@ type NavDropdownProps = NavMenu & {
 
 /** A menu item that opens a list of links with their photos (loaded only once it is open): closes on Escape, a click outside or a link chosen. Left out with nothing to list. */
 export const NavDropdown = ({ label, items, more, heading, hasTwoColumns = false }: NavDropdownProps) => {
+  const language = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -82,8 +85,11 @@ export const NavDropdown = ({ label, items, more, heading, hasTwoColumns = false
                     {item.image ? <SiteImage image={{ ...item.image, alt: "" }} sizes="64px" className="object-cover" /> : <TrailIcon name="mountain" size={24} />}
                   </span>
                   <span className="flex min-w-0 flex-col">
-                    <span className="leading-5.5 font-semibold text-ink">{item.title}</span>
+                    <span lang={item.language && item.language !== language ? item.language : undefined} className="leading-5.5 font-semibold text-ink">
+                      {item.title}
+                    </span>
                     {item.text && <span className="text-sm leading-5 font-normal text-muted">{item.text}</span>}
+                    {item.language && <OtherLanguageLabel itemLanguage={item.language} pageLanguage={language} className="self-start" />}
                   </span>
                 </Link>
               </li>

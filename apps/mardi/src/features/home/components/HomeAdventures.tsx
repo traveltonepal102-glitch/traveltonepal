@@ -4,15 +4,19 @@ import { buttonClass } from "@/components/ui/buttonStyles";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
+import { localWords } from "@/lib/i18n/localWords";
 
 import type { HomeAdventures as HomeAdventuresSection } from "../types";
+import { PAGE_WORDS } from "../words/pageWords";
 
 /**
  * This website's own adventure section (admin › Adventures, each website has its own) as white cards with their photo,
  * and the card to ask for your own idea on WhatsApp. Hidden while it has no cards.
  */
-export const HomeAdventures = ({ section }: { section: HomeAdventuresSection }) =>
-  section.cards.length > 0 && (
+export const HomeAdventures = async ({ section }: { section: HomeAdventuresSection }) => {
+  if (section.cards.length === 0) return null;
+  const words = (await localWords(PAGE_WORDS)).adventures;
+  return (
     <section aria-labelledby="adventures-h" id="adventures" className="wrap scroll-mt-18 pt-12">
       {section.eyebrow && <p className="eyebrow m-0">{section.eyebrow}</p>}
       <h2 id="adventures-h" className="section-heading mt-1">
@@ -37,11 +41,12 @@ export const HomeAdventures = ({ section }: { section: HomeAdventuresSection }) 
           </span>
           <h3 className="text-lg leading-[1.3]">{section.askTitle}</h3>
           <p className="m-0 text-small text-muted">{section.askText}</p>
-          <a href={getWhatsAppUrl("Hello! I have an idea for something to do in Nepal.")} target="_blank" rel="nofollow noopener" className={`${buttonClass("whatsapp", "small")} mt-auto`}>
+          <a href={getWhatsAppUrl(words.whatsAppMessage)} target="_blank" rel="nofollow noopener" className={`${buttonClass("whatsapp", "small")} mt-auto`}>
             <WhatsAppLogo size={16} />
-            Ask on WhatsApp
+            {words.ask}
           </a>
         </li>
       </ul>
     </section>
   );
+};

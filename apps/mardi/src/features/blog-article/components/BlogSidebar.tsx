@@ -1,3 +1,4 @@
+import { BLOG_ARTICLE_WORDS } from "../blogArticleWords";
 import type { BlogArticle } from "../types";
 import { BlogTrekCard } from "./blocks/BlogTrekCard";
 import { BlogHelpBox } from "./BlogHelpBox";
@@ -9,10 +10,10 @@ import { BlogToc } from "./BlogToc";
  * it, the sidebar scrolls by itself.
  */
 export const BlogSidebar = ({ blog }: { blog: BlogArticle }) => {
-  const { toc, showSidebar, mainTrek, helpBox, title } = blog;
+  const { language, toc, showSidebar, mainTrek, helpBox, title } = blog;
 
   return (
-    <aside aria-label="About this blog" className={`min-w-0 self-stretch ${showSidebar ? "" : "max-lg:hidden"}`}>
+    <aside aria-label={BLOG_ARTICLE_WORDS[language].aboutBlog} className={`min-w-0 self-stretch ${showSidebar ? "" : "max-lg:hidden"}`}>
       <div className="flex flex-col gap-4 *:flex-none lg:sticky lg:top-4 lg:max-h-[calc(100dvh-32px)] lg:overflow-y-auto lg:[scrollbar-width:thin]">
         {showSidebar && mainTrek && <BlogTrekCard trek={mainTrek} layout="side" />}
         {toc.length > 0 && (

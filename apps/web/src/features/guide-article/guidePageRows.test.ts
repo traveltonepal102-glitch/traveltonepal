@@ -43,6 +43,7 @@ const trek = (slug: string): TrekSummary => ({
 const page = (overrides: Partial<WebTravelGuidePageRow> = {}): WebTravelGuidePageRow => ({
   id: "a1",
   slug: "best-time-to-trek-langtang",
+  main_slug: "best-time-to-trek-langtang",
   locale: "en",
   title: "Best time to trek Langtang",
   intro: "What each month is like.",

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
 
 import { bookingPromisesOf } from "../bookingPromises";
 import { columnBlocks } from "../trekPageSections";
@@ -35,12 +36,13 @@ const lowestPrice = (trek: HomeTrek) => (trek.pricing.prices.length ? Math.min(.
  * card that stays in view (on a phone the card comes first, under the title), then what follows (`children`).
  */
 export const TrekPageBody = async ({ trek, company, reviews, rating, top, mainPhoto, before, children }: TrekPageBodyProps) => {
-  const { phoneDigits, phoneDisplay } = await getSiteSettings();
+  const language = await currentLanguage();
+  const { phoneDigits, phoneDisplay } = await getSiteSettings(language);
   const blocks = columnBlocks(trek, { hasReviews: reviews.length > 0, hasStory: Boolean(company.storyTeaser) });
   const fromPrice = lowestPrice(trek);
 
   return (
-    <BookingProvider prices={trek.pricing.prices}>
+    <BookingProvider prices={trek.pricing.prices} currency={trek.currency}>
       <TrekTop top={top} trek={trek} rating={reviews.length > 0 ? rating : null} mainPhoto={mainPhoto} before={before} />
       <div className="wrap mt-4.5 grid items-start gap-10 min-[1001px]:grid-cols-[minmax(0,1fr)_360px]">
         {/* First in the page's order, so a phone shows it under the title; beside the column from 1001px. */}
@@ -48,6 +50,8 @@ export const TrekPageBody = async ({ trek, company, reviews, rating, top, mainPh
           trekName={trek.name}
           days={trek.days}
           fromPrice={fromPrice}
+          currency={trek.currency}
+          language={language}
           promises={bookingPromisesOf(trek.inclusions.included)}
           phone={phoneDigits ? { digits: phoneDigits, display: phoneDisplay } : null}
         />
@@ -58,7 +62,7 @@ export const TrekPageBody = async ({ trek, company, reviews, rating, top, mainPh
         </div>
       </div>
       {children}
-      {fromPrice !== null && <MobileBookingBar fromPrice={fromPrice} />}
+      {fromPrice !== null && <MobileBookingBar fromPrice={fromPrice} currency={trek.currency} language={language} />}
     </BookingProvider>
   );
 };

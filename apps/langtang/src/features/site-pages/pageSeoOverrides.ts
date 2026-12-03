@@ -10,7 +10,7 @@ export type PageSeoOverrides = { hidden: ReadonlySet<string>; canonicals: Readon
  * names a page Google may list (`listedPaths`), not the page itself, not a hidden page and not one that points elsewhere too.
  */
 export const toPageSeoOverrides = (rows: readonly WebPageSeoOverrideRow[], listedPaths: ReadonlySet<string>): PageSeoOverrides => {
-  const pages = rows.flatMap((row) => (row.page_kind === "trek" || row.page_kind === "guide" ? [{ path: pagePath(row.page_slug), target: row.canonical_path, isHidden: row.hide_from_google }] : []));
+  const pages = rows.flatMap((row) => (row.page_kind === "trek" || row.page_kind === "guide" ? [{ path: pagePath(row.page_slug, row.locale), target: row.canonical_path, isHidden: row.hide_from_google }] : []));
   const hidden = new Set(pages.filter((page) => page.isHidden).map((page) => page.path));
   const naming = pages.filter((page) => !page.isHidden && page.target);
   const notMainPages = new Set([...hidden, ...naming.map((page) => page.path)]);

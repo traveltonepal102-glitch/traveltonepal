@@ -1,4 +1,5 @@
 import { toSiteCurrency } from "@ttn/config/siteLanguage";
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { coverImage } from "@ttn/site-data/images";
 import type { SiteImageSource } from "@ttn/site-data/images";
 import type { WebTrekGuideRow, WebTrekPageRow, WebTrekPhotoRow, WebTrekRow } from "@ttn/site-data/database.types";
@@ -9,13 +10,15 @@ import type { MonthRating } from "@ttn/ui/lib/bestMonths";
 import { isRichTextEmpty, toRichTextDoc } from "@ttn/ui/lib/richText";
 
 import { formatAltitude, formatDays } from "@/lib/format";
-import { ROUTES, pagePath } from "@/lib/routes";
+import { pagePath, routesOf } from "@/lib/routes";
 
 import { toHomeFieldGuide, toHomeGuideTeam, toHomeMeals, toHomeRouteMap } from "./homeTrekExtras";
 import { topPlaceOf } from "./topPlace";
 import type { HomeFact, HomeSectionKey, HomeTrek, HomeTrekCard } from "./types";
+import { ROW_WORDS } from "./words/rowWords";
 
-const DIFFICULTY: Record<WebTrekRow["difficulty"], string> = { easy: "Leicht", moderate: "Mittel", challenging: "Anspruchsvoll", strenuous: "Sehr anspruchsvoll" };
+/** A trek's difficulty in `language` ("Anspruchsvoll", "Challenging"). */
+export const difficultyLabel = (difficulty: WebTrekRow["difficulty"], language: SiteLanguage) => ROW_WORDS[language].difficulty[difficulty];
 
 const MONTH_RATINGS: readonly string[] = ["best", "possible", "avoid"];
 
@@ -27,20 +30,26 @@ const toMonthRatings = (ratings: readonly string[] | null) => {
   return known.length === 12 ? known : null;
 };
 
-export const toTrekCard = (row: WebTrekRow, photosBaseUrl: string, homeSlug: string | null): HomeTrekCard => ({
+/**
+ * A trek's card on a page in `language` (its words; the trek's own text is in `row.locale`, the language it links to;
+ * the main trek's address is that language's home page).
+ */
+export const toTrekCard = (row: WebTrekRow, photosBaseUrl: string, homeSlug: string | null, language: SiteLanguage): HomeTrekCard => ({
   slug: row.slug,
+  mainSlug: row.main_slug,
+  language: row.locale,
   name: row.name,
   summary: row.summary.trim(),
   region: row.region_name,
   days: row.days,
-  difficulty: DIFFICULTY[row.difficulty],
+  difficulty: difficultyLabel(row.difficulty, language),
   maxAltitudeM: row.max_altitude_m,
   season: row.season_label.trim(),
   priceFrom: row.price_from,
   currency: toSiteCurrency(row.currency),
   image: coverImage(row, photosBaseUrl, row.name),
   hasPage: row.has_page,
-  href: row.slug === homeSlug ? ROUTES.home : pagePath(row.slug),
+  href: row.main_slug === homeSlug ? routesOf(row.locale).home : pagePath(row.slug, row.locale),
 });
 
 /** The cover first, then the gallery in the admin's order. */
@@ -54,18 +63,19 @@ const toPhotos = (summary: WebTrekRow, rows: readonly WebTrekPhotoRow[], photosB
 };
 
 /** Only the facts the admin filled in. */
-const toFacts = (summary: WebTrekRow, page: WebTrekPageRow): HomeFact[] => {
+const toFacts = (summary: WebTrekRow, page: WebTrekPageRow, language: SiteLanguage): HomeFact[] => {
+  const { facts: labels, distance } = ROW_WORDS[language];
   const facts: { icon: HomeFact["icon"]; label: string; value: string | null | undefined }[] = [
-    { icon: "calendar", label: "Dauer", value: summary.days ? formatDays(summary.days) : "" },
-    { icon: "trend", label: "Schwierigkeit", value: DIFFICULTY[summary.difficulty] },
-    { icon: "mountain", label: "Höchster Punkt", value: summary.max_altitude_m ? formatAltitude(summary.max_altitude_m) : "" },
-    { icon: "route", label: "Start/Ziel", value: page.start_finish },
-    { icon: "trend", label: "Strecke", value: page.distance_km ? `${page.distance_km} km` : "" },
-    { icon: "clock", label: "Gehzeit pro Tag", value: page.daily_walking },
-    { icon: "bed", label: "Unterkunft", value: page.accommodation },
-    { icon: "map", label: "Transport", value: page.transport },
-    { icon: "users", label: "Betreuungsschlüssel", value: page.guide_ratio },
-    { icon: "sun", label: "Beste Reisezeit", value: summary.season_label },
+    { icon: "calendar", label: labels.duration, value: summary.days ? formatDays(summary.days, language) : "" },
+    { icon: "trend", label: labels.difficulty, value: difficultyLabel(summary.difficulty, language) },
+    { icon: "mountain", label: labels.highestPoint, value: summary.max_altitude_m ? formatAltitude(summary.max_altitude_m, language) : "" },
+    { icon: "route", label: labels.startFinish, value: page.start_finish },
+    { icon: "trend", label: labels.distance, value: page.distance_km ? distance(page.distance_km) : "" },
+    { icon: "clock", label: labels.walking, value: page.daily_walking },
+    { icon: "bed", label: labels.stay, value: page.accommodation },
+    { icon: "map", label: labels.transport, value: page.transport },
+    { icon: "users", label: labels.guideRatio, value: page.guide_ratio },
+    { icon: "sun", label: labels.bestSeason, value: summary.season_label },
   ];
   return facts.flatMap(({ icon, label, value }) => (value?.trim() ? [{ icon, label, value: value.trim() }] : []));
 };
@@ -98,8 +108,9 @@ const toSections = (page: WebTrekPageRow, trek: Omit<HomeTrek, "sections">): Hom
 
 export type HomeTrekSource = { summary: WebTrekRow; page: WebTrekPageRow; photos: readonly WebTrekPhotoRow[]; guides: readonly WebTrekGuideRow[] };
 
-/** A trek from its database rows. Blank texts fall back to this design's words, or their section is left out. */
-export const toHomeTrek = ({ summary, page, photos, guides }: HomeTrekSource, photosBaseUrl: string, trekFilesBaseUrl: string): HomeTrek => {
+/** A trek from its database rows, for a page in `language`. Blank texts fall back to this design's words, or their section is left out. */
+export const toHomeTrek = ({ summary, page, photos, guides }: HomeTrekSource, photosBaseUrl: string, trekFilesBaseUrl: string, language: SiteLanguage): HomeTrek => {
+  const words = ROW_WORDS[language].headings;
   const shortName = firstText(page.short_name) ?? summary.name;
   const ratings = toMonthRatings(page.region_month_ratings);
   const days = readDays(page.days).map((day, index) => ({
@@ -124,25 +135,25 @@ export const toHomeTrek = ({ summary, page, photos, guides }: HomeTrekSource, ph
     name: summary.name,
     shortName,
     days: summary.days ?? days.length,
-    difficulty: DIFFICULTY[summary.difficulty],
+    difficulty: difficultyLabel(summary.difficulty, language),
     place: firstText(page.protected_area, summary.region_name) ?? "",
     photos: toPhotos(summary, photos, photosBaseUrl),
-    facts: toFacts(summary, page),
+    facts: toFacts(summary, page, language),
     pdfMapUrl,
-    intro: { heading: firstText(page.intro_heading, page.overview_heading) ?? `${shortName} im Überblick`, body: toRichTextDoc(page.introduction) },
-    highlights: { heading: firstText(page.highlights_heading) ?? "Was Ihnen in Erinnerung bleibt", points: readPoints(page.highlights) },
-    suitability: { heading: firstText(page.suitability_heading) ?? `Ist der ${shortName} das Richtige für Sie?`, intro: page.suitability_intro.trim(), points: readPoints(page.suitability_points) },
-    itinerary: { heading: `${days.length}-Tage-${firstText(page.itinerary_heading) ?? "Reiseverlauf Tag für Tag"}`, intro: toRichTextDoc(page.itinerary_intro), days, showsCustomization: !page.hidden_shared_sections.includes("customization") },
-    pricing: { heading: firstText(page.pricing_heading) ?? "Preise für Ihre Gruppe", intro: page.pricing_intro.trim(), prices },
-    guides: { heading: firstText(page.guides_heading) ?? "Lernen Sie Ihren Guide kennen", intro: page.guides_intro.trim(), team: toHomeGuideTeam(guides, summary.region_name, photosBaseUrl) },
-    inclusions: { heading: firstText(page.inclusions_heading) ?? "Im Preis enthalten", included: readPoints(page.included), excluded: readPoints(page.excluded) },
+    intro: { heading: firstText(page.intro_heading, page.overview_heading) ?? words.intro(shortName), body: toRichTextDoc(page.introduction) },
+    highlights: { heading: firstText(page.highlights_heading) ?? words.highlights, points: readPoints(page.highlights) },
+    suitability: { heading: firstText(page.suitability_heading) ?? words.suitability(shortName), intro: page.suitability_intro.trim(), points: readPoints(page.suitability_points) },
+    itinerary: { heading: words.itinerary(days.length, firstText(page.itinerary_heading) ?? words.itineraryDefault), intro: toRichTextDoc(page.itinerary_intro), days, showsCustomization: !page.hidden_shared_sections.includes("customization") },
+    pricing: { heading: firstText(page.pricing_heading) ?? words.pricing, intro: page.pricing_intro.trim(), prices },
+    guides: { heading: firstText(page.guides_heading) ?? words.guides, intro: page.guides_intro.trim(), team: toHomeGuideTeam(guides, summary.region_name, photosBaseUrl, language) },
+    inclusions: { heading: firstText(page.inclusions_heading) ?? words.inclusions, included: readPoints(page.included), excluded: readPoints(page.excluded) },
     meals: page.hidden_shared_sections.includes("meals") ? null : toHomeMeals(page),
-    routeMap: toHomeRouteMap(page, { pdfUrl: pdfMapUrl, gpxUrl }, shortName),
-    months: ratings && { heading: `Beste Reisemonate für den ${shortName}`, line: toRichTextDoc(page.months_line), ratings },
-    packing: { heading: firstText(page.packing_heading) ?? "Packliste", line: toRichTextDoc(page.packing_line), groups: readPackingGroups(page.packing_groups).map(({ title, items }) => ({ title, items })) },
-    fieldGuide: toHomeFieldGuide(page, summary.name, photosBaseUrl),
+    routeMap: toHomeRouteMap(page, { pdfUrl: pdfMapUrl, gpxUrl }, shortName, language),
+    months: ratings && { heading: words.months(shortName), line: toRichTextDoc(page.months_line), ratings },
+    packing: { heading: firstText(page.packing_heading) ?? words.packing, line: toRichTextDoc(page.packing_line), groups: readPackingGroups(page.packing_groups).map(({ title, items }) => ({ title, items })) },
+    fieldGuide: toHomeFieldGuide(page, summary.name, photosBaseUrl, language),
     faq: {
-      heading: firstText(page.faq_heading) ?? `Fragen zum ${shortName}`,
+      heading: firstText(page.faq_heading) ?? words.faq(shortName),
       items: readFaqGroups(page.faqs).flatMap((group) => group.items.map(({ question, body, answer }) => ({ question, body, answer }))),
     },
   };

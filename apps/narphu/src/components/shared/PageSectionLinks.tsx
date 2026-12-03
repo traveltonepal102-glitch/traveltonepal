@@ -3,6 +3,9 @@
 import { useEffect, useRef } from "react";
 
 import { useActiveSection } from "@/hooks/useActiveSection";
+import { useWords } from "@/lib/i18n/useWords";
+
+import { SHARED_COMPONENT_WORDS } from "./sharedWords";
 
 type PageSectionLinksProps = { links: readonly { id: string; label: string }[] };
 
@@ -10,6 +13,7 @@ type PageSectionLinksProps = { links: readonly { id: string; label: string }[] }
 export const PageSectionLinks = ({ links }: PageSectionLinksProps) => {
   const { active, jumpTo } = useActiveSection(links.map((link) => link.id));
   const nav = useRef<HTMLElement>(null);
+  const words = useWords(SHARED_COMPONENT_WORDS);
 
   // On a phone the list scrolls sideways: keep the marked link in view, without moving the page.
   useEffect(() => {
@@ -19,7 +23,7 @@ export const PageSectionLinks = ({ links }: PageSectionLinksProps) => {
   }, [active]);
 
   return (
-    <nav ref={nav} aria-label="On this page" className="relative min-w-0 scroll-smooth overflow-x-auto [scrollbar-width:none] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden">
+    <nav ref={nav} aria-label={words.onThisPage} className="relative min-w-0 scroll-smooth overflow-x-auto [scrollbar-width:none] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden">
       <ul className="flex gap-1 py-3.5 text-[15px] whitespace-nowrap">
         {links.map((link) => {
           const isActive = link.id === active;

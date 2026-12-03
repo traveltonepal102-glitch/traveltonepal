@@ -3,7 +3,8 @@ import type { PageDates } from "@ttn/site-data/pageDates";
 import { SHARE_IMAGE_SIZE } from "@ttn/ui/lib/photos";
 import type { Metadata } from "next";
 
-import { SITE_LANGUAGE, SITE_NAME } from "./site";
+import { MAIN_LANGUAGE } from "./languages";
+import { SITE_NAME } from "./site";
 
 type PageMetadataInput = {
   path: string;
@@ -35,7 +36,8 @@ export const pageMetadata = ({ path, title, description, shareImageBase, dates, 
     openGraph: {
       ...(dates ? { type: "article" as const, publishedTime: dates.published, modifiedTime: dates.modified } : { type: "website" as const }),
       siteName: SITE_NAME,
-      locale: OG_LOCALES[SITE_LANGUAGE],
+      // The main language's; withLanguageVersions sets the page's own and the others as og:locale:alternate.
+      locale: OG_LOCALES[MAIN_LANGUAGE],
       url: path,
       title,
       description,

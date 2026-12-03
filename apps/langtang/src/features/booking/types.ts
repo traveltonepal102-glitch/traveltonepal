@@ -1,3 +1,4 @@
+import type { SiteCurrency } from "@ttn/config/siteLanguage";
 import type { SiteImageSource } from "@ttn/site-data/images";
 import type { MonthRating } from "@ttn/ui/lib/bestMonths";
 
@@ -15,6 +16,8 @@ export type BookingTrek = {
   image?: SiteImageSource;
   /** Smallest group first; empty when the trek editor has no prices (the page then asks for a price). */
   prices: BookingPrice[];
+  /** The currency of its prices and porter price (the page's language's once typed in it). */
+  currency: SiteCurrency;
   /** Jan–Dec from the trek's regions, or empty. */
   ratings: MonthRating[];
   /** The porter's price for the whole trek from "Not included", and that line's words; null when the trek names none. */

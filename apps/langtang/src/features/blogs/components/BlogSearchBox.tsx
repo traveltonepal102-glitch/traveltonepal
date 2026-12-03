@@ -3,7 +3,10 @@
 import { useEffect, useRef } from "react";
 
 import { TrailIcon } from "@/components/ui/TrailIcon";
-import { ROUTES } from "@/lib/routes";
+import { useLanguage } from "@/lib/i18n/useLanguage";
+import { routesOf } from "@/lib/routes";
+
+import { BLOGS_WORDS } from "../blogsWords";
 
 type BlogSearchBoxProps = { value: string; onSearch?: (q: string) => void };
 
@@ -14,6 +17,8 @@ type BlogSearchBoxProps = { value: string; onSearch?: (q: string) => void };
  */
 export const BlogSearchBox = ({ value, onSearch }: BlogSearchBoxProps) => {
   const input = useRef<HTMLInputElement>(null);
+  const language = useLanguage();
+  const words = BLOGS_WORDS[language];
 
   // The field isn't controlled, so a fast typist never loses a letter while the address catches up; Back and
   // "Show all guides" still update it.
@@ -24,8 +29,8 @@ export const BlogSearchBox = ({ value, onSearch }: BlogSearchBoxProps) => {
   return (
     <form
       role="search"
-      aria-label="Search the travel guides"
-      action={ROUTES.blogs}
+      aria-label={words.searchLabel}
+      action={routesOf(language).blogs}
       onSubmit={(event) => {
         if (!onSearch) return;
         event.preventDefault();
@@ -36,7 +41,7 @@ export const BlogSearchBox = ({ value, onSearch }: BlogSearchBoxProps) => {
     >
       <label htmlFor="blog-search" className="flex min-w-0 flex-1 items-center gap-2.5 pl-3.5">
         <TrailIcon name="search" size={20} className="flex-none text-muted" />
-        <span className="sr-only">Search the travel guides</span>
+        <span className="sr-only">{words.searchLabel}</span>
         <input
           ref={input}
           id="blog-search"
@@ -44,7 +49,7 @@ export const BlogSearchBox = ({ value, onSearch }: BlogSearchBoxProps) => {
           name="q"
           maxLength={100}
           defaultValue={value}
-          placeholder="Search: permits, packing, altitude…"
+          placeholder={words.searchPlaceholder}
           autoComplete="off"
           onChange={(event) => onSearch?.(event.target.value)}
           className="min-h-11 min-w-0 flex-1 border-0 bg-transparent text-base text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
@@ -53,7 +58,7 @@ export const BlogSearchBox = ({ value, onSearch }: BlogSearchBoxProps) => {
       {value && (
         <button
           type="button"
-          aria-label="Clear the search"
+          aria-label={words.clearSearch}
           onClick={() => {
             if (input.current) input.current.value = "";
             onSearch?.("");
@@ -65,7 +70,7 @@ export const BlogSearchBox = ({ value, onSearch }: BlogSearchBoxProps) => {
         </button>
       )}
       <button type="submit" className="min-h-11 flex-none cursor-pointer rounded-full border-0 bg-night px-5 font-[inherit] font-bold text-snow hover:bg-night-raised">
-        Search
+        {words.search}
       </button>
     </form>
   );

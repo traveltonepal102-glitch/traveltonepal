@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { toHomeGuideTeam } from "./homeTrekExtras";
 import { toHomeTrek, toTrekCard } from "./homeTrekRows";
+import { trekFacts } from "./trekFacts";
 
 const EMPTY_DOC = { type: "doc", content: [{ type: "paragraph" }] };
 
@@ -10,6 +11,8 @@ const doc = (text: string) => ({ type: "doc", content: [{ type: "paragraph", con
 
 const summary = {
   slug: "manaslu-circuit-trek",
+  main_slug: "manaslu-circuit-trek",
+  locale: "en",
   name: "Manaslu Circuit Trek",
   summary: "",
   region_name: "Manaslu",
@@ -75,7 +78,8 @@ const page = {
   guide_ratio: "",
 } as unknown as WebTrekPageRow;
 
-const trek = (overrides: Partial<WebTrekPageRow> = {}, guides: readonly WebTrekGuideRow[] = []) => toHomeTrek({ summary, page: { ...page, ...overrides }, photos: [], guides }, "https://photos", "https://files");
+const trek = (overrides: Partial<WebTrekPageRow> = {}, guides: readonly WebTrekGuideRow[] = [], language: "en" | "de" = "en") =>
+  toHomeTrek({ summary, page: { ...page, ...overrides }, photos: [], guides }, "https://photos", "https://files", language);
 
 describe("the home page's main trek", () => {
   it("keeps the trek editor's order, only for sections this design has and that have content", () => {
@@ -118,8 +122,13 @@ describe("the home page's main trek", () => {
     expect(result.guides.team[0]).toMatchObject({ badge: "Manaslu local", certBadge: "Licensed", experience: "12+ years guiding", home: "Manaslu" });
   });
 
+  it("words a guide's badge and years in German on a German page", () => {
+    const guide = { id: "a", name: "A", role: "Guide", position: 1, badge: "local", home_village: "", home_district: "", quote: "", languages: [], other_certificates: [], years_guiding: 9 } as unknown as WebTrekGuideRow;
+    expect(toHomeGuideTeam([guide], "Annapurna-Region", "https://photos", "de")[0]).toMatchObject({ badge: "Aus der Region Annapurna", experience: "9+ Jahre als Guide" });
+  });
+
   it("leaves the word region out of the local badge", () => {
-    expect(toHomeGuideTeam([{ id: "a", name: "A", role: "Guide", position: 1, badge: "local", home_village: "", home_district: "", quote: "", languages: [], other_certificates: [] } as unknown as WebTrekGuideRow], "Manaslu Region", "https://photos")[0]?.badge).toBe("Manaslu local");
+    expect(toHomeGuideTeam([{ id: "a", name: "A", role: "Guide", position: 1, badge: "local", home_village: "", home_district: "", quote: "", languages: [], other_certificates: [] } as unknown as WebTrekGuideRow], "Manaslu Region", "https://photos", "en")[0]?.badge).toBe("Manaslu local");
   });
 
   it("builds the route map from a My Maps id, else the place, and leaves it out with neither", () => {
@@ -162,6 +171,26 @@ describe("the home page's main trek", () => {
     expect(trek().intro.heading).toBe("Trip overview");
     expect(trek({ intro_heading: "Introduction" }).intro.heading).toBe("Introduction");
     expect(trek().months?.heading).toBe("Dates and availability");
+  });
+
+  it("writes the facts and the design's headings in German on a German page", () => {
+    const german = (overrides: Partial<WebTrekPageRow> = {}) => trek(overrides, [], "de");
+    expect(german({ grade: 4, distance_km: 52.5 }).facts.map((fact) => [fact.label, fact.value])).toEqual([
+      ["Dauer", "13 Tage"],
+      ["Schwierigkeit", "Anspruchsvoll · Grad 4 von 5"],
+      ["Maximale Höhe", "5.106 m"],
+      ["Start und Ziel", "Kathmandu"],
+      ["Unterkunft", "Teahouses"],
+      ["Strecke", "52,5 km"],
+      ["Schutzgebiet", "Manaslu Conservation Area"],
+    ]);
+    const result = german({ map_place: "Pokhara" });
+    expect(result.intro.heading).toBe("Reiseüberblick");
+    expect(result.months?.heading).toBe("Termine und Verfügbarkeit");
+    expect(result.itinerary.heading).toBe("2-Tage-Reiseverlauf Tag für Tag");
+    expect(result.faq.heading).toBe("Fragen zum Manaslu Circuit");
+    expect(result.routeMap?.heading).toBe("Routenkarte Manaslu Circuit");
+    expect(result.fieldGuide.heading).toBe("Manaslu Circuit Trek: beste Reisezeit, Versorgung und Sicherheit");
   });
 
   it("numbers the days and drops a question without an answer", () => {
@@ -238,8 +267,20 @@ describe("the home page's main trek", () => {
 
 describe("a trek's card", () => {
   it("keeps the card's badge, trimmed, and links the main trek to the home page", () => {
-    const card = toTrekCard({ ...summary, card_badge: " Most popular " } as WebTrekRow, "https://photos", "manaslu-circuit-trek");
+    const card = toTrekCard({ ...summary, card_badge: " Most popular " } as WebTrekRow, "https://photos", "manaslu-circuit-trek", "en");
     expect(card.badge).toBe("Most popular");
     expect(card.href).toBe("/");
+  });
+
+  it("links a German trek to its German address, and the main trek to the German home page", () => {
+    const german = { ...summary, slug: "manaslu-runde", locale: "de", card_badge: "" } as unknown as WebTrekRow;
+    expect(toTrekCard(german, "https://photos", "other-trek", "de")).toMatchObject({ href: "/de/manaslu-runde", mainSlug: "manaslu-circuit-trek", language: "de", currency: "USD" });
+    expect(toTrekCard(german, "https://photos", "manaslu-circuit-trek", "de").href).toBe("/de");
+  });
+
+  it("sums up a trek in the page's language", () => {
+    const row = { ...summary, card_badge: "" } as WebTrekRow;
+    expect(trekFacts(toTrekCard(row, "https://photos", null, "en"), "en")).toBe("13 days · Challenging · from $1,500");
+    expect(trekFacts(toTrekCard(row, "https://photos", null, "de"), "de")).toBe("13 Tage · Anspruchsvoll · ab 1.500 $");
   });
 });

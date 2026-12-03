@@ -1,13 +1,16 @@
 import type { AboutHonest } from "@ttn/site-data/aboutRows";
 
 import { SectionHeading } from "@/components/shared/SectionHeading";
+import { localWords } from "@/lib/i18n/localWords";
 
+import { ABOUT_WORDS } from "../aboutWords";
 import { ABOUT_SECTIONS } from "../sections";
 import { BeliefQuote } from "./BeliefQuote";
 
 /** "We're honest": the text, real advice we have given with who it was for, and when we speak up. */
-export const HonestSection = ({ honest }: { honest: AboutHonest }) => {
+export const HonestSection = async ({ honest }: { honest: AboutHonest }) => {
   if (!honest.heading) return null;
+  const words = await localWords(ABOUT_WORDS);
 
   return (
     <section id={ABOUT_SECTIONS.honest} aria-labelledby="honest-h" className="wrap flex flex-col gap-10 py-14 md:py-18">
@@ -27,7 +30,7 @@ export const HonestSection = ({ honest }: { honest: AboutHonest }) => {
             {honest.advice.map((advice) => (
               <li key={advice.quote}>
                 <figure className="flex h-full flex-col gap-2 rounded-2xl border border-solid border-line bg-snow p-6 shadow-card">
-                  <blockquote className="leading-6.5 font-semibold text-ink">„{advice.quote}“</blockquote>
+                  <blockquote className="leading-6.5 font-semibold text-ink">{words.quote(advice.quote)}</blockquote>
                   {advice.who && <figcaption className="mt-auto text-sm leading-5 text-muted">{advice.who}</figcaption>}
                 </figure>
               </li>

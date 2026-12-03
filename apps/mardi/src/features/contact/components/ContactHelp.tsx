@@ -5,7 +5,10 @@ import type { ReactNode } from "react";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
+import { localWords } from "@/lib/i18n/localWords";
 import { SITE_NAME } from "@/lib/site";
+
+import { CONTACT_WORDS } from "../contactWords";
 
 type WayProps = { href: string; isNewTab?: boolean; icon: ReactNode; title: string; note: string; className?: string };
 
@@ -24,16 +27,17 @@ const Way = ({ href, isNewTab, icon, title, note, className = "" }: WayProps) =>
 export const ContactHelp = async ({ replyTimes }: { replyTimes: ContactContent["replyTimes"] }) => {
   const { phoneDisplay, email } = await getSiteSettings();
   if (!phoneDisplay && !email) return null;
+  const words = (await localWords(CONTACT_WORDS)).help;
 
   return (
     <div className="card px-5 py-4.5">
-      <p className="eyebrow">Instant help</p>
+      <p className="eyebrow">{words.eyebrow}</p>
       {phoneDisplay && (
         <Way
-          href={getWhatsAppUrl("Hello! I'd like to ask about a trek.")}
+          href={getWhatsAppUrl(words.whatsAppMessage)}
           isNewTab
           className="mt-3"
-          title="WhatsApp"
+          title={words.whatsApp}
           note={replyTimes.whatsApp}
           icon={
             <span aria-hidden="true" className="flex size-11 flex-none items-center justify-center rounded-full bg-wa text-snow">
@@ -44,9 +48,9 @@ export const ContactHelp = async ({ replyTimes }: { replyTimes: ContactContent["
       )}
       {email && (
         <Way
-          href={getEmailUrl({ subject: `Question for ${SITE_NAME}` })}
+          href={getEmailUrl({ subject: words.emailSubject(SITE_NAME) })}
           className={phoneDisplay ? "mt-3 border-0 border-t border-solid border-rule-soft pt-3" : "mt-3"}
-          title="Email"
+          title={words.email}
           note={replyTimes.email}
           icon={
             <span aria-hidden="true" className="icon-box size-11 rounded-full">

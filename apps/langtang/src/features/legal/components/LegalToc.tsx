@@ -5,12 +5,18 @@ import { useActiveSection } from "@/hooks/useActiveSection";
 import type { LegalSection } from "../types";
 
 /** "On this page" (design: Legal, the sticky list): the numbered sections, the one being read marked as the page scrolls. */
-export const LegalToc = ({ sections }: { sections: readonly Pick<LegalSection, "id" | "heading">[] }) => {
+type LegalTocProps = {
+  sections: readonly Pick<LegalSection, "id" | "heading">[];
+  /** "On this page", in the page's language. */
+  label: string;
+};
+
+export const LegalToc = ({ sections, label }: LegalTocProps) => {
   const { active, jumpTo } = useActiveSection(sections.map((section) => section.id));
   return (
     <nav aria-labelledby="legal-toc-h" className="flex flex-col gap-0.5 rounded-lg border border-solid border-line bg-snow p-5">
       <span id="legal-toc-h" className="eyebrow pb-2 text-muted!">
-        On this page
+        {label}
       </span>
       <ol className="m-0 flex list-none flex-col p-0">
         {sections.map((section, index) => {

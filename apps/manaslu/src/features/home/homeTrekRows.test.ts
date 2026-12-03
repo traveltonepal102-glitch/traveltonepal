@@ -2,7 +2,8 @@ import type { WebTrekGuideRow, WebTrekPageRow, WebTrekRow } from "@ttn/site-data
 import { describe, expect, it } from "vitest";
 
 import { toHomeGuideTeam } from "./homeTrekExtras";
-import { toHomeTrek } from "./homeTrekRows";
+import { toHomeTrek, toTrekCard } from "./homeTrekRows";
+import { trekFacts } from "./trekFacts";
 
 const EMPTY_DOC = { type: "doc", content: [{ type: "paragraph" }] };
 
@@ -75,7 +76,7 @@ const page = {
   guide_ratio: "",
 } as unknown as WebTrekPageRow;
 
-const trek = (overrides: Partial<WebTrekPageRow> = {}, guides: readonly WebTrekGuideRow[] = []) => toHomeTrek({ summary, page: { ...page, ...overrides }, photos: [], guides }, "https://photos", "https://files");
+const trek = (overrides: Partial<WebTrekPageRow> = {}, guides: readonly WebTrekGuideRow[] = []) => toHomeTrek({ summary, page: { ...page, ...overrides }, photos: [], guides }, "https://photos", "https://files", "en");
 
 describe("the home page's main trek", () => {
   it("keeps the trek editor's order, only for sections this design has and that have content", () => {
@@ -115,7 +116,7 @@ describe("the home page's main trek", () => {
   });
 
   it("leaves the word region out of the local badge", () => {
-    expect(toHomeGuideTeam([{ id: "a", name: "A", role: "Guide", position: 1, badge: "local", home_village: "", home_district: "", quote: "", languages: [], other_certificates: [] } as unknown as WebTrekGuideRow], "Manaslu Region", "https://photos")[0]?.badge).toBe("Manaslu local");
+    expect(toHomeGuideTeam([{ id: "a", name: "A", role: "Guide", position: 1, badge: "local", home_village: "", home_district: "", quote: "", languages: [], other_certificates: [] } as unknown as WebTrekGuideRow], "Manaslu Region", "https://photos", "en")[0]?.badge).toBe("Manaslu local");
   });
 
   it("builds the route map from a My Maps id, else the place, and leaves it out with neither", () => {
@@ -172,5 +173,39 @@ describe("the home page's main trek", () => {
   it("has best months only with all twelve ratings", () => {
     expect(trek().months?.ratings).toHaveLength(12);
     expect(trek({ region_month_ratings: ["best"] }).months).toBeNull();
+  });
+});
+
+describe("the main trek on a German page", () => {
+  const german = (overrides: Partial<WebTrekPageRow> = {}, guides: readonly WebTrekGuideRow[] = []) => toHomeTrek({ summary, page: { ...page, ...overrides }, photos: [], guides }, "https://photos", "https://files", "de");
+
+  it("writes the facts and the headings left blank in German", () => {
+    const result = german({ distance_km: 177.5 });
+    expect(result.facts.map((fact) => [fact.label, fact.value])).toEqual(expect.arrayContaining([["Dauer", "13 Tage"], ["Höchster Punkt", "5.106 m"], ["Gesamtstrecke", "177,5 km"]]));
+    expect(result.faq.heading).toBe("Fragen zum Manaslu Circuit");
+    expect(result.itinerary.heading).toBe("2-Tage-Reiseverlauf Tag für Tag");
+    expect(german({ my_maps_id: "12OcfrtJkhJ8Z3YFw" }).routeMap?.heading).toBe("Routenkarte Manaslu Circuit");
+  });
+
+  it("writes the guides' badges in German, without the word region", () => {
+    const guide = { id: "a", name: "A", role: "Guide", position: 1, badge: "local", home_village: "", home_district: "", quote: "", languages: [], other_certificates: [], years_guiding: 8 } as unknown as WebTrekGuideRow;
+    expect(toHomeGuideTeam([guide], "Manaslu-Region", "https://photos", "de")[0]).toMatchObject({ badge: "Aus der Region Manaslu", experience: "8+ Jahre als Guide" });
+  });
+});
+
+describe("a trek card on a page in another language", () => {
+  const german = { ...summary, locale: "de", slug: "manaslu-runde", main_slug: "manaslu-circuit-trek", currency: "EUR", price_from: 1400 } as unknown as WebTrekRow;
+
+  it("links to the trek in its own language, by its main slug for references", () => {
+    expect(toTrekCard(german, "https://photos", null, "de")).toMatchObject({ href: "/de/manaslu-runde", mainSlug: "manaslu-circuit-trek", language: "de", currency: "EUR" });
+    expect(toTrekCard(german, "https://photos", "manaslu-circuit-trek", "de").href).toBe("/de");
+    expect(toTrekCard({ ...summary, locale: "en", main_slug: "manaslu-circuit-trek" } as unknown as WebTrekRow, "https://photos", null, "de")).toMatchObject({ href: "/manaslu-circuit-trek", language: "en" });
+  });
+
+  it("writes its numbers and price in the page's language and the trek's currency", () => {
+    const card = toTrekCard(german, "https://photos", null, "de");
+    expect(card.difficulty).toBe("Anspruchsvoll");
+    expect(trekFacts(card, "de")).toBe("13 Tage · Anspruchsvoll · ab 1.400 €");
+    expect(trekFacts(toTrekCard({ ...summary, locale: "en" } as unknown as WebTrekRow, "https://photos", null, "en"))).toBe("13 days · Challenging · from $1,500");
   });
 });

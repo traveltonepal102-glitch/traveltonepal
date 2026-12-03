@@ -1,10 +1,14 @@
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { localWords } from "@/lib/i18n/localWords";
 
 import type { HomeTrek, HomeTrekGuide } from "../types";
+import { SECTION_WORDS } from "../words/sectionWords";
 
-const GuideCard = ({ guide }: { guide: HomeTrekGuide }) => (
+type GuideWords = (typeof SECTION_WORDS)["en"]["guides"];
+
+const GuideCard = ({ guide, words }: { guide: HomeTrekGuide; words: GuideWords }) => (
   <article className="flex flex-col overflow-hidden rounded-[14px] border border-solid border-line bg-snow shadow-card">
     <div className="relative flex aspect-4/3 items-center justify-center bg-forest-tint text-forest/40">
       {guide.photo ? <SiteImage image={guide.photo} sizes="(min-width: 768px) 360px, 100vw" className="object-cover" /> : <TrailIcon name="users" size={64} />}
@@ -20,12 +24,12 @@ const GuideCard = ({ guide }: { guide: HomeTrekGuide }) => (
       {guide.quote && <blockquote className="rounded-[10px] bg-stone px-3.5 py-2.5 text-[15px] leading-5.5 italic">“{guide.quote}”</blockquote>}
       <dl className="mt-auto flex flex-col gap-1 border-t border-solid border-line pt-2.5 text-sm leading-5">
         <div>
-          <dt className="inline font-semibold text-ink">Certificates: </dt>
+          <dt className="inline font-semibold text-ink">{words.certificates}</dt>
           <dd className="inline">{guide.certifications}</dd>
         </div>
         {guide.languages.length > 0 && (
           <div>
-            <dt className="inline font-semibold text-ink">Languages: </dt>
+            <dt className="inline font-semibold text-ink">{words.languages}</dt>
             <dd className="inline">{guide.languages.join(", ")}</dd>
           </div>
         )}
@@ -35,15 +39,18 @@ const GuideCard = ({ guide }: { guide: HomeTrekGuide }) => (
 );
 
 /** The guides who lead this trek. */
-export const TrekGuides = ({ guides }: { guides: HomeTrek["guides"] }) => (
-  <section aria-labelledby="guides-team-h" id="guides" className="flex flex-col gap-5">
-    <SectionHeading id="guides-team-h" eyebrow="Your local team" title={guides.heading}>
-      {guides.intro && <p>{guides.intro}</p>}
-    </SectionHeading>
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 max-sm:grid-cols-1">
-      {guides.team.map((guide) => (
-        <GuideCard key={guide.id} guide={guide} />
-      ))}
-    </div>
-  </section>
-);
+export const TrekGuides = async ({ guides }: { guides: HomeTrek["guides"] }) => {
+  const words = (await localWords(SECTION_WORDS)).guides;
+  return (
+    <section aria-labelledby="guides-team-h" id="guides" className="flex flex-col gap-5">
+      <SectionHeading id="guides-team-h" eyebrow={words.eyebrow} title={guides.heading}>
+        {guides.intro && <p>{guides.intro}</p>}
+      </SectionHeading>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 max-sm:grid-cols-1">
+        {guides.team.map((guide) => (
+          <GuideCard key={guide.id} guide={guide} words={words} />
+        ))}
+      </div>
+    </section>
+  );
+};

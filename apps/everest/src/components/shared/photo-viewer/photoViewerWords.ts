@@ -1,0 +1,27 @@
+import { defineWords } from "@/lib/i18n/words";
+
+/** The photo viewer's labels. The German words address no one. */
+export const PHOTO_VIEWER_WORDS = defineWords({
+  de: {
+    photoOf: (number: number, count: number, alt: string) => `Foto ${number} von ${count}: ${alt}`,
+    zoomIn: "Vergrößern",
+    zoomOut: "Verkleinern",
+    close: "Fotos schließen",
+    closeTitle: "Schließen (Esc)",
+    previous: "Vorheriges Foto",
+    next: "Nächstes Foto",
+    showPhoto: (number: number, alt: string) => `Foto ${number} zeigen: ${alt}`,
+    openFullSize: (alt: string) => `Foto in voller Größe öffnen: ${alt}`,
+  },
+  en: {
+    photoOf: (number: number, count: number, alt: string) => `Photo ${number} of ${count}: ${alt}`,
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    close: "Close photos",
+    closeTitle: "Close (Esc)",
+    previous: "Previous photo",
+    next: "Next photo",
+    showPhoto: (number: number, alt: string) => `Show photo ${number}: ${alt}`,
+    openFullSize: (alt: string) => `Open photo full size: ${alt}`,
+  },
+});

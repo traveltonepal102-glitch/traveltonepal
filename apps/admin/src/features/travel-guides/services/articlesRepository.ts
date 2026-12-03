@@ -1,4 +1,5 @@
 import "server-only";
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { z } from "zod";
 
 import { PHOTO_COLUMNS, toPhoto } from "@/features/photos/services/photosRepository";
@@ -9,6 +10,9 @@ import { FACT_ICON_VALUES } from "../constants";
 import type { Article, ArticleFormValues } from "../types";
 import { inOrder, storedMonths, storedSection, toStoredSection } from "./storedSections";
 import { contentLocaleOf, currentContentLocale } from "@/features/sites/lib/contentLocale";
+import { translationFailureOf } from "@/features/sites/lib/translationSaveErrors";
+import type { TranslationSaveFailure } from "@/features/sites/lib/translationSaveErrors";
+import type { TranslationFieldsValues } from "@/features/sites/schemas/translationFieldsSchema";
 
 /** Postgres error codes the save can raise. */
 const UNIQUE_VIOLATION = "23505";
@@ -38,19 +42,25 @@ type ArticleRow = Database["public"]["Tables"]["articles"]["Row"];
 const publishModeOf = (row: Pick<ArticleRow, "status" | "published_on">, today: string) =>
   row.published_on && (row.status !== "published" || row.published_on > today) ? "date" : "now";
 
-/** One travel guide with its English text, or null when there is none with this id. `today`: "YYYY-MM-DD" in Nepal. */
-export const getArticle = async (articleId: string, today: string): Promise<Article | null> => {
-  const [supabase, locale] = await Promise.all([createSupabaseServerClient(), currentContentLocale()]);
+/**
+ * One travel guide with its text in `language` (default: the website's main one), or null when there is none with this
+ * id. In an extra language, text not translated yet comes from the main language, so the editor starts from it.
+ * `today`: "YYYY-MM-DD" in Nepal.
+ */
+export const getArticle = async (articleId: string, today: string, language?: SiteLanguage): Promise<Article | null> => {
+  const [supabase, mainLanguage] = await Promise.all([createSupabaseServerClient(), currentContentLocale()]);
+  const locale = language ?? mainLanguage;
   const { data: row, error } = await supabase
     .from("articles")
     .select(ARTICLE_COLUMNS)
     .eq("id", articleId)
-    .eq("article_translations.locale", locale)
+    .in("article_translations.locale", [...new Set([mainLanguage, locale])])
     .maybeSingle();
   if (error) throw new Error(`Could not load travel guide ${articleId}: ${error.message}`);
   if (!row) return null;
 
-  const [text] = row.article_translations;
+  const inLanguage = <Text extends { locale: string }>(texts: Text[]) => texts.find((item) => item.locale === locale) ?? texts.find((item) => item.locale === mainLanguage);
+  const text = inLanguage(row.article_translations);
   return {
     id: row.id,
     siteId: row.site_id,
@@ -83,7 +93,7 @@ export const getArticle = async (articleId: string, today: string): Promise<Arti
       .map((section) =>
         storedSection(
           { ...section, guideIds: inOrder(section.article_section_guides, "guide_id"), photoIds: inOrder(section.article_section_photos, "photo_id") },
-          section.article_section_translations.find((text) => text.locale === locale)?.content,
+          inLanguage(section.article_section_translations)?.content,
         ),
       ),
     seoKeyword: text?.seo_keyword ?? "",
@@ -101,7 +111,10 @@ export const getArticle = async (articleId: string, today: string): Promise<Arti
 
 export type SaveArticleResult =
   | { ok: true; articleId: string }
-  | { ok: false; reason: ArticleRule | "slug_taken" | "missing_link" | "not_found" | "forbidden" | "failed" };
+  | { ok: false; reason: ArticleRule | "slug_taken" | "missing_link" | "not_found" | "forbidden" | "failed" | TranslationSaveFailure };
+
+/** Saving in an extra language: which one, and its address and "Published" switch. */
+export type ArticleTranslation = { language: SiteLanguage; fields: TranslationFieldsValues };
 
 const ruleOf = (message: string): ArticleRule | undefined => RULES.find((rule) => rule === message);
 
@@ -109,8 +122,9 @@ const ruleOf = (message: string): ArticleRule | undefined => RULES.find((rule) =
  * Adds (articleId null) a travel guide to the website `siteId`, or updates one (it stays on its website), with its
  * English text, regions and related guides (save_article).
  */
-export const saveArticle = async (values: ArticleFormValues, articleId: string | null, siteId: string): Promise<SaveArticleResult> => {
-  const [supabase, locale] = await Promise.all([createSupabaseServerClient(), contentLocaleOf(siteId)]);
+export const saveArticle = async (values: ArticleFormValues, articleId: string | null, siteId: string, translation?: ArticleTranslation): Promise<SaveArticleResult> => {
+  const [supabase, mainLanguage] = await Promise.all([createSupabaseServerClient(), contentLocaleOf(siteId)]);
+  const locale = translation?.language ?? mainLanguage;
   const { data, error } = await supabase.rpc("save_article", {
     p_article_id: articleId,
     p_locale: locale,
@@ -133,6 +147,8 @@ export const saveArticle = async (values: ArticleFormValues, articleId: string |
       show_sidebar: values.showSidebar,
     },
     p_text: {
+      // An extra language's own address and "Published" (save_article ignores them for the main language).
+      ...(translation && { slug: translation.fields.slug, is_published: translation.fields.isPublished }),
       title: values.title,
       intro: values.intro,
       card_text: values.cardText,
@@ -158,6 +174,8 @@ export const saveArticle = async (values: ArticleFormValues, articleId: string |
   });
 
   if (!error) return { ok: true, articleId: data };
+  const translationFailure = translationFailureOf(error);
+  if (translationFailure) return { ok: false, reason: translationFailure };
   const rule = error.code === RULE_BROKEN ? ruleOf(error.message) : undefined;
   if (rule) return { ok: false, reason: rule };
   if (error.code === UNIQUE_VIOLATION) return { ok: false, reason: "slug_taken" };

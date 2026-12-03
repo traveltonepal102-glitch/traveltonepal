@@ -9,6 +9,7 @@ import { aboutReadiness } from "../../lib/pageReadiness";
 import { ABOUT_SECTIONS, aboutSectionErrors } from "../../sections";
 import type { AboutFacts, AboutPageValues, AboutTeamPerson } from "../../types";
 import { PageEditorForm } from "../PageEditorForm";
+import type { PageLanguageProps } from "../PageEditorForm";
 import { PageGoogleCard } from "../PageGoogleCard";
 import { PageTopCard } from "../PageTopCard";
 import { AboutFlexibleCard } from "./AboutFlexibleCard";
@@ -22,7 +23,7 @@ import { AboutSafetyCard } from "./AboutSafetyCard";
 import { AboutStoryCard } from "./AboutStoryCard";
 import { AboutTeamCard } from "./AboutTeamCard";
 
-type AboutPageEditorProps = {
+type AboutPageEditorProps = PageLanguageProps & {
   action: EditorSaveAction;
   values: AboutPageValues;
   photo: Photo | null;
@@ -42,10 +43,12 @@ const FIXED_NOTE =
   "Fixed in the website, not edited here: “Responsible travel”, “Our office in Kathmandu” and the “Ready to plan your trek with us?” box at the end (WhatsApp and email). Address, hours, map and licence numbers come from Site settings.";
 
 /** Pages › About (design: About.dc.html): the About page's sections, top to bottom, then the trek pages' promises. */
-export const AboutPageEditor = ({ action, values, photo, sharePhoto, photoSlots, officeAuthors, team, facts, websiteUrl, websitePath, lastSaved }: AboutPageEditorProps) => {
+export const AboutPageEditor = ({ action, values, photo, sharePhoto, photoSlots, officeAuthors, team, facts, websiteUrl, websitePath, lastSaved, languageTabs, translation }: AboutPageEditorProps) => {
   const slot = (index: number) => photoSlots[index] ?? null;
   return (
     <PageEditorForm
+      languageTabs={languageTabs}
+      translation={translation}
       action={action}
       title="About us"
       lastSaved={lastSaved}

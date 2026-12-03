@@ -6,6 +6,9 @@ import { useState } from "react";
 import { PhotoViewer } from "@/components/shared/photo-viewer/PhotoViewer";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { useWords } from "@/lib/i18n/useWords";
+
+import { GALLERY_WORDS } from "../words/clientWords";
 
 type HomeGalleryProps = {
   main?: SiteImageSource;
@@ -27,10 +30,11 @@ const layoutFor = (thumbs: number) => {
 };
 
 /**
- * The chosen photo large, with up to four of the trek's beside it (a phone shows only the large one), and "Alle Fotos": the same grid as Manaslu Trek's.
- * Each photo opens full size in the viewer, one at a time (as on Travel To Nepal); "Alle Fotos" opens it at the first.
+ * The chosen photo large, with up to four of the trek's beside it (a phone shows only the large one), and "All photos": the same grid as Manaslu Trek's.
+ * Each photo opens full size in the viewer, one at a time (as on Travel To Nepal); "All photos" opens it at the first.
  */
 export const HomeGallery = ({ main, photos, title }: HomeGalleryProps) => {
+  const words = useWords(GALLERY_WORDS);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [first, ...rest] = main ? [main, ...photos.filter((photo) => photo.src !== main.src)] : photos;
   if (!first) return null;
@@ -41,7 +45,7 @@ export const HomeGallery = ({ main, photos, title }: HomeGalleryProps) => {
   return (
     <div className={`relative grid h-70 grid-cols-1 gap-2 overflow-hidden rounded-3xl md:h-112 md:grid-rows-2 ${layoutFor(count)}`}>
       {/* The images keep their own text: Google Images reads it, not the buttons' labels. */}
-      <button type="button" onClick={() => setViewerIndex(0)} aria-label={`Foto in voller Größe öffnen: ${first.alt}`} className={`${TILE} md:row-span-2`}>
+      <button type="button" onClick={() => setViewerIndex(0)} aria-label={words.openPhoto(first.alt)} className={`${TILE} md:row-span-2`}>
         <SiteImage image={first} sizes={count === 0 ? ALONE_SIZES : MAIN_SIZES} isPriority className="object-cover" />
       </button>
       {thumbs.map((photo, index) => (
@@ -49,7 +53,7 @@ export const HomeGallery = ({ main, photos, title }: HomeGalleryProps) => {
           key={photo.src}
           type="button"
           onClick={() => setViewerIndex(index + 1)}
-          aria-label={`Foto in voller Größe öffnen: ${photo.alt}`}
+          aria-label={words.openPhoto(photo.alt)}
           className={`${TILE} hidden md:block ${count === 1 ? "md:row-span-2" : ""}`}
         >
           <SiteImage image={photo} sizes={THUMB_SIZES} className="object-cover" />
@@ -58,7 +62,7 @@ export const HomeGallery = ({ main, photos, title }: HomeGalleryProps) => {
       {all.length > 1 && (
         <button type="button" onClick={() => setViewerIndex(0)} className="absolute right-4 bottom-4 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] border-0 bg-snow px-4 text-[15px] font-semibold text-ink shadow-card">
           <TrailIcon name="grid" />
-          Alle Fotos ({all.length})
+          {words.allPhotos(all.length)}
         </button>
       )}
       <PhotoViewer photos={all} title={title} index={viewerIndex} onIndexChange={setViewerIndex} />

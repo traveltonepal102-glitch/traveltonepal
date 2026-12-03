@@ -2,9 +2,10 @@ import Link from "next/link";
 
 import { quietButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
-import { formatStartDate } from "@/features/home/bookingMessage";
 import { formatUsd } from "@/lib/format";
 
+import { formatBookingDate } from "../bookingDates";
+import { BOOKING_SEND_WORDS } from "../bookingSendWords";
 import type { BookingFlow } from "../hooks/useBookingFlow";
 import { SendRequestLinks } from "./SendRequestLinks";
 
@@ -15,17 +16,14 @@ type RequestReadyProps = { flow: BookingFlow; message: string; subject: string; 
  * happens next, with the links again in case WhatsApp or the email app didn't open.
  */
 export const RequestReady = ({ flow, message, subject, hasWhatsApp, hasEmail, founderName }: RequestReadyProps) => {
-  const { trek, startDate, cost, details } = flow;
-  const firstName = details.name.trim().split(/\s+/)[0];
-  const who = founderName || "We";
+  const { trek, startDate, cost, details, language } = flow;
+  const words = BOOKING_SEND_WORDS[language].ready;
+  const firstName = details.name.trim().split(/\s+/)[0] ?? "";
   const next = [
-    { title: "Send the message", text: "It opened in WhatsApp or your email app, ready to send. Nothing has been sent until you press send there." },
-    { title: `${who} ${founderName ? "confirms" : "confirm"} your date`, text: "On WhatsApp or by email, usually within 24 hours, with your guide and how to pay the deposit." },
-    { title: "You send passport details", text: "For every trekker, so we can get the national park permit." },
-    {
-      title: "Meet us in Kathmandu",
-      text: `The day before you start, ${formatStartDate(startDate)}: meet your guide${cost ? ` and pay the balance of ${formatUsd(cost.balance)}` : ""}.`,
-    },
+    words.send,
+    { title: words.confirm(founderName), text: words.confirmText },
+    words.passports,
+    { title: words.meet, text: words.meetText(formatBookingDate(startDate, language), cost ? formatUsd(cost.balance, language, trek.currency) : "") },
   ];
   return (
     <>
@@ -33,12 +31,10 @@ export const RequestReady = ({ flow, message, subject, hasWhatsApp, hasEmail, fo
         <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-full bg-panda text-ink">
           <TrailIcon name="check" size={32} />
         </span>
-        <h2 className="text-[30px]! leading-tight!">Your request is ready{firstName ? `, ${firstName}` : ""}</h2>
-        <p className="text-muted">
-          Your {trek.name} request opened in a new window. Once you send it, your date is ours to confirm: it is held when you have our written confirmation and your deposit is paid.
-        </p>
+        <h2 className="text-[30px]! leading-tight!">{words.heading(firstName)}</h2>
+        <p className="text-muted">{words.text(trek.name)}</p>
       </div>
-      <h3 className="mt-2 text-[21px]!">What happens next</h3>
+      <h3 className="mt-2 text-[21px]!">{words.next}</h3>
       <ol className="m-0 flex list-none flex-col p-0">
         {next.map((item, index) => (
           <li key={item.title} className="flex gap-3.5 border-0 border-t border-solid border-line py-3">
@@ -52,10 +48,10 @@ export const RequestReady = ({ flow, message, subject, hasWhatsApp, hasEmail, fo
           </li>
         ))}
       </ol>
-      <SendRequestLinks message={message} subject={subject} hasWhatsApp={hasWhatsApp} hasEmail={hasEmail} whatsAppLabel="Open WhatsApp again" emailLabel="Open the email again" />
+      <SendRequestLinks message={message} subject={subject} hasWhatsApp={hasWhatsApp} hasEmail={hasEmail} whatsAppLabel={words.whatsAppAgain} emailLabel={words.emailAgain} />
       <Link href={trek.href} className={`${quietButton} self-start`}>
         <TrailIcon name="arrow" size={16} className="rotate-180" />
-        Back to the {trek.name}
+        {words.backTo(trek.name)}
       </Link>
     </>
   );

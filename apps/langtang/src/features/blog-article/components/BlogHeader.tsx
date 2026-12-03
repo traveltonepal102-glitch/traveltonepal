@@ -1,8 +1,10 @@
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { initialsOf } from "@/features/blogs/blogsRows";
-import { ROUTES } from "@/lib/routes";
+import { minReadLabel } from "@/lib/i18n/sharedWords";
+import { routesOf } from "@/lib/routes";
 
+import { BLOG_ARTICLE_WORDS } from "../blogArticleWords";
 import type { BlogArticle } from "../types";
 
 const PILL = "inline-flex rounded-full px-3 py-1 text-[13px] leading-5 font-bold";
@@ -12,13 +14,15 @@ const PILL = "inline-flex rounded-full px-3 py-1 text-[13px] leading-5 font-bold
  * when, then the cover photo as wide as the page.
  */
 export const BlogHeader = ({ blog }: { blog: BlogArticle }) => {
-  const { title, intro, image, topicLabel, highlightTag, trek, updatedLine, publishedOn, publishedLabel, updatedOn, updatedLabel, readMinutes, author } = blog;
+  const { language, title, intro, image, topicLabel, highlightTag, trek, updatedLine, publishedOn, publishedLabel, updatedOn, updatedLabel, readMinutes, author } = blog;
   const tag = highlightTag ?? trek?.name;
+  const words = BLOG_ARTICLE_WORDS[language];
+  const routes = routesOf(language);
 
   return (
     <header className="pt-[clamp(32px,5vw,56px)] pb-7">
       <div className="wrap flex flex-col gap-4.5">
-        <Breadcrumbs items={[{ label: "Home", href: ROUTES.home }, { label: "Travel guides", href: ROUTES.blogs }, { label: topicLabel }]} />
+        <Breadcrumbs items={[{ label: words.home, href: routes.home }, { label: words.travelGuides, href: routes.blogs }, { label: topicLabel }]} />
         <p className="flex flex-wrap gap-2">
           <span className={`${PILL} bg-mist text-glacier-deep`}>{topicLabel}</span>
           {tag && <span className={`${PILL} bg-fur text-mahogany`}>{tag}</span>}
@@ -31,20 +35,20 @@ export const BlogHeader = ({ blog }: { blog: BlogArticle }) => {
                 {author.photo ? <SiteImage image={{ ...author.photo, alt: "" }} sizes="40px" className="object-cover" /> : <span aria-hidden="true">{initialsOf(author.name)}</span>}
               </span>
               <span>
-                By <strong className="text-ink">{author.name}</strong>
+                {words.by} <strong className="text-ink">{author.name}</strong>
                 {author.role && `, ${author.role}`}
               </span>
             </span>
             {updatedOn ? (
               <span>
-                Updated <time dateTime={updatedOn}>{updatedLabel}</time>
+                {words.updated} <time dateTime={updatedOn}>{updatedLabel}</time>
               </span>
             ) : (
               <span>
-                Published <time dateTime={publishedOn}>{publishedLabel}</time>
+                {words.published} <time dateTime={publishedOn}>{publishedLabel}</time>
               </span>
             )}
-            <span>{readMinutes} min read</span>
+            <span>{minReadLabel(readMinutes, language)}</span>
             {updatedLine && <span>{updatedLine}</span>}
         </div>
         <div className="relative mt-2 aspect-16/10 min-h-60 overflow-hidden rounded-lg bg-mist sm:aspect-21/9">

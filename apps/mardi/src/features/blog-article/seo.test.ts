@@ -6,6 +6,8 @@ import type { BlogArticle } from "./types";
 const doc = { type: "doc" as const, content: [{ type: "paragraph" as const, content: [{ type: "text" as const, text: "An answer" }] }] };
 const dates = { published: "2026-10-25", modified: "2026-11-02" };
 const blog = {
+  language: "en",
+  mainSlug: "permits",
   slug: "permits",
   title: "Permits",
   image: { src: "https://photos/cover", alt: "", variantWidths: [1280] },

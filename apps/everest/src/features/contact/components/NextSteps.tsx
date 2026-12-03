@@ -1,11 +1,14 @@
 import type { NextStep } from "@ttn/site-data/contactContent";
 
 import { SectionHeading } from "@/components/shared/SectionHeading";
+import { localWords } from "@/lib/i18n/localWords";
+
+import { CONTACT_WORDS } from "../contactWords";
 
 /** What happens after they write: three numbered steps. */
-export const NextSteps = ({ steps }: { steps: readonly NextStep[] }) => (
+export const NextSteps = async ({ steps }: { steps: readonly NextStep[] }) => (
   <section aria-labelledby="contact-next-h" className="wrap flex flex-col gap-8 py-14 md:py-18">
-    <SectionHeading id="contact-next-h" title="So geht es weiter" />
+    <SectionHeading id="contact-next-h" title={(await localWords(CONTACT_WORDS)).nextSteps} />
     <ol className="grid gap-8 md:grid-cols-3">
       {steps.map((step, index) => (
         <li key={step.title} className="flex gap-4">

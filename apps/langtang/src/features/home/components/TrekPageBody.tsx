@@ -33,7 +33,7 @@ export const TrekPageBody = async ({ heading, photos, ...sections }: TrekPageBod
   const hasPrices = trek.pricing.prices.length > 0;
 
   return (
-    <BookingProvider prices={trek.pricing.prices}>
+    <BookingProvider prices={trek.pricing.prices} currency={trek.currency}>
       <TrekTop trek={trek} heading={heading} />
       <SectionTabs sections={shownSections} />
       <div className={`wrap flex flex-wrap items-start gap-7 pt-7 ${trek.sections.includes("booking_cta") ? "" : "pb-[clamp(56px,8vw,96px)]"}`}>

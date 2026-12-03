@@ -8,14 +8,19 @@ const page = { headline: "", seo_title: "", seo_description: "", share_id: null 
 
 describe("toTrekTop", () => {
   it("uses the headline, else the name", () => {
-    expect(toTrekTop(summary, page).heading).toBe("Mardi Trekking");
-    expect(toTrekTop(summary, { ...page, headline: "Poon Hill in 5 days" }).heading).toBe("Poon Hill in 5 days");
-    expect(toTrekTop(summary, page).intro).toBe("Two hidden villages.");
+    expect(toTrekTop(summary, page, "en").heading).toBe("Mardi Trekking");
+    expect(toTrekTop(summary, { ...page, headline: "Poon Hill in 5 days" }, "en").heading).toBe("Poon Hill in 5 days");
+    expect(toTrekTop(summary, page, "en").intro).toBe("Two hidden villages.");
   });
 
   it("offers the days by their number when the trek has one", () => {
-    expect(toTrekTop(summary, page).secondLabel).toBe("See the itinerary");
-    expect(toTrekTop({ ...summary, days: 7 }, page).secondLabel).toBe("See the 7 days");
+    expect(toTrekTop(summary, page, "en").secondLabel).toBe("See the itinerary");
+    expect(toTrekTop({ ...summary, days: 7 }, page, "en").secondLabel).toBe("See the 7 days");
+  });
+
+  it("writes its buttons in German on a German page", () => {
+    expect(toTrekTop({ ...summary, days: 7 }, page, "de")).toMatchObject({ buttonLabel: "Trek planen", secondLabel: "Die 7 Tage ansehen" });
+    expect(toTrekTop(summary, page, "de").secondLabel).toBe("Zum Reiseverlauf");
   });
 });
 

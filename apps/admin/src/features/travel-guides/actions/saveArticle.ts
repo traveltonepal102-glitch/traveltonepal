@@ -1,5 +1,6 @@
 "use server";
 
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { WEBSITE_CACHE_TAGS } from "@ttn/config/websiteCache";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -8,6 +9,10 @@ import { z } from "zod";
 import type { EditorSaveState } from "@/components/editor/types";
 import { requireAdmin } from "@/features/auth/lib/currentAdmin";
 import { checkCurrentSite } from "@/features/sites/lib/checkCurrentSite";
+import { checkEditorLanguage } from "@/features/sites/lib/editorLanguage";
+import { isTranslationFailure, translationFailureState } from "@/features/sites/lib/translationSaveErrors";
+import type { TranslationSaveFailure } from "@/features/sites/lib/translationSaveErrors";
+import { readTranslationFields, TRANSLATION_FIELD_NAMES, translationFieldsSchema } from "@/features/sites/schemas/translationFieldsSchema";
 import type { FieldErrors } from "@/lib/forms/fieldErrors";
 import { toFieldErrors } from "@/lib/forms/fieldErrors";
 import { refreshSiteWebsite } from "@/lib/website/refreshWebsite";
@@ -23,9 +28,12 @@ const failure = (message: string, fieldErrors: FieldErrors = {}): EditorSaveStat
 type FailureReason = Extract<SaveArticleResult, { ok: false }>["reason"];
 
 /** What each failed save says, and on which field. */
-const FAILURES: Record<FailureReason, { message: string; field?: [string, string] }> = {
+const FAILURES: Record<Exclude<FailureReason, TranslationSaveFailure>, { message: string; field?: [string, string] }> = {
   slug_taken: { message: "That web address is already used.", field: ["slug", "Another travel guide on this website uses this web address. Pick another."] },
-  author_language: { message: "That author doesn't write in English.", field: ["authorId", "Pick an author who writes in English, or add English in Authors."] },
+  author_language: {
+    message: "That author doesn't write in the website's main language.",
+    field: ["authorId", "Pick an author who writes in the website's main language, or add it to their languages in Authors."],
+  },
   checker_not_allowed: { message: "That guide can't check travel guides.", field: ["checkerGuideId", "Pick a guide who can check travel guides."] },
   guest_needs_checker: {
     message: "A guest writer's guide needs a local guide's check before it can be published.",
@@ -40,26 +48,35 @@ const FAILURES: Record<FailureReason, { message: string; field?: [string, string
 };
 
 /**
- * Saves the travel guide editor. articleId null adds a guide to the website `siteId` and opens it; otherwise updates
- * it (a guide stays on its website). Both are bound by the page; the save is refused when "Working on" changed since,
- * and access is enforced by RLS.
+ * Saves the travel guide editor in `language` (the one it was opened in). articleId null adds a guide to the website
+ * `siteId` and opens it (always in the main language); otherwise updates it (a guide stays on its website). All three
+ * are bound by the page; the save is refused when "Working on" changed since or the website doesn't offer the language,
+ * and access is enforced by RLS. In an extra language the guide's address and "Published" switch in it are saved too.
  */
-export const saveArticle = async (siteId: string, articleId: string | null, _previous: EditorSaveState, formData: FormData): Promise<EditorSaveState> => {
+export const saveArticle = async (siteId: string, articleId: string | null, language: SiteLanguage, _previous: EditorSaveState, formData: FormData): Promise<EditorSaveState> => {
   await requireAdmin();
   if (articleId !== null && !z.uuid().safeParse(articleId).success) return failure(FAILURES.not_found.message);
   const wrongSite = await checkCurrentSite(siteId);
   if (wrongSite) return wrongSite;
+  const editorLanguage = await checkEditorLanguage(siteId, language);
+  if (!editorLanguage || (articleId === null && editorLanguage.isExtra)) return failure(FAILURES.failed.message);
 
   const parsed = articleSchema.safeParse(readArticleForm(formData));
-  if (!parsed.success) {
-    const fieldErrors = toFieldErrors(parsed.error);
+  const translation = editorLanguage.isExtra ? translationFieldsSchema.safeParse(readTranslationFields(formData)) : null;
+  if (!parsed.success || translation?.success === false) {
+    const translationErrors = translation?.success === false ? toFieldErrors(translation.error) : {};
+    const fieldErrors = {
+      ...(parsed.success ? {} : toFieldErrors(parsed.error)),
+      ...(translationErrors.slug && { [TRANSLATION_FIELD_NAMES.slug]: translationErrors.slug }),
+    };
     const count = Object.keys(fieldErrors).length;
     return failure(`${count} field${count === 1 ? " needs" : "s need"} fixing before saving.`, fieldErrors);
   }
 
   const previousFiles = articleId ? await listGuideFilePaths(articleId) : [];
-  const result = await saveArticleToDatabase(parsed.data, articleId, siteId);
+  const result = await saveArticleToDatabase(parsed.data, articleId, siteId, translation?.success ? { language, fields: translation.data } : undefined);
   if (!result.ok) {
+    if (isTranslationFailure(result.reason)) return translationFailureState(result.reason);
     const { message, field } = FAILURES[result.reason];
     return failure(message, field ? { [field[0]]: field[1] } : {});
   }
@@ -68,6 +85,7 @@ export const saveArticle = async (siteId: string, articleId: string | null, _pre
   const keptFiles = new Set(parsed.data.sections.flatMap((section) => (section.type === "file" ? [section.path] : [])));
   await removeUnusedGuideFiles(previousFiles.filter((path) => !keptFiles.has(path)));
 
+  // Every language's pages read under the shared tag (each is cached per language), and a translation changes the others' hreflang links too.
   refreshSiteWebsite(siteId, [WEBSITE_CACHE_TAGS.travelGuides]);
   revalidatePath(TRAVEL_GUIDES_PATH, "layout");
   if (articleId === null) redirect(`${articlePath(result.articleId)}?added=1`);

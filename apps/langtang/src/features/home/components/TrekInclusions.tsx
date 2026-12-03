@@ -1,7 +1,9 @@
 import { TrailIcon } from "@/components/ui/TrailIcon";
-import { formatPrice } from "@/lib/format";
+import { formatPriceRange } from "@/lib/format";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
 
 import type { HomePoint, HomeTrek } from "../types";
+import { SECTION_WORDS } from "../words/sectionWords";
 import { SECTION_IDS } from "./sectionIds";
 import { TripHeading } from "./TripHeading";
 
@@ -25,27 +27,28 @@ const PointList = ({ title, points, isIncluded }: PointListProps) => (
   </div>
 );
 
-type TrekInclusionsProps = Pick<HomeTrek, "inclusions" | "meals">;
+type TrekInclusionsProps = Pick<HomeTrek, "inclusions" | "meals" | "currency">;
 
 /**
  * What the price covers (design: Home, inclusions and exclusions): the two lists side by side, then why meals are paid
  * on the trail, with the trek editor's daily budget (left out without one).
  */
-export const TrekInclusions = ({ inclusions, meals }: TrekInclusionsProps) => (
-  <section aria-labelledby="inclusions-h" id={SECTION_IDS.inclusions} className="card flex flex-col gap-4.5">
-    <TripHeading id="inclusions-h" eyebrow="Inclusions and exclusions" title={inclusions.heading} />
-    <div className="grid grid-cols-2 gap-6 max-[799px]:grid-cols-1">
-      {inclusions.included.length > 0 && <PointList title="Included" points={inclusions.included} isIncluded />}
-      {inclusions.excluded.length > 0 && <PointList title="Not included" points={inclusions.excluded} isIncluded={false} />}
-    </div>
-    {meals?.budget && (
-      <div className="rounded-[10px] bg-paper px-5 py-4.5">
-        <h3 className="text-base! font-bold!">Why our packages exclude meals</h3>
-        <p className="mt-1.5 text-sm text-muted">
-          You pay about {formatPrice(meals.budget.min)}–{meals.budget.max} a day directly to the teahouse family. You eat what you want, the money stays in the village, and nothing is cooked that nobody eats. Prices rise
-          with altitude because every ingredient is carried in.
-        </p>
+export const TrekInclusions = async ({ inclusions, meals, currency }: TrekInclusionsProps) => {
+  const language = await currentLanguage();
+  const words = SECTION_WORDS[language].inclusions;
+  return (
+    <section aria-labelledby="inclusions-h" id={SECTION_IDS.inclusions} className="card flex flex-col gap-4.5">
+      <TripHeading id="inclusions-h" eyebrow={words.eyebrow} title={inclusions.heading} />
+      <div className="grid grid-cols-2 gap-6 max-[799px]:grid-cols-1">
+        {inclusions.included.length > 0 && <PointList title={words.included} points={inclusions.included} isIncluded />}
+        {inclusions.excluded.length > 0 && <PointList title={words.excluded} points={inclusions.excluded} isIncluded={false} />}
       </div>
-    )}
-  </section>
-);
+      {meals?.budget && (
+        <div className="rounded-[10px] bg-paper px-5 py-4.5">
+          <h3 className="text-base! font-bold!">{words.mealsTitle}</h3>
+          <p className="mt-1.5 text-sm text-muted">{words.mealsText(formatPriceRange(meals.budget.min, meals.budget.max, language, currency))}</p>
+        </div>
+      )}
+    </section>
+  );
+};

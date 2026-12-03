@@ -1,6 +1,8 @@
 import { Tabs } from "@/components/shared/Tabs";
+import { localWords } from "@/lib/i18n/localWords";
 
 import type { HomePackingGroup, HomeTrek } from "../types";
+import { SECTION_WORDS } from "../words/sectionWords";
 import { Accordion } from "./Accordion";
 import { HeadingLine } from "./HeadingLine";
 import { PointList } from "./PointList";
@@ -13,9 +15,10 @@ const GroupItems = ({ group }: { group: HomePackingGroup }) => <PointList points
  * groups as pill tabs over their items (one group: its items alone). Every group's items are in the HTML (only hidden),
  * so search engines read them all.
  */
-export const TrekPacking = ({ packing, isOpen = false }: { packing: HomeTrek["packing"]; isOpen?: boolean }) => {
+export const TrekPacking = async ({ packing, isOpen = false }: { packing: HomeTrek["packing"]; isOpen?: boolean }) => {
   const groups = packing.groups.filter((group) => group.items.length > 0);
   if (groups.length === 0) return null;
+  const words = (await localWords(SECTION_WORDS)).packing;
 
   return (
     <Accordion id="packing" title={packing.heading} isHeading isOpen={isOpen}>
@@ -25,8 +28,8 @@ export const TrekPacking = ({ packing, isOpen = false }: { packing: HomeTrek["pa
           <GroupItems group={groups[0]} />
         ) : (
           <Tabs
-            label="Packing groups"
-            tabs={groups.map((group) => ({ title: group.title, note: String(group.items.length), noteLabel: group.items.length === 1 ? "item" : "items" }))}
+            label={words.groups}
+            tabs={groups.map((group) => ({ title: group.title, note: String(group.items.length), noteLabel: words.items(group.items.length) }))}
             panels={groups.map((group) => (
               <GroupItems key={group.title} group={group} />
             ))}

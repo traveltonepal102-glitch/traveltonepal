@@ -28,6 +28,7 @@ const body: LegalTextDoc = {
 
 const row = (content: unknown): WebSitePageRow => ({
   slug: "impressum",
+  locale: "en",
   eyebrow: "",
   heading: " Impressum ",
   intro: "Legal notice.",

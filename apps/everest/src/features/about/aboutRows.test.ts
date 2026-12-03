@@ -8,27 +8,33 @@ const row = (content: unknown, overrides: Partial<WebSitePageRow> = {}) =>
 
 describe("the About page", () => {
   it("still shows what it has when the content is half filled or broken", () => {
-    expect(toAboutContent(row({ listen: { heading: "We listen first" } }), "https://photos").listen.heading).toBe("We listen first");
-    expect(toAboutContent(row("broken"), "https://photos").honest.heading).toBe("");
+    expect(toAboutContent(row({ listen: { heading: "We listen first" } }), "https://photos", "de").listen.heading).toBe("We listen first");
+    expect(toAboutContent(row("broken"), "https://photos", "de").honest.heading).toBe("");
   });
 
   it("falls back to the page's own words for Google", () => {
-    expect(toAboutContent(row({}), "https://photos").top.seo).toMatchObject({ title: "About us", description: "Who we are" });
+    expect(toAboutContent(row({}), "https://photos", "de").top.seo).toMatchObject({ title: "About us", description: "Who we are" });
   });
 
   it("has the founder only with a name, and a stat only with its label", () => {
-    expect(toAboutContent(row({}), "https://photos").founder).toBeUndefined();
-    expect(toAboutContent(row({}, { founder_name: " Sandip ", founder_role: "Founder" }), "https://photos").founder).toEqual({ name: "Sandip", role: "Founder" });
-    expect(toAboutContent(row({ statValue: "All" }), "https://photos").stat).toBeUndefined();
+    expect(toAboutContent(row({}), "https://photos", "de").founder).toBeUndefined();
+    expect(toAboutContent(row({}, { founder_name: " Sandip ", founder_role: "Founder" }), "https://photos", "de").founder).toEqual({ name: "Sandip", role: "Founder" });
+    expect(toAboutContent(row({ statValue: "All" }), "https://photos", "de").stat).toBeUndefined();
   });
 
   it("reads this website's own typed number of trekking regions, empty when none is typed", () => {
-    expect(toAboutContent(row({ trekkingRegions: "3" }), "https://photos").trekkingRegions).toBe("3");
-    expect(toAboutContent(row({}), "https://photos").trekkingRegions).toBe("");
+    expect(toAboutContent(row({ trekkingRegions: "3" }), "https://photos", "de").trekkingRegions).toBe("3");
+    expect(toAboutContent(row({}), "https://photos", "de").trekkingRegions).toBe("");
+  });
+
+  it("names the founder's photo in the page's language when no role is typed", () => {
+    const photos = [{ position: 1, id: "founder", variant_widths: [480] }];
+    expect(toAboutContent(row({}, { founder_name: "Sandip", story_photos: photos } as Partial<WebSitePageRow>), "https://photos", "de").story.photo?.alt).toBe("Sandip, Gründer von Everest Trek");
+    expect(toAboutContent(row({}, { founder_name: "Sandip", story_photos: photos } as Partial<WebSitePageRow>), "https://photos", "en").story.photo?.alt).toBe("Sandip, founder of Everest Trek");
   });
 
   it("splits typed text into paragraphs at the empty lines", () => {
-    expect(toAboutContent(row({ voiceHeading: "Our voice", voiceText: "One.\n\nTwo." }), "https://photos").story.voice.paragraphs).toEqual(["One.", "Two."]);
+    expect(toAboutContent(row({ voiceHeading: "Our voice", voiceText: "One.\n\nTwo." }), "https://photos", "de").story.voice.paragraphs).toEqual(["One.", "Two."]);
   });
 });
 
@@ -37,6 +43,12 @@ describe("the team", () => {
 
   it("keeps the office and only the guides on this website's treks, the most experienced first", () => {
     const rows = [person("everest-guide", "guides", 30), person("manaslu-guide", "guides", 5), person("senior-guide", "guides", 20), person("office", "office")];
-    expect(toTeam(rows, new Set(["manaslu-guide", "senior-guide"]), "https://photos").map((member) => member.id)).toEqual(["office", "senior-guide", "manaslu-guide"]);
+    expect(toTeam(rows, new Set(["manaslu-guide", "senior-guide"]), "https://photos", "de").map((member) => member.id)).toEqual(["office", "senior-guide", "manaslu-guide"]);
+  });
+
+  it("names the team's languages in the page's language", () => {
+    const guide = { ...person("guide", "guides"), languages: ["English", "Japanese"] } as WebAboutTeamRow;
+    expect(toTeam([guide], new Set(["guide"]), "https://photos", "de")[0]?.languages).toEqual(["Englisch", "Japanisch"]);
+    expect(toTeam([guide], new Set(["guide"]), "https://photos", "en")[0]?.languages).toEqual(["English", "Japanese"]);
   });
 });

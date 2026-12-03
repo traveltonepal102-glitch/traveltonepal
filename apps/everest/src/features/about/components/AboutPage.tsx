@@ -1,7 +1,9 @@
 import { JsonLd } from "@/components/shared/JsonLd";
 import { PageSectionLinks } from "@/components/shared/PageSectionLinks";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
 
+import { ABOUT_WORDS } from "../aboutWords";
 import { ABOUT_SECTIONS } from "../sections";
 import { aboutJsonLd } from "../seo";
 import { getAboutContent, listTeam } from "../services/aboutRepository";
@@ -23,26 +25,28 @@ import { TeamSection } from "./TeamSection";
  * responsible travel, in plain sections on white and stone. A section with nothing saved is left out.
  */
 export const AboutPage = async () => {
-  const [about, team, { foundedYear }] = await Promise.all([getAboutContent(), listTeam(), getSiteSettings()]);
+  const language = await currentLanguage();
+  const [about, team, { foundedYear }] = await Promise.all([getAboutContent(), listTeam(), getSiteSettings(language)]);
+  const { stats: statWords, menu } = ABOUT_WORDS[language];
   const stats: AboutStat[] = [
-    ...(foundedYear ? [{ value: String(foundedYear), label: "Gegründet" }] : []),
-    ...(about.trekkingRegions ? [{ value: about.trekkingRegions, label: "Trekkingregionen" }] : []),
-    ...(about.trekkersGuided ? [{ value: about.trekkersGuided, label: "Begleitete Trekker" }] : []),
+    ...(foundedYear ? [{ value: String(foundedYear), label: statWords.founded }] : []),
+    ...(about.trekkingRegions ? [{ value: about.trekkingRegions, label: statWords.regions }] : []),
+    ...(about.trekkersGuided ? [{ value: about.trekkersGuided, label: statWords.trekkers }] : []),
     ...(about.stat ? [about.stat] : []),
   ];
   const links = [
-    { id: ABOUT_SECTIONS.beliefs, label: "Unsere Werte" },
-    { id: ABOUT_SECTIONS.story, label: "Unsere Geschichte" },
-    ...(team.length > 0 ? [{ id: ABOUT_SECTIONS.team, label: "Unser Team" }] : []),
-    { id: ABOUT_SECTIONS.licences, label: "Lizenzen" },
-    { id: ABOUT_SECTIONS.responsible, label: "Verantwortungsvoll reisen" },
+    { id: ABOUT_SECTIONS.beliefs, label: menu.beliefs },
+    { id: ABOUT_SECTIONS.story, label: menu.story },
+    ...(team.length > 0 ? [{ id: ABOUT_SECTIONS.team, label: menu.team }] : []),
+    { id: ABOUT_SECTIONS.licences, label: menu.licences },
+    { id: ABOUT_SECTIONS.responsible, label: menu.responsible },
   ];
 
   return (
     <main id="main">
-      <JsonLd data={aboutJsonLd(about)} />
+      <JsonLd data={aboutJsonLd(about, language)} />
       <AboutHero top={about.top} stats={stats} />
-      <section aria-label="Abschnitte dieser Seite" className="sticky top-0 z-20 border-0 border-b border-solid border-line bg-white/97 backdrop-blur-sm">
+      <section aria-label={menu.label} className="sticky top-0 z-20 border-0 border-b border-solid border-line bg-white/97 backdrop-blur-sm">
         <div className="wrap">
           <PageSectionLinks links={links} />
         </div>

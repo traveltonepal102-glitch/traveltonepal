@@ -1,13 +1,16 @@
 import type { AboutListen } from "@ttn/site-data/aboutRows";
 
 import { SectionHeading } from "@/components/shared/SectionHeading";
+import { localWords } from "@/lib/i18n/localWords";
 
+import { ABOUT_WORDS } from "../aboutWords";
 import { ABOUT_SECTIONS } from "../sections";
 import { BeliefQuote } from "./BeliefQuote";
 
 /** "We listen first": the text beside the questions we ask, then the three steps and what we learn. */
-export const ListenSection = ({ listen }: { listen: AboutListen }) => {
+export const ListenSection = async ({ listen }: { listen: AboutListen }) => {
   if (!listen.heading) return null;
+  const { listen: words } = await localWords(ABOUT_WORDS);
   const steps = listen.steps.filter((step) => step.title);
 
   return (
@@ -23,7 +26,7 @@ export const ListenSection = ({ listen }: { listen: AboutListen }) => {
           </div>
           {listen.questions.length > 0 && (
             <div className="flex flex-col gap-3 rounded-2xl border border-solid border-line bg-snow p-6">
-              <h3 className="text-xl! leading-6.5!">Questions we ask you</h3>
+              <h3 className="text-xl! leading-6.5!">{words.questions}</h3>
               <ul className="flex list-disc flex-col gap-2 pl-5 text-base leading-6.5 marker:text-forest">
                 {listen.questions.map((question) => (
                   <li key={question}>{question}</li>
@@ -57,7 +60,7 @@ export const ListenSection = ({ listen }: { listen: AboutListen }) => {
         )}
         {listen.example && (
           <p className="text-base leading-6.5">
-            <strong className="font-semibold text-ink">For example:</strong> {listen.example}
+            <strong className="font-semibold text-ink">{words.example}</strong> {listen.example}
           </p>
         )}
       </div>

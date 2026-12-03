@@ -1,6 +1,8 @@
 import { formatAltitude } from "@/lib/format";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
 
 import type { HomeDay } from "../types";
+import { SECTION_WORDS } from "../words/sectionWords";
 
 /** The shortest bar, in % of the highest, so a low day still shows one. */
 const MIN_BAR = 4;
@@ -12,7 +14,9 @@ const ROW = "grid grid-cols-[1.5rem_7rem_minmax(0,1fr)_3.75rem] items-center gap
  * A row per day: where it tops out, a bar for its altitude and the altitude in full; the highest day in saffron.
  * Lying down, so long names and full numbers fit on a phone. Each row reads as one sentence to screen readers.
  */
-export const AltitudeChart = ({ days }: { days: readonly HomeDay[] }) => {
+export const AltitudeChart = async ({ days }: { days: readonly HomeDay[] }) => {
+  const language = await currentLanguage();
+  const words = SECTION_WORDS[language].altitudeChart;
   if (days.length < 2) return null;
   const top = Math.max(...days.map((day) => day.altitudeM));
   const highest = days.find((day) => day.altitudeM === top) ?? days[0];
@@ -20,16 +24,14 @@ export const AltitudeChart = ({ days }: { days: readonly HomeDay[] }) => {
   return (
     <figure className="flex flex-col gap-3 rounded-[14px] border border-solid border-line px-4 pt-5 pb-4 sm:px-5">
       <figcaption className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm leading-5 text-muted">
-        <span className="font-semibold text-ink">Altitude by day</span>
-        <span>
-          Highest: {formatAltitude(top)}, {highest.topPlace} (day {highest.number})
-        </span>
+        <span className="font-semibold text-ink">{words.title}</span>
+        <span>{words.highest(formatAltitude(top, language), highest.topPlace, highest.number)}</span>
       </figcaption>
       <div aria-hidden="true" className={`${ROW} border-b border-solid border-line pb-1.5 text-xs leading-4 font-semibold tracking-wide text-muted uppercase`}>
-        <span>Day</span>
-        <span>Place</span>
+        <span>{words.day}</span>
+        <span>{words.place}</span>
         <span />
-        <span className="text-right">Altitude</span>
+        <span className="text-right">{words.altitude}</span>
       </div>
       <ol className="flex flex-col gap-1">
         {days.map((day) => {
@@ -37,7 +39,7 @@ export const AltitudeChart = ({ days }: { days: readonly HomeDay[] }) => {
           return (
             <li key={day.number} className={`${ROW} min-h-7 text-sm leading-4.5 ${isTop ? "font-semibold text-ink" : "text-text"}`}>
               <span className="font-semibold text-muted tabular-nums">
-                <span className="sr-only">Day </span>
+                <span className="sr-only">{words.dayBefore}</span>
                 {day.number}
                 <span className="sr-only">:</span>
               </span>
@@ -47,8 +49,8 @@ export const AltitudeChart = ({ days }: { days: readonly HomeDay[] }) => {
               </span>
               <span className="text-right whitespace-nowrap tabular-nums">
                 <span className="sr-only">, </span>
-                {formatAltitude(day.altitudeM)}
-                {isTop && <span className="sr-only">, the highest point</span>}
+                {formatAltitude(day.altitudeM, language)}
+                {isTop && <span className="sr-only">{words.highestPoint}</span>}
               </span>
             </li>
           );

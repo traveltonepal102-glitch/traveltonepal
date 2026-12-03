@@ -1,9 +1,12 @@
 import type { WebSitePageRow } from "@ttn/site-data/database.types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { SiteSettings } from "@/features/site-settings/types";
 
 import { toLegalDoc } from "./legalRows";
+
+// This website's code has words in English and German (whatever Sites turns on for it yet).
+vi.mock("@ttn/config/sites", async (importOriginal) => ({ ...(await importOriginal<object>()), SITE_CODE_LANGUAGES: { narphu: ["en", "de"] } }));
 
 const text = (value: string) => ({ type: "paragraph", content: [{ type: "text", text: value }] });
 const heading = (value: string) => ({ type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: value }] });
@@ -61,5 +64,25 @@ describe("a legal page", () => {
     const checked = row([], { content: { body: { type: "doc", content: [] }, lawyerChecked: true } });
     expect(toLegalDoc("terms", checked, settings).ownerNote).toBeUndefined();
     expect(toLegalDoc("terms", row([], { content: "broken" }), settings).sections).toEqual([]);
+  });
+});
+
+describe("a German legal page", () => {
+  const german = (body: unknown[]) => row(body, { locale: "de" });
+
+  it("writes the cookie table, the registers and the date in German", () => {
+    const table = JSON.stringify(toLegalDoc("cookies", german([text("{cookieTable}")]), settings).lead);
+    expect(table).toContain("Speicherdauer");
+    expect(table).toContain("Zählt Seitenaufrufe (nur mit Ihrer Zustimmung zur Analyse)");
+    expect(table).not.toContain("Counts page visits");
+    expect(JSON.stringify(toLegalDoc("impressum", german([text("{registers}")]), settings).lead)).toContain("Steuernummer (PAN / VAT)");
+    expect(toLegalDoc("terms", german([]), settings).updated).toBe("20. Oktober 2026");
+  });
+
+  it("shows a missing detail as a German gap and reminds the owner in German", () => {
+    const doc = toLegalDoc("terms", german([text("{address}")]), settings);
+    expect(JSON.stringify(doc.lead)).toContain("[BÜROADRESSE]");
+    expect(doc.ownerNote).toMatch(/^Mustertext/);
+    expect(doc.language).toBe("de");
   });
 });

@@ -1,10 +1,13 @@
 import type { Photo } from "@/features/photos/types";
+import type { TranslationStatus } from "@/features/sites/lib/translationStatus";
 
 import type { ArticleStatus, ArticleTopic } from "../types";
 import type { GuideFeedbackTotals } from "./guideFeedback";
 
 /** A travel guide as the list shows it. */
 export type ArticleListItem = {
+  /** Its state in the website's other languages (none for a website with one language). */
+  languages?: TranslationStatus[];
   id: string;
   title: string;
   topic: ArticleTopic;

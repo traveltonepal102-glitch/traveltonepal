@@ -2,6 +2,9 @@ import type { GuidePerson } from "@ttn/site-data/guideBlocks";
 
 import { SiteImage } from "@/components/ui/SiteImage";
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { localWords } from "@/lib/i18n/localWords";
+
+import { BLOG_BLOCK_WORDS } from "./blogBlockWords";
 
 const Portrait = ({ person, size }: { person: GuidePerson; size: "small" | "large" }) => (
   <span className={`relative flex flex-none items-center justify-center overflow-hidden rounded-full bg-sky text-navy ${size === "small" ? "size-13" : "size-18"}`}>
@@ -17,17 +20,20 @@ const Who = ({ person }: { person: GuidePerson }) => (
 );
 
 /** A guide's tip, with who it comes from. */
-export const GuideTip = ({ guide, text }: { guide: GuidePerson; text: string }) => (
-  <aside aria-label={`Ein Tipp von ${guide.name}`} className="flex flex-col gap-3 rounded-2xl bg-cream p-5">
-    <p className="leading-6.5 text-ink">
-      <strong className="font-semibold">Tipp aus Nepal:</strong> {text}
-    </p>
-    <div className="flex items-center gap-3">
-      <Portrait person={guide} size="small" />
-      <Who person={guide} />
-    </div>
-  </aside>
-);
+export const GuideTip = async ({ guide, text }: { guide: GuidePerson; text: string }) => {
+  const words = await localWords(BLOG_BLOCK_WORDS);
+  return (
+    <aside aria-label={words.tipFrom(guide.name)} className="flex flex-col gap-3 rounded-2xl bg-cream p-5">
+      <p className="leading-6.5 text-ink">
+        <strong className="font-semibold">{words.localTip}</strong> {text}
+      </p>
+      <div className="flex items-center gap-3">
+        <Portrait person={guide} size="small" />
+        <Who person={guide} />
+      </div>
+    </aside>
+  );
+};
 
 /** A guide's own words. */
 export const GuideQuote = ({ guide, text }: { guide: GuidePerson; text: string }) => (
@@ -41,19 +47,22 @@ export const GuideQuote = ({ guide, text }: { guide: GuidePerson; text: string }
 );
 
 /** The guides behind the blog. */
-export const MeetGuides = ({ heading, guides }: { heading: string; guides: readonly GuidePerson[] }) => (
-  <section aria-label={heading || "Unsere Trekkingguides"} className="flex flex-col gap-3">
-    {heading && <h3>{heading}</h3>}
-    <ul className="grid gap-3 sm:grid-cols-2">
-      {guides.map((guide) => (
-        <li key={guide.name} className="flex flex-col gap-3 rounded-2xl border border-solid border-line p-4.5">
-          <div className="flex items-center gap-3">
-            <Portrait person={guide} size="large" />
-            <Who person={guide} />
-          </div>
-          {guide.quote && <p className="text-[15px] leading-5.75">“{guide.quote}”</p>}
-        </li>
-      ))}
-    </ul>
-  </section>
-);
+export const MeetGuides = async ({ heading, guides }: { heading: string; guides: readonly GuidePerson[] }) => {
+  const words = await localWords(BLOG_BLOCK_WORDS);
+  return (
+    <section aria-label={heading || words.meetGuides} className="flex flex-col gap-3">
+      {heading && <h3>{heading}</h3>}
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {guides.map((guide) => (
+          <li key={guide.name} className="flex flex-col gap-3 rounded-2xl border border-solid border-line p-4.5">
+            <div className="flex items-center gap-3">
+              <Portrait person={guide} size="large" />
+              <Who person={guide} />
+            </div>
+            {guide.quote && <p className="text-[15px] leading-5.75">“{guide.quote}”</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};

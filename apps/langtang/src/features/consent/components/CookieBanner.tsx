@@ -8,16 +8,20 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { outlineButton, primaryButton } from "@/components/ui/buttonStyles";
-import { ROUTES } from "@/lib/routes";
+import { useRoutes } from "@/lib/i18n/useLanguage";
+import { useWords } from "@/lib/i18n/useWords";
 
+import { CONSENT_WORDS } from "../consentWords";
 import { useConsent } from "../useConsent";
 
 const NOTE_MS = 6000;
 
+type BannerWords = (typeof CONSENT_WORDS)["en"]["banner"];
+
 /** What we tell the visitor after they choose (announced to screen readers too). */
-const savedNote = (choices: ConsentChoices, isStored: boolean) => {
-  const what = choices.analytics ? "Everything allowed." : "Only necessary functions are on. Maps and videos ask before loading.";
-  return isStored ? `${what} Change it any time in Cookie settings.` : `${what} Your browser blocks saving this, so we will ask again next visit.`;
+const savedNote = (choices: ConsentChoices, isStored: boolean, words: BannerWords) => {
+  const what = choices.analytics ? words.allAllowed : words.necessaryOnly;
+  return isStored ? words.stored(what) : words.notStored(what);
 };
 
 /**
@@ -27,6 +31,8 @@ const savedNote = (choices: ConsentChoices, isStored: boolean) => {
  */
 export const CookieBanner = () => {
   const consent = useConsent();
+  const words = useWords(CONSENT_WORDS).banner;
+  const routes = useRoutes();
   const [note, setNote] = useState<string | null>(null);
 
   // The confirmation fades after a few seconds.
@@ -36,7 +42,7 @@ export const CookieBanner = () => {
     return () => clearTimeout(timer);
   }, [note]);
 
-  const choose = (choices: ConsentChoices) => setNote(savedNote(choices, saveConsent(choices)));
+  const choose = (choices: ConsentChoices) => setNote(savedNote(choices, saveConsent(choices), words));
 
   return (
     <div className="print:hidden">
@@ -58,22 +64,21 @@ export const CookieBanner = () => {
           <div className="flex items-center gap-3">
             <Image src="/brand/red-panda.png" alt="" width={116} height={128} sizes="40px" className="size-10 object-contain" />
             <h2 id="cookie-banner-h" className="text-[19px]! leading-6!">
-              Cookies, briefly
+              {words.heading}
             </h2>
           </div>
           <p className="text-sm leading-normal text-muted">
-            We use necessary cookies to run this site and, with your OK, analytics (Google Analytics through Google Tag Manager) to make it better. Videos and maps from
-            other services ask before they load.{" "}
-            <Link href={ROUTES.cookies} className="text-glacier-deep">
-              How we use cookies
+            {words.text}{" "}
+            <Link href={routes.cookies} className="text-glacier-deep">
+              {words.link}
             </Link>
           </p>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => choose(ALL_ALLOWED)} className={`${primaryButton} min-h-11! cursor-pointer border-0 text-[15px]`}>
-              Accept all
+              {words.acceptAll}
             </button>
             <button type="button" onClick={() => choose(ONLY_NECESSARY)} className={`${outlineButton} min-h-11! cursor-pointer text-[15px]`}>
-              Only necessary
+              {words.onlyNecessary}
             </button>
           </div>
         </section>

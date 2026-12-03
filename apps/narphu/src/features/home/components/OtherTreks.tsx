@@ -4,21 +4,27 @@ import { SectionHeading } from "@/components/shared/SectionHeading";
 import { whatsAppButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
+import { localWords } from "@/lib/i18n/localWords";
 
 import type { HomeTrekCard } from "../types";
+import { CARD_WORDS } from "../words/cardWords";
 import { OtherTrekCard } from "./OtherTrekCard";
 
 type OtherTreksProps = { current: HomeTrekCard | null; treks: readonly HomeTrekCard[]; eyebrow?: string; title?: string };
 
-/** The website's other treks (design: Other treks we guide): a wide card each, one under another, then a band to ask which fits. Hidden while there are none. */
-export const OtherTreks = ({ treks, eyebrow = "More treks", title = "Other treks we guide" }: OtherTreksProps) => {
+/**
+ * The website's other treks (design: Other treks we guide): a wide card each, one under another, then a band to ask which
+ * fits. The eyebrow and title default to the page's language's words. Hidden while there are none.
+ */
+export const OtherTreks = async ({ treks, eyebrow, title }: OtherTreksProps) => {
   if (treks.length === 0) return null;
+  const words = (await localWords(CARD_WORDS)).otherTreks;
 
   return (
     <section aria-labelledby="other-treks-h" id="other-treks" className="bg-cream">
       <div className="wrap flex flex-col gap-8 py-10 max-md:py-8">
-        <SectionHeading id="other-treks-h" eyebrow={eyebrow} title={title}>
-          <p className="m-0">Every trek is private and starts on the day you choose.</p>
+        <SectionHeading id="other-treks-h" eyebrow={eyebrow ?? words.eyebrow} title={title ?? words.title}>
+          <p className="m-0">{words.text}</p>
         </SectionHeading>
         <div className="flex flex-col gap-5">
           {treks.map((trek) => (
@@ -31,13 +37,13 @@ export const OtherTreks = ({ treks, eyebrow = "More treks", title = "Other treks
               <TrailIcon name="route" size={20} />
             </span>
             <span className="flex flex-col">
-              <strong className="text-lg leading-6 font-semibold text-ink">Not sure which trek fits?</strong>
-              <span>Tell us your dates and fitness. We suggest the route that suits you, honestly.</span>
+              <strong className="text-lg leading-6 font-semibold text-ink">{words.notSure}</strong>
+              <span>{words.notSureText}</span>
             </span>
           </p>
-          <a href={getWhatsAppUrl("Hello! Which trek fits me?")} target="_blank" rel="nofollow noopener" className={whatsAppButton}>
+          <a href={getWhatsAppUrl(words.whatsAppMessage)} target="_blank" rel="nofollow noopener" className={whatsAppButton}>
             <WhatsAppLogo />
-            Ask on WhatsApp
+            {words.ask}
           </a>
         </div>
       </div>

@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 
+import { localWords } from "@/lib/i18n/localWords";
+
+import { SECTION_WORDS } from "../words/sectionWords";
 import { SECTION } from "./contentStyles";
 
 /**
@@ -7,10 +10,10 @@ import { SECTION } from "./contentStyles";
  * blocks (TrekSuitability, TrekPacking, TrekFieldGuide), each rendering its accordion(s), in the trek's order: render
  * it only around the ones the trek shows.
  */
-export const UsefulInformation = ({ children }: { children: ReactNode }) => (
+export const UsefulInformation = async ({ children }: { children: ReactNode }) => (
   <section id="know" aria-labelledby="know-h" className={SECTION}>
     <h2 id="know-h" className="section-heading">
-      Useful information
+      {(await localWords(SECTION_WORDS)).useful}
     </h2>
     {children}
   </section>

@@ -4,6 +4,9 @@ import { useState } from "react";
 
 import { buttonClass } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { useWords } from "@/lib/i18n/useWords";
+
+import { BLOG_ARTICLE_WORDS } from "../blogArticleWords";
 
 /**
  * "Share": the phone's own share sheet where there is one, else the page's address copied. A copy the browser refuses
@@ -11,6 +14,7 @@ import { TrailIcon } from "@/components/ui/TrailIcon";
  */
 export const ShareButton = ({ title }: { title: string }) => {
   const [status, setStatus] = useState("");
+  const words = useWords(BLOG_ARTICLE_WORDS);
 
   const share = async () => {
     const url = window.location.href;
@@ -23,7 +27,7 @@ export const ShareButton = ({ title }: { title: string }) => {
       () => true,
       () => false,
     );
-    setStatus(isCopied ? "Link copied" : "Copy the address from your browser's address bar");
+    setStatus(isCopied ? words.linkCopied : words.copyYourself);
   };
 
   return (
@@ -33,7 +37,7 @@ export const ShareButton = ({ title }: { title: string }) => {
       </span>
       <button type="button" onClick={share} className={buttonClass("outline", "small")}>
         <TrailIcon name="share" size={15} />
-        Share
+        {words.share}
       </button>
     </span>
   );

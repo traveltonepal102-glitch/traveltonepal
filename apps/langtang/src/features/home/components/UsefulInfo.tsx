@@ -1,14 +1,16 @@
 import type { SiteImageSource } from "@ttn/site-data/images";
-import { ArrowLink } from "@/components/shared/ArrowLink";
 import { isRichTextEmpty } from "@ttn/ui/lib/richText";
 import type { ReactNode } from "react";
 
+import { ArrowLink } from "@/components/shared/ArrowLink";
 import { RichText } from "@/components/shared/RichText";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { TrailIcon } from "@/components/ui/TrailIcon";
-import { ROUTES } from "@/lib/routes";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
+import { routesOf } from "@/lib/routes";
 
 import type { HomeTrek } from "../types";
+import { SECTION_WORDS } from "../words/sectionWords";
 import { SECTION_IDS } from "./sectionIds";
 import { TripHeading } from "./TripHeading";
 
@@ -45,45 +47,46 @@ type UsefulInfoProps = Pick<HomeTrek, "fieldGuide" | "packing">;
  * "Everything else you need to know" (design: Home, useful info): the trek editor's field guide topics and the packing
  * list in one card of rows that open in place (all their words are in the page), then our promise to the valley.
  */
-export const UsefulInfo = ({ fieldGuide, packing }: UsefulInfoProps) => (
-  <section aria-labelledby="info-h" id={SECTION_IDS.field_guide} className="flex flex-col gap-3.5">
-    <div className="pt-2">
-      <TripHeading id="info-h" eyebrow="Useful info" title={fieldGuide.heading} size="block">
-        {fieldGuide.intro && <p className="mt-2.5 text-base leading-[1.65]">{fieldGuide.intro}</p>}
-      </TripHeading>
-    </div>
-    <div className="card px-7! py-2! max-sm:px-4.5!">
-      {fieldGuide.topics.map((topic, index) => (
-        <Topic key={topic.title} label={topic.label} title={topic.title} photo={topic.photo} isOpen={index === 0}>
-          <RichText doc={topic.body} className="flex flex-col gap-3" headingLevel={4} />
-          {topic.note && <p className="text-sm text-muted italic">{topic.note}</p>}
-        </Topic>
-      ))}
-      {packing.groups.length > 0 && (
-        <Topic label="Packing" title={packing.heading} isOpen={fieldGuide.topics.length === 0}>
-          {!isRichTextEmpty(packing.line) && <RichText doc={packing.line} className="flex flex-col gap-2" />}
-          <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-3 p-0 max-[599px]:grid-cols-1">
-            {packing.groups.map((group) => (
-              <li key={group.title}>
-                <strong>{group.title}:</strong> <span className="text-muted">{group.items.map((item) => item.title).join(", ")}</span>
-              </li>
-            ))}
-          </ul>
-        </Topic>
-      )}
-    </div>
-    <aside aria-labelledby="guardian-h" className="card flex flex-col gap-2.5 border-night! bg-night! text-snow">
-      <p className="eyebrow text-xs! text-panda!">Active guardianship</p>
-      <h2 id="guardian-h" className="text-2xl! leading-[1.1]! font-bold! text-snow!">
-        Guarding the First Living Shangri-La
-      </h2>
-      <p className="text-base leading-[1.65] text-on-night-muted">
-        As a sister company of Travel To Nepal we pack out every piece of waste, protect the red panda and the forest it lives in, and pay our guides and porters fair wages. Meals-not-included is part of this: nothing gets
-        cooked that nobody eats.
-      </p>
-      <ArrowLink href={ROUTES.about} className="self-start text-glacier hover:text-snow">
-        Read how we work
-      </ArrowLink>
-    </aside>
-  </section>
-);
+export const UsefulInfo = async ({ fieldGuide, packing }: UsefulInfoProps) => {
+  const language = await currentLanguage();
+  const words = SECTION_WORDS[language].info;
+  return (
+    <section aria-labelledby="info-h" id={SECTION_IDS.field_guide} className="flex flex-col gap-3.5">
+      <div className="pt-2">
+        <TripHeading id="info-h" eyebrow={words.eyebrow} title={fieldGuide.heading} size="block">
+          {fieldGuide.intro && <p className="mt-2.5 text-base leading-[1.65]">{fieldGuide.intro}</p>}
+        </TripHeading>
+      </div>
+      <div className="card px-7! py-2! max-sm:px-4.5!">
+        {fieldGuide.topics.map((topic, index) => (
+          <Topic key={topic.title} label={topic.label} title={topic.title} photo={topic.photo} isOpen={index === 0}>
+            <RichText doc={topic.body} className="flex flex-col gap-3" headingLevel={4} />
+            {topic.note && <p className="text-sm text-muted italic">{topic.note}</p>}
+          </Topic>
+        ))}
+        {packing.groups.length > 0 && (
+          <Topic label={words.packing} title={packing.heading} isOpen={fieldGuide.topics.length === 0}>
+            {!isRichTextEmpty(packing.line) && <RichText doc={packing.line} className="flex flex-col gap-2" />}
+            <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-3 p-0 max-[599px]:grid-cols-1">
+              {packing.groups.map((group) => (
+                <li key={group.title}>
+                  <strong>{group.title}:</strong> <span className="text-muted">{group.items.map((item) => item.title).join(", ")}</span>
+                </li>
+              ))}
+            </ul>
+          </Topic>
+        )}
+      </div>
+      <aside aria-labelledby="guardian-h" className="card flex flex-col gap-2.5 border-night! bg-night! text-snow">
+        <p className="eyebrow text-xs! text-panda!">{words.guardianEyebrow}</p>
+        <h2 id="guardian-h" className="text-2xl! leading-[1.1]! font-bold! text-snow!">
+          {words.guardianTitle}
+        </h2>
+        <p className="text-base leading-[1.65] text-on-night-muted">{words.guardianText}</p>
+        <ArrowLink href={routesOf(language).about} className="self-start text-glacier hover:text-snow">
+          {words.guardianLink}
+        </ArrowLink>
+      </aside>
+    </section>
+  );
+};

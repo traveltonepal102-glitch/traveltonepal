@@ -1,4 +1,5 @@
 import "server-only";
+import type { SiteCurrency, SiteLanguage } from "@ttn/config/siteLanguage";
 import { orderTrekSections } from "@ttn/config/trekPageSections";
 import { cache } from "react";
 import { z } from "zod";
@@ -12,6 +13,9 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { REGION_LOCALE } from "@/features/regions/constants";
 import { contentLocaleOf, currentContentLocale } from "@/features/sites/lib/contentLocale";
+import { translationFailureOf } from "@/features/sites/lib/translationSaveErrors";
+import type { TranslationSaveFailure } from "@/features/sites/lib/translationSaveErrors";
+import type { TranslationFieldsValues } from "@/features/sites/schemas/translationFieldsSchema";
 
 import { BADGE_ICON_VALUES, FAQ_ICON_VALUES, KNOW_ICON_VALUES, MEAL_VALUES, PACKING_ICON_VALUES, SHARED_SECTION_KEYS } from "../constants";
 import type { GroupPrice, ItineraryDay, Meal, RegionOption, SharedSectionKey, SimilarTrekOption, Trek, TrekFormValues } from "../types";
@@ -301,24 +305,65 @@ export const listTreks = async (siteId: string): Promise<Trek[]> => {
   return data.map((row) => toTrek(row, regionNames, videoTitles));
 };
 
-/** One trek, or null when there is none with this id. Throws when the database can't be read. Once per request. */
-export const getTrek = cache(async (trekId: string): Promise<Trek | null> => {
-  const [supabase, locale] = await Promise.all([createSupabaseServerClient(), currentContentLocale()]);
+/** Each text list cut to one row: the one in `language`, else the main language's (the start of a translation). */
+const inLanguage = (row: TrekQueryRow, language: SiteLanguage): TrekQueryRow => {
+  const pick = <Text extends { locale: string }>(texts: Text[]) => {
+    const chosen = texts.find((text) => text.locale === language) ?? texts.find((text) => text.locale !== language);
+    return chosen ? [chosen] : [];
+  };
+  return {
+    ...row,
+    trek_translations: pick(row.trek_translations),
+    trek_days: row.trek_days.map((day) => ({ ...day, trek_day_translations: pick(day.trek_day_translations) })),
+    trek_group_prices: row.trek_group_prices.map((price) => ({ ...price, trek_group_price_translations: pick(price.trek_group_price_translations) })),
+  };
+};
+
+/**
+ * One trek, or null when there is none with this id, with its text in `language` (default: the website's main one).
+ * In an extra language, text not translated yet comes from the main language, so the editor starts from it. Throws when
+ * the database can't be read. Once per request and language.
+ */
+export const getTrek = cache(async (trekId: string, language?: SiteLanguage): Promise<Trek | null> => {
+  const [supabase, mainLanguage] = await Promise.all([createSupabaseServerClient(), currentContentLocale()]);
+  const languages = [...new Set([mainLanguage, language ?? mainLanguage])];
   const [{ data, error }, regionNames, videoTitles] = await Promise.all([
     supabase
       .from("treks")
       .select(TREK_COLUMNS)
       .eq("id", trekId)
-      .eq("trek_translations.locale", locale)
-      .eq("trek_days.trek_day_translations.locale", locale)
-      .eq("trek_group_prices.trek_group_price_translations.locale", locale)
+      .in("trek_translations.locale", languages)
+      .in("trek_days.trek_day_translations.locale", languages)
+      .in("trek_group_prices.trek_group_price_translations.locale", languages)
       .maybeSingle(),
     regionNameMap(),
     videoTitleMap(),
   ]);
   if (error) throw new Error(`Could not load trek ${trekId}: ${error.message}`);
-  return data ? toTrek(data, regionNames, videoTitles) : null;
+  return data ? toTrek(inLanguage(data, language ?? mainLanguage), regionNames, videoTitles) : null;
 });
+
+/**
+ * The trek's prices in another currency than its website's (an extra language's, 2026-11-30): each group price and the
+ * meal budget as typed in that currency, or empty where nothing is typed yet (the editor then asks for them).
+ */
+export const withCurrencyPrices = async (trek: Trek, currency: SiteCurrency): Promise<Trek> => {
+  const supabase = await createSupabaseServerClient();
+  const priceIds = trek.groupPrices.flatMap((price) => (price.id ? [price.id] : []));
+  const [amounts, budget] = await Promise.all([
+    supabase.from("trek_group_price_amounts").select("price_id, price").eq("currency", currency).in("price_id", priceIds),
+    supabase.from("trek_currency_prices").select("meal_budget_min, meal_budget_max").eq("trek_id", trek.id).eq("currency", currency).maybeSingle(),
+  ]);
+  if (amounts.error) throw new Error(`Could not load the trek's ${currency} prices: ${amounts.error.message}`);
+  if (budget.error) throw new Error(`Could not load the trek's ${currency} meal budget: ${budget.error.message}`);
+  const amountOf = new Map(amounts.data.map((row) => [row.price_id, row.price]));
+  return {
+    ...trek,
+    groupPrices: trek.groupPrices.map((price) => ({ ...price, priceUsd: price.id ? (amountOf.get(price.id) ?? null) : null })),
+    mealBudgetMinUsd: budget.data?.meal_budget_min ?? null,
+    mealBudgetMaxUsd: budget.data?.meal_budget_max ?? null,
+  };
+};
 
 /** The trek's saved files (its printable map and GPS track, null without one), to delete them once a save or a delete no longer points to them. */
 export const getTrekFilePaths = async (trekId: string): Promise<string[]> => {
@@ -330,14 +375,18 @@ export const getTrekFilePaths = async (trekId: string): Promise<string[]> => {
 
 export type SaveTrekResult =
   | { ok: true; trekId: string }
-  | { ok: false; reason: "slug_taken" | "missing_link" | "not_found" | "forbidden" | "failed" };
+  | { ok: false; reason: "slug_taken" | "missing_link" | "not_found" | "forbidden" | "failed" | TranslationSaveFailure };
+
+/** Saving in an extra language: which one, and its address and "Published" switch. */
+export type TrekTranslation = { language: SiteLanguage; fields: TranslationFieldsValues };
 
 /**
  * Adds (trekId null) a trek to the website `siteId`, or updates one (it stays on its website), with its text in the website's language
  * and its photos in one transaction (save_trek).
  */
-export const saveTrek = async (values: TrekFormValues, trekId: string | null, siteId: string): Promise<SaveTrekResult> => {
-  const [supabase, locale] = await Promise.all([createSupabaseServerClient(), contentLocaleOf(siteId)]);
+export const saveTrek = async (values: TrekFormValues, trekId: string | null, siteId: string, translation?: TrekTranslation): Promise<SaveTrekResult> => {
+  const [supabase, mainLanguage] = await Promise.all([createSupabaseServerClient(), contentLocaleOf(siteId)]);
+  const locale = translation?.language ?? mainLanguage;
   const { data, error } = await supabase.rpc("save_trek", {
     p_trek_id: trekId,
     p_locale: locale,
@@ -373,6 +422,8 @@ export const saveTrek = async (values: TrekFormValues, trekId: string | null, si
       route_region_ids: values.routeRegionIds,
     },
     p_text: {
+      // An extra language's own address and "Published" (save_trek ignores them for the main language).
+      ...(translation && { slug: translation.fields.slug, is_published: translation.fields.isPublished }),
       name: values.name,
       summary: values.summary,
       card_badge: values.cardBadge,
@@ -467,6 +518,8 @@ export const saveTrek = async (values: TrekFormValues, trekId: string | null, si
   });
 
   if (!error) return { ok: true, trekId: data };
+  const translationFailure = translationFailureOf(error);
+  if (translationFailure) return { ok: false, reason: translationFailure };
   if (error.code === UNIQUE_VIOLATION) return { ok: false, reason: "slug_taken" };
   if (error.code === FOREIGN_KEY_VIOLATION) return { ok: false, reason: "missing_link" };
   if (error.code === NOT_FOUND) return { ok: false, reason: "not_found" };

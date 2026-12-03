@@ -2,6 +2,8 @@ import { Icon } from "@ttn/ui/icon";
 import { cn } from "@ttn/ui/lib/utils";
 import Link from "next/link";
 
+import { LanguageStatusChips } from "@/components/editor/LanguageStatusChips";
+
 import { ghostIconButton } from "@/components/ui/buttonStyles";
 import { PhotoImage } from "@/features/photos/components/PhotoImage";
 
@@ -84,6 +86,7 @@ export const TrekTable = ({ treks }: { treks: TrekListItem[] }) => {
             </td>
             <td className={cellClass}>
               <Status status={trek.status} />
+              <LanguageStatusChips statuses={trek.languages} />
             </td>
             <td className={cn(cellClass, "whitespace-nowrap text-muted-foreground")}>{trek.editedLabel}</td>
             <td className={cn(cellClass, "text-right")}>
@@ -108,6 +111,7 @@ export const TrekTable = ({ treks }: { treks: TrekListItem[] }) => {
                 {trek.priceFromUsd === null ? "price not set" : `from ${priceLabel(trek.priceFromUsd)}`}
               </span>
               <Status status={trek.status} />
+              <LanguageStatusChips statuses={trek.languages} />
             </span>
           </Link>
         </li>

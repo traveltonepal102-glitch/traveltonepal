@@ -7,6 +7,8 @@ import { FAQ_ID, QUICK_ANSWER_ID, toBlogArticle, toBlogToc } from "./blogArticle
 
 const doc = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Words" }] }] };
 const page = {
+  locale: "en",
+  main_slug: "permits",
   slug: "permits",
   title: " Permits ",
   intro: " The intro ",
@@ -48,7 +50,7 @@ const page = {
   show_sidebar: true,
 } as unknown as WebTravelGuidePageRow;
 
-const trek = { slug: "circuit", name: "Circuit" } as HomeTrekCard;
+const trek = { slug: "circuit", mainSlug: "circuit", language: "en", name: "Circuit" } as HomeTrekCard;
 const source = { page, treks: [trek], guides: [], photosBaseUrl: "https://photos", filesBaseUrl: "https://files", isLive: true, isHidden: false };
 
 describe("toBlogArticle", () => {
@@ -61,6 +63,8 @@ describe("toBlogArticle", () => {
     const blog = toBlogArticle(source);
     expect(blog).toMatchObject({ title: "Permits", intro: "The intro", topicLabel: "Planning", publishedLabel: "Oct 25, 2026", trek: { slug: "circuit" }, showSidebar: true });
     expect(blog?.toc.map((link) => link.id)).toEqual([QUICK_ANSWER_ID, "which-permits", FAQ_ID]);
+    expect(blog?.toc.map((link) => link.label)).toEqual(["Quick answer", "Which permits", "Questions and answers"]);
+    expect(blog?.author.name).toBe("Nar Phu Trek team");
     expect(blog?.faqs.map((faq) => faq.question)).toEqual(["Why?"]);
   });
 
@@ -83,10 +87,20 @@ describe("toBlogArticle", () => {
     expect(toBlogArticle(source)?.updatedLabel).toBeUndefined();
     expect(toBlogArticle({ ...source, page: { ...page, updated_on: "2026-11-02", show_sidebar: false } })).toMatchObject({ updatedLabel: "Nov 2, 2026", showSidebar: false });
   });
+
+  it("dates a German blog the German way and finds its treks by their main slug", () => {
+    const german = { ...page, locale: "de", slug: "genehmigungen", sections: [...(page.sections as unknown[]), { type: "trek", trek_slug: "circuit", content: {} }] } as unknown as WebTravelGuidePageRow;
+    const germanTrek = { ...trek, slug: "rundweg", href: "/de/rundweg", language: "de" } as HomeTrekCard;
+    const blog = toBlogArticle({ ...source, page: german, treks: [germanTrek] });
+    expect(blog).toMatchObject({ language: "de", mainSlug: "permits", publishedLabel: "25. Okt. 2026", trek: { slug: "rundweg" } });
+    expect(blog).toMatchObject({ topicLabel: "Planung", author: { name: "Team von Nar Phu Trek" } });
+    expect(blog?.toc.map((link) => link.label)).toEqual(["Kurz gesagt", "Which permits", "Fragen und Antworten"]);
+    expect(blog?.blocks.find((block) => block.type === "trek")).toMatchObject({ trek: { href: "/de/rundweg", language: "de" } });
+  });
 });
 
 describe("toBlogToc", () => {
   it("skips small headings", () => {
-    expect(toBlogToc([{ type: "heading", id: "a", level: "h2", heading: "A", tocLabel: "A" }, { type: "heading", id: "b", level: "h3", heading: "B", tocLabel: "B" }])).toEqual([{ id: "a", label: "A" }]);
+    expect(toBlogToc([{ type: "heading", id: "a", level: "h2", heading: "A", tocLabel: "A" }, { type: "heading", id: "b", level: "h3", heading: "B", tocLabel: "B" }], "en")).toEqual([{ id: "a", label: "A" }]);
   });
 });

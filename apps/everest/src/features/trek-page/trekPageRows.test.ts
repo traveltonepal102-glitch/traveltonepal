@@ -8,10 +8,14 @@ const page = { headline: "", seo_title: "", seo_description: "", share_id: null 
 
 describe("toTrekTop", () => {
   it("uses the headline, else the name", () => {
-    expect(toTrekTop(summary, page).heading).toBe("Nar Phu Trek");
-    expect(toTrekTop(summary, { ...page, headline: "Nar Phu in 10 days" }).heading).toBe("Nar Phu in 10 days");
-    expect(toTrekTop(summary, page).intro).toBe("Two hidden villages.");
-    expect(toTrekTop(summary, page)).toMatchObject({ buttonLabel: "Trek planen", secondLabel: "Zum Reiseverlauf" });
+    expect(toTrekTop(summary, page, "de").heading).toBe("Nar Phu Trek");
+    expect(toTrekTop(summary, { ...page, headline: "Nar Phu in 10 days" }, "de").heading).toBe("Nar Phu in 10 days");
+    expect(toTrekTop(summary, page, "de").intro).toBe("Two hidden villages.");
+    expect(toTrekTop(summary, page, "de")).toMatchObject({ buttonLabel: "Trek planen", secondLabel: "Zum Reiseverlauf" });
+  });
+
+  it("names the buttons in English on an English page", () => {
+    expect(toTrekTop(summary, page, "en")).toMatchObject({ buttonLabel: "Plan my trek", secondLabel: "See the itinerary" });
   });
 });
 

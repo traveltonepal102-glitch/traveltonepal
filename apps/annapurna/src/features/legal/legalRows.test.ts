@@ -1,9 +1,12 @@
 import type { WebSitePageRow } from "@ttn/site-data/database.types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { SiteSettings } from "@/features/site-settings/types";
 
 import { toLegalDoc } from "./legalRows";
+
+// This website's code with English beside German (as once Sites offers it).
+vi.mock("@ttn/config/sites", async (importOriginal) => ({ ...(await importOriginal<object>()), SITE_CODE_LANGUAGES: { annapurna: ["de", "en"] } }));
 
 const text = (value: string) => ({ type: "paragraph", content: [{ type: "text", text: value }] });
 const heading = (value: string) => ({ type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: value }] });
@@ -62,5 +65,30 @@ describe("a legal page", () => {
     const checked = row([], { content: { body: { type: "doc", content: [] }, lawyerChecked: true } });
     expect(toLegalDoc("terms", checked, settings).ownerNote).toBeUndefined();
     expect(toLegalDoc("terms", row([], { content: "broken" }), settings).sections).toEqual([]);
+  });
+});
+
+describe("the language of a legal page", () => {
+  it("is the row's: German without one, dated the German way", () => {
+    expect(toLegalDoc("terms", row([]), settings)).toMatchObject({ language: "de", updated: "20. Oktober 2026" });
+  });
+
+  it("dates an English page the English way", () => {
+    expect(toLegalDoc("terms", row([], { locale: "en" }), settings)).toMatchObject({ language: "en", updated: "October 20, 2026" });
+  });
+
+  it("writes the cookie table and the registers in English on an English page, listing the same services", () => {
+    const english = row([text("{cookieTable}"), text("{registers}")], { locale: "en" });
+    const body = JSON.stringify(toLegalDoc("cookies", english, settings).lead);
+    expect(body).toContain("Purpose");
+    expect(body).toContain("Counts page visits (only with your consent to analytics)");
+    expect(body).toContain("YouTube, Vimeo, Komoot, Wikiloc and other services embedded in a blog");
+    expect(body).toContain("Department of Tourism, trekking agency registration");
+    expect(body).not.toContain("Zweck");
+    expect(body).not.toContain("Clarity");
+  });
+
+  it("gives the English page its English menu note while no lawyer has checked it", () => {
+    expect(toLegalDoc("terms", row([], { locale: "en" }), settings).ownerNote).toMatch(/^Template text\./);
   });
 });

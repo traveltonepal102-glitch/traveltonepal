@@ -1,0 +1,58 @@
+import { defineWords } from "@/lib/i18n/words";
+
+/**
+ * A blog's fixed words around its text (BlogArticlePage, its top, sidebar, feedback and author box, the contents list
+ * and the structured data). German addresses the visitor as "Sie"; a blog post is an "Artikel", the list "Blog".
+ */
+export const BLOG_ARTICLE_WORDS = defineWords({
+  en: {
+    home: "Home",
+    blog: "Blog",
+    quickAnswer: "Quick answer",
+    questions: "Questions",
+    team: (siteName: string) => `${siteName} team`,
+    aboutBlog: "About this blog",
+    onThisPage: "On this page",
+    keepReading: "Keep reading",
+    allPosts: "All blog posts",
+    checkedBy: (name: string) => `Checked by ${name}`,
+    updated: "Updated",
+    aboutAuthor: "About the author",
+    helpful: "Was this guide helpful?",
+    yes: "Yes",
+    no: "No",
+    thanks: "Thanks for telling us",
+    notSaved: "We could not save that. Please try again.",
+    unreachable: "We could not reach the server. Please try again.",
+    email: "Email",
+    emailSubject: (title: string) => `Question about: ${title}`,
+    share: "Share",
+    linkCopied: "Link copied",
+    copyYourself: "Copy the address from your browser's address bar",
+  },
+  de: {
+    home: "Startseite",
+    blog: "Blog",
+    quickAnswer: "Kurz gesagt",
+    questions: "Häufige Fragen",
+    team: (siteName: string) => `Team von ${siteName}`,
+    aboutBlog: "Zu diesem Artikel",
+    onThisPage: "Auf dieser Seite",
+    keepReading: "Weiterlesen",
+    allPosts: "Alle Artikel",
+    checkedBy: (name: string) => `Geprüft von ${name}`,
+    updated: "Aktualisiert am",
+    aboutAuthor: "Über den Autor",
+    helpful: "War dieser Artikel hilfreich?",
+    yes: "Ja",
+    no: "Nein",
+    thanks: "Danke für Ihr Feedback",
+    notSaved: "Das konnten wir nicht speichern. Bitte versuchen Sie es erneut.",
+    unreachable: "Der Server ist nicht erreichbar. Bitte versuchen Sie es erneut.",
+    email: "E-Mail",
+    emailSubject: (title: string) => `Frage zu: ${title}`,
+    share: "Teilen",
+    linkCopied: "Link kopiert",
+    copyYourself: "Kopieren Sie die Adresse aus der Adresszeile Ihres Browsers",
+  },
+});

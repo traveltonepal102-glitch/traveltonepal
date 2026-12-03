@@ -1,6 +1,9 @@
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import type { TrailIconName } from "@/components/ui/TrailIcon";
 
+import { localWords } from "@/lib/i18n/localWords";
+
+import { ABOUT_WORDS } from "../aboutWords";
 import { ABOUT_SECTIONS } from "../sections";
 import type { AboutBelief, AboutContent } from "../types";
 
@@ -9,18 +12,19 @@ const ICONS: Record<AboutBelief["id"], TrailIconName> = { listen: "users", hones
 type BeliefsSectionProps = Pick<AboutContent, "beliefs" | "safetyLine" | "safetyFacts">;
 
 /** "What we believe" (design: V2About): the four beliefs as icon cards, and under them the safety facts on the dark strip. */
-export const BeliefsSection = ({ beliefs, safetyLine, safetyFacts }: BeliefsSectionProps) => {
+export const BeliefsSection = async ({ beliefs, safetyLine, safetyFacts }: BeliefsSectionProps) => {
   if (beliefs.length === 0 && safetyFacts.length === 0) return null;
+  const words = (await localWords(ABOUT_WORDS)).beliefs;
   const rule = [safetyLine.lead, safetyLine.text].filter(Boolean).join(" ");
 
   return (
     <section id={ABOUT_SECTIONS.beliefs} aria-labelledby="beliefs-h" className="py-12">
       <div className="wrap">
         <h2 id="beliefs-h" className="section-heading">
-          What we believe
+          {words.heading}
         </h2>
         <p className="mt-1.5 text-muted">
-          {beliefs.length === 4 && "Four beliefs behind every trek we plan. "}
+          {beliefs.length === 4 && words.four}
           {rule}
         </p>
         {beliefs.length > 0 && (

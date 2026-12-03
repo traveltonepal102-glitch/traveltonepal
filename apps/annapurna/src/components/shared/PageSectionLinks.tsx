@@ -3,11 +3,15 @@
 import { useEffect, useRef } from "react";
 
 import { useActiveSection } from "@/hooks/useActiveSection";
+import { useWords } from "@/lib/i18n/useWords";
+
+import { SHARED_COMPONENT_WORDS } from "./sharedWords";
 
 type PageSectionLinksProps = { links: readonly { id: string; label: string }[] };
 
 /** The menu of a page's sections, in page order: jumps to each, and underlines the one being read. Scrolls sideways on a phone. */
 export const PageSectionLinks = ({ links }: PageSectionLinksProps) => {
+  const words = useWords(SHARED_COMPONENT_WORDS);
   const { active, jumpTo } = useActiveSection(links.map((link) => link.id));
   const nav = useRef<HTMLElement>(null);
 
@@ -19,7 +23,7 @@ export const PageSectionLinks = ({ links }: PageSectionLinksProps) => {
   }, [active]);
 
   return (
-    <nav ref={nav} aria-label="Auf dieser Seite" className="relative min-w-0 scroll-smooth overflow-x-auto motion-reduce:scroll-auto">
+    <nav ref={nav} aria-label={words.onThisPage} className="relative min-w-0 scroll-smooth overflow-x-auto motion-reduce:scroll-auto">
       <ul className="flex gap-7 text-[15px] font-semibold whitespace-nowrap">
         {links.map((link) => {
           const isActive = link.id === active;

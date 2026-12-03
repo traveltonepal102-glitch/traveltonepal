@@ -1,6 +1,8 @@
 import { formatAltitude } from "@/lib/format";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
 
 import type { HomeDay } from "../types";
+import { SECTION_WORDS } from "../words/sectionWords";
 
 const WIDTH = 1000;
 const HEIGHT = 120;
@@ -13,8 +15,10 @@ const BOTTOM = 112;
  * line drawn across the photo, with the highest point marked. Worked out from the itinerary's days on the server; the
  * numbers are in the itinerary below, so the drawing is decoration and the caption says it in words.
  */
-export const HeroAltitudeRibbon = ({ days }: { days: readonly HomeDay[] }) => {
+export const HeroAltitudeRibbon = async ({ days }: { days: readonly HomeDay[] }) => {
   if (days.length < 2) return null;
+  const language = await currentLanguage();
+  const words = SECTION_WORDS[language].ribbon;
   const heights = days.map((day) => day.altitudeM);
   const low = Math.min(...heights);
   const high = Math.max(...heights);
@@ -46,15 +50,9 @@ export const HeroAltitudeRibbon = ({ days }: { days: readonly HomeDay[] }) => {
       </div>
       {peak && (
         <figcaption className="flex flex-wrap justify-between gap-2 text-[13px] leading-4.5 font-semibold tracking-[0.08em] text-on-ink-label uppercase">
-          <span>
-            Tag 1 · {formatAltitude(days[0]?.altitudeM ?? low)}
-          </span>
-          <span className="text-snow">
-            Höchster Punkt: {peak.topPlace} · {formatAltitude(high)} · Tag {peak.number}
-          </span>
-          <span>
-            Tag {days.length} · {formatAltitude(days.at(-1)?.altitudeM ?? low)}
-          </span>
+          <span>{words.day(1, formatAltitude(days[0]?.altitudeM ?? low, language))}</span>
+          <span className="text-snow">{words.highest(peak.topPlace, formatAltitude(high, language), peak.number)}</span>
+          <span>{words.day(days.length, formatAltitude(days.at(-1)?.altitudeM ?? low, language))}</span>
         </figcaption>
       )}
     </figure>

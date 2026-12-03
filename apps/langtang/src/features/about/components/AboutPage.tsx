@@ -1,7 +1,9 @@
 import { JsonLd } from "@/components/shared/JsonLd";
 import { getHomeData } from "@/features/home/services/homeRepository";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
 
+import { ABOUT_WORDS } from "../aboutWords";
 import { aboutJsonLd } from "../seo";
 import { getAboutContent, listTeam } from "../services/aboutRepository";
 import { AboutCta } from "./AboutCta";
@@ -19,17 +21,18 @@ import { TeamSection } from "./TeamSection";
  * closing call to the main trek. A section with nothing saved is left out.
  */
 export const AboutPage = async () => {
-  const [about, team, { foundedYear }, { trekCard }] = await Promise.all([getAboutContent(), listTeam(), getSiteSettings(), getHomeData()]);
+  const [about, team, { foundedYear }, { trekCard }, language] = await Promise.all([getAboutContent(), listTeam(), getSiteSettings(), getHomeData(), currentLanguage()]);
+  const words = ABOUT_WORDS[language].stats;
   const stats: AboutStat[] = [
-    ...(about.trekkersGuided ? [{ value: about.trekkersGuided, label: "Travellers guided" }] : []),
-    ...(about.trekkingRegions ? [{ value: about.trekkingRegions, label: "Trekking regions" }] : []),
+    ...(about.trekkersGuided ? [{ value: about.trekkersGuided, label: words.travellers }] : []),
+    ...(about.trekkingRegions ? [{ value: about.trekkingRegions, label: words.regions }] : []),
     ...(about.stat ? [about.stat] : []),
-    ...(foundedYear ? [{ value: String(foundedYear), label: "Founded" }] : []),
+    ...(foundedYear ? [{ value: String(foundedYear), label: words.founded }] : []),
   ];
 
   return (
     <main id="main">
-      <JsonLd data={aboutJsonLd(about)} />
+      <JsonLd data={aboutJsonLd(about, language)} />
       <AboutHero top={about.top} stats={stats} />
       <StorySection story={about.story} founder={about.founder} />
       <PromisesSection listen={about.listen} honest={about.honest} flexible={about.flexible} openMind={about.openMind} safetyLine={about.safetyLine} />

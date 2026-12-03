@@ -4,7 +4,10 @@ import Link from "next/link";
 import { primaryButton, whatsAppButton } from "@/components/ui/buttonStyles";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { CONTACT_SECTIONS } from "@/features/contact/sections";
-import { ROUTES } from "@/lib/routes";
+import { localRoutes } from "@/lib/i18n/currentLanguage";
+import { localWords } from "@/lib/i18n/localWords";
+
+import { NAV_WORDS } from "./navWords";
 
 type PlanTrekButtonProps = {
   hasWhatsApp: boolean;
@@ -12,14 +15,16 @@ type PlanTrekButtonProps = {
 };
 
 /** "Plan my trek": opens WhatsApp, in WhatsApp's green with its logo; with no number in Site settings, the contact form. */
-export const PlanTrekButton = ({ hasWhatsApp, className = "" }: PlanTrekButtonProps) =>
-  hasWhatsApp ? (
-    <a href={getWhatsAppUrl("Hello! I would like to plan a Nar Phu trek.")} target="_blank" rel="nofollow noopener" className={`${whatsAppButton} whitespace-nowrap ${className}`}>
+export const PlanTrekButton = async ({ hasWhatsApp, className = "" }: PlanTrekButtonProps) => {
+  const words = await localWords(NAV_WORDS);
+  return hasWhatsApp ? (
+    <a href={getWhatsAppUrl(words.planMessage)} target="_blank" rel="nofollow noopener" className={`${whatsAppButton} whitespace-nowrap ${className}`}>
       <WhatsAppLogo />
-      Plan my trek
+      {words.planTrek}
     </a>
   ) : (
-    <Link href={`${ROUTES.contact}#${CONTACT_SECTIONS.plan}`} className={`${primaryButton} whitespace-nowrap ${className}`}>
-      Plan my trek
+    <Link href={`${(await localRoutes()).contact}#${CONTACT_SECTIONS.plan}`} className={`${primaryButton} whitespace-nowrap ${className}`}>
+      {words.planTrek}
     </Link>
   );
+};

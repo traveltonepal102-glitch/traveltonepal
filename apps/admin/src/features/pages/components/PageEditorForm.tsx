@@ -5,6 +5,8 @@ import { cn } from "@ttn/ui/lib/utils";
 import type { ReactNode } from "react";
 
 import { EditorHeader } from "@/components/editor/EditorHeader";
+import { TranslationFields } from "@/components/editor/TranslationFields";
+import type { TranslationPanel } from "@/components/editor/TranslationFields";
 import { EditorSectionHeading } from "@/components/editor/EditorSectionHeading";
 import { EditorSectionNav } from "@/components/editor/EditorSectionNav";
 import type { EditorSaveAction, EditorSection, SectionReadiness } from "@/components/editor/types";
@@ -15,7 +17,10 @@ import type { FieldErrors } from "@/lib/forms/fieldErrors";
 
 import { PAGES_PATH } from "../constants";
 
-type PageEditorFormProps<Key extends string> = {
+/** A page editor opened for a website with several languages (2026-11-29): its tabs, and in an extra language its "Published" switch. */
+export type PageLanguageProps = { languageTabs?: ReactNode; translation?: TranslationPanel };
+
+type PageEditorFormProps<Key extends string> = PageLanguageProps & {
   action: EditorSaveAction;
   /** e.g. "About us". */
   title: string;
@@ -40,7 +45,7 @@ type PageEditorFormProps<Key extends string> = {
  * One page's editor (design: Admin-pages): back to Pages, the save state, View on site and Publish; the page's
  * sections on the left, top to bottom as on the page. All sections are one form: switching keeps what you typed.
  */
-export const PageEditorForm = <Key extends string>({ action, title, lastSaved, websiteUrl, pathFor, sections, initialKey, readiness, errorLookup, fixedNote, children }: PageEditorFormProps<Key>) => {
+export const PageEditorForm = <Key extends string>({ action, title, lastSaved, websiteUrl, pathFor, sections, initialKey, readiness, errorLookup, fixedNote, children, languageTabs, translation }: PageEditorFormProps<Key>) => {
   const form = useEditorForm<Key>({ action, firstKey: initialKey ?? sections[0].key, firstSectionWithError: errorLookup.firstSectionWithError, isNew: false, lastSaved });
   const [status, statusTone] = form.saveStatus;
   const active = sections.find((section) => section.key === form.activeKey) ?? sections[0];
@@ -56,7 +61,9 @@ export const PageEditorForm = <Key extends string>({ action, title, lastSaved, w
           </a>
         )}
       </EditorHeader>
+      {languageTabs}
       {form.state.status === "error" && <FormAlert message={form.state.message} />}
+      {translation && <TranslationFields {...translation} errors={form.errors} />}
 
       <div className="grid items-start gap-6 desktop:grid-cols-[260px_minmax(0,1fr)]">
         <EditorSectionNav

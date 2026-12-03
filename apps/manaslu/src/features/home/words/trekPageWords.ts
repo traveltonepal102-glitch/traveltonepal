@@ -1,0 +1,161 @@
+import { defineWords } from "@/lib/i18n/words";
+
+import type { HomeSectionKey } from "../types";
+
+/**
+ * The words of a trek page's frame and its later sections on the server (the top, the section menu, the promises under
+ * the booking card, route map, "Why book with us", licences, field guide, questions, reviews, request form, booking
+ * band). Messages that open WhatsApp or email are written in the page's language. German addresses the visitor as "Sie".
+ */
+export const TREK_PAGE_WORDS = defineWords({
+  en: {
+    top: {
+      label: "Top of the page",
+      home: "Home",
+      whatsAppMessage: (trekName: string | undefined) => `Hello! I would like to plan the ${trekName ?? "trek"}.`,
+      tripPdf: "Trip PDF",
+      rating: (rating: number) => rating.toFixed(1),
+      googleReviews: (count: number) => `(${count} Google reviews)`,
+    },
+    menu: {
+      label: "This trek's sections and price",
+      sections: {
+        intro: "Overview",
+        itinerary: "Itinerary",
+        guides: "Your guide",
+        inclusions: "What’s included",
+        route_map: "Route map",
+        pricing: "Dates and prices",
+        packing: "Packing",
+        reviews: "Reviews",
+        faq: "FAQ",
+      } as Partial<Record<HomeSectionKey, string>>,
+      checkDates: "Check dates",
+    },
+    promises: [
+      { title: "Permits handled.", text: "Restricted-area permit, MCAP and ACAP before you arrive." },
+      { title: "Guides from the valley.", text: "Licensed, first-aid trained and fairly paid." },
+      { title: "Your pace.", text: "Private group only, we walk at the pace of the slowest trekker." },
+    ],
+    routeMap: {
+      eyebrow: "Where you walk",
+      open: "Open in Google Maps",
+      pdf: "Printable map (PDF)",
+      gpx: "GPS track (GPX)",
+      frameTitle: (trekName: string) => `Google map of the ${trekName}`,
+      mapBy: "Map by Google Maps. See our",
+      privacy: "privacy policy",
+      privacyAfter: "for how Google handles your data.",
+    },
+    whyBook: { eyebrow: "Book with the local team", title: "Why book your trek with us" },
+    credentials: {
+      eyebrow: "Official verification",
+      title: "Licences and registration",
+      registration: "Tourism registration",
+      licence: "Tourism licence",
+      pan: "Tax number (PAN)",
+      memberships: "Memberships",
+      founded: "Founded",
+      certificate: "Registration certificate",
+      viewCertificate: "View the certificate",
+    },
+    fieldGuide: { eyebrow: "Good to know" },
+    faq: { eyebrow: "Questions" },
+    reviews: {
+      eyebrow: (isAllGoogle: boolean): string => (isAllGoogle ? "Google reviews" : "Reviews"),
+      title: "What trekkers say",
+      count: (count: number) => `${count} reviews`,
+      copied: (isAllGoogle: boolean) => `Copied word for word from ${isAllGoogle ? "our Google profile" : "the review sites"}.`,
+      seeAll: "See all on Google",
+      write: "Write a review",
+    },
+    request: {
+      eyebrow: "Fast reply on WhatsApp",
+      title: (trekName: string) => `Book your ${trekName}`,
+      text: "Direct local prices, no middlemen. Fill this in and your request is written for you.",
+    },
+    band: {
+      eyebrow: "Ready for the Himalaya?",
+      title: (shortName: string) => `Book the ${shortName} with us`,
+      text: "Get a personal itinerary, packing advice and a confirmed price for your group, straight from our team.",
+      whatsAppMessage: (trekName: string) => `Hello! I would like to book the ${trekName}.`,
+      whatsApp: "Ask on WhatsApp",
+      checkDates: "Check dates",
+    },
+  },
+  de: {
+    top: {
+      label: "Seitenanfang",
+      home: "Startseite",
+      whatsAppMessage: (trekName: string | undefined) => `Hallo! Ich möchte den ${trekName ?? "Trek"} planen.`,
+      tripPdf: "Reise-PDF",
+      rating: (rating: number) => rating.toFixed(1).replace(".", ","),
+      googleReviews: (count: number) => `(${count} Google-Bewertungen)`,
+    },
+    menu: {
+      label: "Abschnitte und Preis dieses Treks",
+      sections: {
+        intro: "Überblick",
+        itinerary: "Reiseverlauf",
+        guides: "Ihr Guide",
+        inclusions: "Leistungen",
+        route_map: "Routenkarte",
+        pricing: "Termine und Preise",
+        packing: "Packliste",
+        reviews: "Bewertungen",
+        faq: "FAQ",
+      },
+      checkDates: "Termine prüfen",
+    },
+    promises: [
+      { title: "Genehmigungen erledigt.", text: "Sperrgebietsgenehmigung, MCAP und ACAP liegen vor Ihrer Ankunft bereit." },
+      { title: "Guides aus dem Tal.", text: "Lizenziert, in Erster Hilfe ausgebildet und fair bezahlt." },
+      { title: "Ihr Tempo.", text: "Nur private Gruppen: Wir gehen im Tempo des langsamsten Trekkers." },
+    ],
+    routeMap: {
+      eyebrow: "Wo Sie wandern",
+      open: "In Google Maps öffnen",
+      pdf: "Karte zum Ausdrucken (PDF)",
+      gpx: "GPS-Track (GPX)",
+      frameTitle: (trekName: string) => `Google-Karte: ${trekName}`,
+      mapBy: "Karte von Google Maps. In unserer",
+      privacy: "Datenschutzerklärung",
+      privacyAfter: "erfahren Sie, wie Google mit Ihren Daten umgeht.",
+    },
+    whyBook: { eyebrow: "Buchen Sie beim lokalen Team", title: "Warum Sie Ihren Trek bei uns buchen sollten" },
+    credentials: {
+      eyebrow: "Offizielle Nachweise",
+      title: "Lizenzen und Registrierung",
+      registration: "Registrierung im Tourismus",
+      licence: "Tourismuslizenz",
+      pan: "Steuernummer (PAN)",
+      memberships: "Mitgliedschaften",
+      founded: "Gegründet",
+      certificate: "Registrierungsurkunde",
+      viewCertificate: "Urkunde ansehen",
+    },
+    fieldGuide: { eyebrow: "Gut zu wissen" },
+    faq: { eyebrow: "Fragen" },
+    reviews: {
+      eyebrow: (isAllGoogle: boolean) => (isAllGoogle ? "Google-Bewertungen" : "Bewertungen"),
+      title: "Was Trekker sagen",
+      count: (count: number) => `${count} Bewertungen`,
+      copied: (isAllGoogle: boolean) => `Wortgetreu übernommen ${isAllGoogle ? "aus unserem Google-Profil" : "von den Bewertungsportalen"}.`,
+      seeAll: "Alle auf Google ansehen",
+      write: "Bewertung schreiben",
+    },
+    request: {
+      eyebrow: "Schnelle Antwort auf WhatsApp",
+      title: (trekName: string) => `Buchen Sie Ihren ${trekName}`,
+      text: "Direkte lokale Preise, ohne Zwischenhändler. Füllen Sie das Formular aus, und Ihre Anfrage wird für Sie formuliert.",
+    },
+    band: {
+      eyebrow: "Bereit für den Himalaya?",
+      title: (shortName: string) => `Buchen Sie den ${shortName} bei uns`,
+      text: "Erhalten Sie einen persönlichen Reiseverlauf, Packtipps und einen verbindlichen Preis für Ihre Gruppe, direkt von unserem Team.",
+      whatsAppMessage: (trekName: string) => `Hallo! Ich möchte den ${trekName} buchen.`,
+      whatsApp: "Auf WhatsApp anfragen",
+      checkDates: "Termine prüfen",
+    },
+  },
+});

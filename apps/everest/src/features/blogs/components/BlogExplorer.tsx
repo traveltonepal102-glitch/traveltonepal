@@ -2,25 +2,18 @@
 
 import { GuideCard } from "@/features/home/components/GuideCard";
 import type { HomeGuide } from "@/features/home/types";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 import { blogsPagePath } from "@/lib/routes";
 
 import { EMPTY_BLOG_FILTERS, blogTopics, toBlogPage } from "../blogFiltering";
 import type { BlogFilters } from "../blogFiltering";
+import { BLOGS_WORDS } from "../blogsWords";
 import { useBlogFilters } from "../hooks/useBlogFilters";
 import { BlogPagination } from "./BlogPagination";
 import { BlogSearchBox } from "./BlogSearchBox";
 
 const LIST_ID = "blog-list";
 const CHIP = "inline-flex min-h-10 items-center rounded-full border border-solid px-4 text-[15px] font-semibold no-underline";
-
-const countWords = (total: number) => `${total} Artikel`;
-
-/** "2 Artikel zu „Permit“ im Thema „Planung“", or how many there are and which page this is. */
-const statusLine = (total: number, q: string, topicLabel: string | undefined, page: number, pageCount: number) => {
-  const where = topicLabel ? ` im Thema „${topicLabel}“` : "";
-  if (q) return `${countWords(total)} zu „${q}“${where}`;
-  return `${countWords(total)}${where}${pageCount > 1 ? `, Seite ${page} von ${pageCount}` : ""}`;
-};
 
 type ViewProps = {
   guides: readonly HomeGuide[];
@@ -36,12 +29,14 @@ type ViewProps = {
  * offered for something the server doesn't build.
  */
 const BlogExplorerView = ({ guides, listPage, filters, onChange }: ViewProps) => {
+  const language = useLanguage();
+  const words = BLOGS_WORDS[language];
   const topics = blogTopics(guides);
   const isNarrowed = Boolean(filters.q || filters.topic);
   const { items, page, pageCount, total, isFiltering } = toBlogPage(guides, isNarrowed ? filters : { ...EMPTY_BLOG_FILTERS, page: listPage });
   const topicLabel = topics.find((topic) => topic.id === filters.topic)?.label;
   // By name while narrowed down; otherwise the list is newest first.
-  const listHeading = filters.q ? "Suchergebnisse" : (topicLabel ?? "Neueste Artikel");
+  const listHeading = filters.q ? words.searchResults : (topicLabel ?? words.latestBlogs);
 
   const showPage = (number: number) => {
     onChange?.({ ...filters, page: number }, "push");
@@ -49,12 +44,12 @@ const BlogExplorerView = ({ guides, listPage, filters, onChange }: ViewProps) =>
   };
 
   return (
-    <section aria-label="Alle Artikel" id={LIST_ID} className="wrap flex flex-col gap-7 py-10 md:py-14">
+    <section aria-label={words.allBlogs} id={LIST_ID} className="wrap flex flex-col gap-7 py-10 md:py-14">
       <div className="grid items-center gap-4 md:grid-cols-[minmax(0,1fr)_320px]">
         <div>
           {topics.length > 1 && (
-            <ul aria-label="Themen" className="flex flex-wrap gap-2">
-              {[{ id: null, label: "Alle" }, ...topics].map(({ id, label }) => {
+            <ul aria-label={words.blogTopics} className="flex flex-wrap gap-2">
+              {[{ id: null, label: words.allTopics }, ...topics].map(({ id, label }) => {
                 const isCurrent = filters.topic === id;
                 return (
                   <li key={label}>
@@ -78,28 +73,28 @@ const BlogExplorerView = ({ guides, listPage, filters, onChange }: ViewProps) =>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 className="text-[22px]! leading-7.5!">{listHeading}</h2>
           <p role="status" className="text-[15px] leading-5.75 text-muted">
-            {statusLine(total, filters.q, topicLabel, page, pageCount)}
+            {words.status({ total, q: filters.q, topic: topicLabel, page, pageCount })}
           </p>
         </div>
         {total === 0 ? (
           <div className="flex flex-col items-start gap-3 rounded-2xl bg-ice p-6 md:p-8">
-            <h3>Keine Artikel gefunden</h3>
-            <p>{isFiltering ? "Versuch es mit einem kürzeren Suchwort oder sieh dir alle Artikel an." : "Neue Artikel erscheinen hier."}</p>
+            <h3>{words.noneFound}</h3>
+            <p>{isFiltering ? words.tryShorter : words.newListed}</p>
             {isFiltering && (
               <button type="button" onClick={() => onChange?.(EMPTY_BLOG_FILTERS, "replace")} className={`${CHIP} cursor-pointer border-ocean bg-ocean text-snow hover:text-snow`}>
-                Alle Artikel anzeigen
+                {words.seeAll}
               </button>
             )}
           </div>
         ) : (
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {items.map((guide, index) => (
-              <GuideCard key={guide.slug} guide={guide} isPriority={index === 0} />
+              <GuideCard key={guide.slug} guide={guide} pageLanguage={language} isPriority={index === 0} />
             ))}
           </div>
         )}
       </div>
-      {isNarrowed ? <BlogPagination page={page} pageCount={pageCount} onChoose={showPage} /> : <BlogPagination page={page} pageCount={pageCount} hrefFor={blogsPagePath} />}
+      {isNarrowed ? <BlogPagination page={page} pageCount={pageCount} onChoose={showPage} /> : <BlogPagination page={page} pageCount={pageCount} hrefFor={(target) => blogsPagePath(target, language)} />}
     </section>
   );
 };

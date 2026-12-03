@@ -1,16 +1,18 @@
 import { RichText } from "@/components/shared/RichText";
 import { SiteImage } from "@/components/ui/SiteImage";
+import { localWords } from "@/lib/i18n/localWords";
 
 import type { HomeFieldTopic, HomeTrek } from "../types";
+import { SECTION_WORDS } from "../words/sectionWords";
 import { Accordion } from "./Accordion";
 
 /** One topic's text (its own headings are h4, under the topic's h3), its "Good to know" note and its photo. */
-const TopicBody = ({ topic }: { topic: HomeFieldTopic }) => (
+const TopicBody = async ({ topic }: { topic: HomeFieldTopic }) => (
   <div className="flex flex-col gap-3.5">
     <RichText doc={topic.body} className="flex flex-col gap-2.5 [--text-measure:none]" headingLevel={4} photoSizes="(min-width: 1024px) 720px, 100vw" />
     {topic.note && (
       <div className="flex flex-col gap-1 rounded-[10px] bg-tint px-4 py-3 text-small">
-        <span className="eyebrow text-muted">Good to know</span>
+        <span className="eyebrow text-muted">{(await localWords(SECTION_WORDS)).fieldGuide.note}</span>
         <p className="m-0 [--text-measure:none]">{topic.note}</p>
       </div>
     )}

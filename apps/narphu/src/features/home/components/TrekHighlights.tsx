@@ -2,8 +2,10 @@ import type { SiteImageSource } from "@ttn/site-data/images";
 
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { SiteImage } from "@/components/ui/SiteImage";
+import { localWords } from "@/lib/i18n/localWords";
 
 import type { HomePoint, HomeTrek } from "../types";
+import { SECTION_WORDS } from "../words/sectionWords";
 
 /** How each of the first six tiles looks (design: Highlights bento): a photo, maroon, white, saffron or a wide photo. */
 type TileLook = { kind: "photo" | "maroon" | "white" | "saffron"; span: string };
@@ -44,14 +46,15 @@ const Tile = ({ point, index, look, photo }: TileProps) => {
  * "Why this valley" (design: Highlights): the trek's highlights as a bento of tiles, the first large; photo tiles take
  * the trek's photos after the ones at the top of the page. Highlights after the sixth follow as plain tiles.
  */
-export const TrekHighlights = ({ highlights, photos }: { highlights: HomeTrek["highlights"]; photos: readonly SiteImageSource[] }) => {
+export const TrekHighlights = async ({ highlights, photos }: { highlights: HomeTrek["highlights"]; photos: readonly SiteImageSource[] }) => {
+  const words = (await localWords(SECTION_WORDS)).highlights;
   const pool = photos.slice(3).length >= 3 ? photos.slice(3) : photos;
   let next = 0;
   const photoFor = (look: TileLook) => (look.kind === "photo" ? pool[next++] : undefined);
 
   return (
     <section aria-labelledby="highlights-h" id="highlights" className="flex flex-col gap-9">
-      <SectionHeading id="highlights-h" eyebrow="Why this valley" title={highlights.heading} />
+      <SectionHeading id="highlights-h" eyebrow={words.eyebrow} title={highlights.heading} />
       <ul className="m-0 grid list-none auto-rows-[minmax(250px,auto)] grid-cols-1 gap-4 p-0 md:grid-cols-4">
         {highlights.points.map((point, index) => {
           const look = LOOKS[index] ?? { kind: "white", span: "" };

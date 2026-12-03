@@ -27,6 +27,10 @@ describe("readRefreshTags", () => {
     expect(readRefreshTags({ tags: ["regions", "treks", "regions", "travel-guides"] })).toEqual(["regions", "treks", "travel-guides"]);
   });
 
+  it("refuses a language tag: refreshes name the shared tags only", () => {
+    expect(readRefreshTags({ tags: ["treks:de"] })).toBeNull();
+  });
+
   it("refuses a body that isn't { tags: [known tags] }", () => {
     expect(readRefreshTags(null)).toBeNull();
     expect(readRefreshTags("treks")).toBeNull();
@@ -38,3 +42,4 @@ describe("readRefreshTags", () => {
     expect(readRefreshTags({ tags: Array.from({ length: 50 }, () => "treks") })).toBeNull();
   });
 });
+

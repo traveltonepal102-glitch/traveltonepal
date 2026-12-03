@@ -3,6 +3,7 @@ import type { GuideFeedback, GuideFeedbackResult } from "@ttn/site-data/guideFee
 
 import { createDatabaseClient } from "@/lib/database";
 
+/** The message isn't shown: a Server Action can't know the page's language, so BlogFeedback words the failure itself. */
 export const NOT_SAVED: GuideFeedbackResult = { status: "error", message: "Das konnten wir nicht speichern. Bitte versuch es noch einmal." };
 
 /** Stores one vote: the database checks the blog is live on this website and refuses floods, and keeps nothing about the visitor. */

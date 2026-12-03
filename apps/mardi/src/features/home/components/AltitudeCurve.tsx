@@ -1,33 +1,46 @@
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
+
 import { formatAltitude } from "@/lib/format";
 
 import { axisDays, CHART, chartDots, chartLabels, LINE_HEIGHT } from "../altitudeChartLayout";
 import type { AltitudeProfile } from "../altitudeProfile";
+import { CHART_WORDS } from "../words/chartWords";
 
 /** The fill's gradient: the same on every chart, so a page with two (a blog) may define it twice. */
 const GRADIENT_ID = "altitude-fill";
 
 /** "Altitude each night: Pokhara 822 m, …, day hike to Mardi Himal Base Camp at 4,500 m, …": the curve in words. */
-const describe = (profile: AltitudeProfile) =>
-  `Altitude each night: ${profile.points
-    .map((point) => (point.kind === "high" ? `day hike to ${point.place || "the high point"} at ${formatAltitude(point.altitudeM)}` : `${point.place || `day ${point.day}`} ${formatAltitude(point.altitudeM)}`))
-    .join(", ")}`;
+const describe = (profile: AltitudeProfile, language: SiteLanguage) => {
+  const words = CHART_WORDS[language];
+  return words.described(
+    profile.points
+      .map((point) => {
+        const altitude = formatAltitude(point.altitudeM, language);
+        return point.kind === "high" ? words.dayHike(point.place, altitude) : words.night(point.place, point.day, altitude);
+      })
+      .join(", "),
+  );
+};
+
+type AltitudeCurveProps = { profile: AltitudeProfile; dayCount: number; language: SiteLanguage };
 
 /**
  * The altitude profile's curve (design: V2Home): a forest line over a fading green fill, a white dot per night and day
  * hike with its altitude (a day hike's name over it), the peak in sun, and along the bottom each day with the place it
- * sleeps. Scrolls sideways on a narrow phone, where its labels would be too small to read.
+ * sleeps. Scrolls sideways on a narrow phone, where its labels would be too small to read. In the page's `language`.
  */
-export const AltitudeCurve = ({ profile, dayCount }: { profile: AltitudeProfile; dayCount: number }) => {
+export const AltitudeCurve = ({ profile, dayCount, language }: AltitudeCurveProps) => {
+  const words = CHART_WORDS[language];
   const dots = chartDots(profile, dayCount);
-  const labels = chartLabels(dots, profile);
+  const labels = chartLabels(dots, profile, language);
   const line = dots.map((dot, index) => `${index ? "L" : "M"}${dot.x.toFixed(1)} ${dot.y.toFixed(1)}`).join(" ");
   const first = dots[0];
   const last = dots.at(-1);
   const isPeak = (key: string) => key === `${profile.peak.kind}-${profile.peak.day}`;
 
   return (
-    <div role="group" aria-label="Altitude profile, scrolls sideways" tabIndex={0} className="mt-1.5 overflow-x-auto">
-      <svg role="img" aria-label={describe(profile)} viewBox={`0 0 ${CHART.width} ${CHART.height}`} className="block h-auto w-full min-w-140">
+    <div role="group" aria-label={words.scrolls} tabIndex={0} className="mt-1.5 overflow-x-auto">
+      <svg role="img" aria-label={describe(profile, language)} viewBox={`0 0 ${CHART.width} ${CHART.height}`} className="block h-auto w-full min-w-140">
         <defs>
           <linearGradient id={GRADIENT_ID} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopOpacity=".28" style={{ stopColor: "var(--color-forest)" }} />
@@ -58,7 +71,7 @@ export const AltitudeCurve = ({ profile, dayCount }: { profile: AltitudeProfile;
         <g className="font-body text-[11px]" textAnchor="middle">
           {axisDays(profile, dayCount).map(({ day, x, placeLines }) => (
             <text key={day} x={x} y={CHART.axisY} className="fill-label">
-              {`D${day}`}
+              {words.axisDay(day)}
               {placeLines.map((line, index) => (
                 <tspan key={index} x={x} y={CHART.placeY + index * LINE_HEIGHT} className="fill-text font-semibold">
                   {line}

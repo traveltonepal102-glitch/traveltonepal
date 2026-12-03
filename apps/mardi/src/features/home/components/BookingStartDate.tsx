@@ -2,6 +2,10 @@
 
 import { useId } from "react";
 
+import { useWords } from "@/lib/i18n/useWords";
+
+import { BOOKING_WORDS } from "../words/bookingWords";
+
 import { useBooking } from "./BookingContext";
 import { LABEL } from "./contentStyles";
 
@@ -12,11 +16,12 @@ import { LABEL } from "./contentStyles";
 export const BookingStartDate = () => {
   const { today, startDate, setStartDate } = useBooking();
   const id = useId();
+  const { startDate: label } = useWords(BOOKING_WORDS);
 
   return (
     <div className="mt-3.5">
       <label htmlFor={id} className={`${LABEL} block`}>
-        Start date
+        {label}
       </label>
       {/* 16px text: smaller makes iPhones zoom in when the field is tapped. */}
       <input

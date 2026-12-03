@@ -198,6 +198,10 @@ type TrekTranslationRow = {
   canonical_path: string;
   /** "Hide from Google": noindex, not in the sitemap. */
   hide_from_google: boolean;
+  /** The address in an extra language (/<locale>/<slug>); null for the main language, whose address is the trek's own slug. */
+  slug: string | null;
+  /** An extra language's text is on the website only once published; the main language's always is. */
+  is_published: boolean;
   updated_at: string;
 };
 
@@ -328,7 +332,11 @@ export type SiteRow = {
   position: number;
   /** The website's language and currency (20261115100000_site_language_and_currency.sql); fixed once it is live. */
   language: SiteLanguage;
+  /** Languages offered besides the main one, each at /<language>/… (20261129100000_several_languages_per_website.sql). */
+  extra_languages: SiteLanguage[];
   currency: SiteCurrency;
+  /** Each extra language's currency ({"de": "EUR"}; 20261130100000_currency_per_language.sql). */
+  language_currencies: Json;
   created_at: string;
   created_by: string | null;
   updated_at: string;
@@ -433,6 +441,12 @@ export type SitePageRow = {
 
 type SitePagePhotoRow = { site_id: string; page_slug: SitePageSlug; position: number; photo_id: string };
 
+/** A fixed page's text in one of its website's extra languages (the main language's is the site_pages row); on the website once published. */
+export type SitePageTranslationRow = Pick<
+  SitePageRow,
+  "site_id" | "slug" | "eyebrow" | "heading" | "intro" | "seo_title" | "seo_description" | "seo_keyword" | "content" | "canonical_path" | "hide_from_google" | "created_at" | "updated_at" | "updated_by"
+> & { locale: SiteLanguage; is_published: boolean };
+
 type AuthorRow = {
   id: string;
   /** The website the author writes for (sites.id); never changes. */
@@ -517,6 +531,10 @@ type ArticleTranslationRow = {
   month_notes: Json;
   /** Minutes to read the intro and the sections at 200 words a minute; kept by triggers (article_read_minutes), never written by the admin. */
   read_minutes: number;
+  /** The address in an extra language (/<locale>/<slug>); null for the main language, whose address is the guide's own slug. */
+  slug: string | null;
+  /** An extra language's text is on the website only once published; the main language's always is. */
+  is_published: boolean;
   updated_at: string;
 };
 
@@ -871,6 +889,24 @@ export type Database = {
           Fk<"site_pages_share_photo_id_fkey", "share_photo_id", "photos">,
         ];
       };
+      trek_currency_prices: {
+        Row: { trek_id: string; currency: SiteCurrency; meal_budget_min: number | null; meal_budget_max: number | null; updated_at: string };
+        Insert: { trek_id: string; currency: SiteCurrency; meal_budget_min?: number | null; meal_budget_max?: number | null };
+        Update: { meal_budget_min?: number | null; meal_budget_max?: number | null };
+        Relationships: [];
+      };
+      trek_group_price_amounts: {
+        Row: { price_id: string; currency: SiteCurrency; price: number };
+        Insert: { price_id: string; currency: SiteCurrency; price: number };
+        Update: { price?: number };
+        Relationships: [];
+      };
+      site_page_translations: {
+        Row: SitePageTranslationRow;
+        Insert: Partial<SitePageTranslationRow> & Pick<SitePageTranslationRow, "site_id" | "slug" | "locale" | "heading">;
+        Update: Partial<SitePageTranslationRow>;
+        Relationships: [];
+      };
       site_page_photos: {
         Row: SitePagePhotoRow;
         Insert: SitePagePhotoRow;
@@ -1127,6 +1163,14 @@ export type Database = {
         Args: { p_site_id: string; p_page: Json; p_home_trek_id: string | null };
         Returns: undefined;
       };
+      save_site_page_text: {
+        Args: { p_site_id: string; p_slug: SitePageSlug; p_locale: string; p_page: Json };
+        Returns: undefined;
+      };
+      save_site_pages_text: {
+        Args: { p_site_id: string; p_locale: string; p_pages: Json };
+        Returns: undefined;
+      };
       save_site_pages: {
         Args: { p_pages: Json; p_site_id: string };
         Returns: undefined;
@@ -1150,6 +1194,10 @@ export type Database = {
       save_site: {
         Args: { p_site_id: string | null; p_site: Json };
         Returns: string;
+      };
+      site_language_published: {
+        Args: { p_site: string; p_language: string };
+        Returns: boolean;
       };
       delete_site: {
         Args: { p_site_id: string };

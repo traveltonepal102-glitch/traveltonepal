@@ -6,6 +6,9 @@ import type { ReactNode } from "react";
 
 import { SiteImage } from "@/components/ui/SiteImage";
 import { photosPublicBaseUrl } from "@/env";
+import { localWords } from "@/lib/i18n/localWords";
+
+import { SHARED_COMPONENT_WORDS } from "./sharedWords";
 
 /** Links in the text (design: `.prose a`): forest and underlined. */
 const LINK = "font-semibold text-forest underline underline-offset-3 hover:text-forest-deep";
@@ -66,7 +69,11 @@ const Photo = ({ image, sizes }: { image: RichTextImage; sizes: string }) => {
 /** The level of the text's headings: one below the heading the text sits under (h3 under an h2, h4 under an h3). */
 type HeadingLevel = 3 | 4;
 
-const Block = ({ block, headingLevel, photoSizes }: { block: RichTextBlock; headingLevel: HeadingLevel; photoSizes: string }) => {
+/** How every block of a text is shown: its headings' level, its photos' `sizes`, and its tables' label in the page's language. */
+type BlockOptions = { headingLevel: HeadingLevel; photoSizes: string; tableLabel: string };
+
+const Block = ({ block, options }: { block: RichTextBlock; options: BlockOptions }) => {
+  const { headingLevel, photoSizes } = options;
   if (block.type === "paragraph") {
     return block.content?.length ? (
       <p>
@@ -88,7 +95,7 @@ const Block = ({ block, headingLevel, photoSizes }: { block: RichTextBlock; head
     const [first, ...others] = block.content;
     const hasHead = Boolean(first?.content.every((cell) => cell.type === "tableHeader"));
     return (
-      <div role="group" aria-label="Table, scrolls sideways" tabIndex={0} className="table-scroll rounded-xl border border-solid border-rule">
+      <div role="group" aria-label={options.tableLabel} tabIndex={0} className="table-scroll rounded-xl border border-solid border-rule">
         <table className="w-full border-collapse text-[15px] leading-normal">
           {hasHead && first && (
             <thead>
@@ -96,7 +103,7 @@ const Block = ({ block, headingLevel, photoSizes }: { block: RichTextBlock; head
                 {first.content.map((cell, cellIndex) => (
                   <th key={cellIndex} scope="col" className="border-0 border-b border-solid border-rule bg-shade px-3 py-2.5 text-left align-top text-xs leading-4 font-bold tracking-[0.06em] text-label uppercase">
                     {cell.content.map((child, childIndex) => (
-                      <Block key={childIndex} block={child} headingLevel={headingLevel} photoSizes={photoSizes} />
+                      <Block key={childIndex} block={child} options={options} />
                     ))}
                   </th>
                 ))}
@@ -111,7 +118,7 @@ const Block = ({ block, headingLevel, photoSizes }: { block: RichTextBlock; head
                   return (
                     <Cell key={cellIndex} className={`px-3 py-2.75 text-left align-top ${Cell === "th" ? "font-bold text-night" : ""}`}>
                       {cell.content.map((child, childIndex) => (
-                        <Block key={childIndex} block={child} headingLevel={headingLevel} photoSizes={photoSizes} />
+                        <Block key={childIndex} block={child} options={options} />
                       ))}
                     </Cell>
                   );
@@ -134,7 +141,7 @@ const Block = ({ block, headingLevel, photoSizes }: { block: RichTextBlock; head
           className={`space-y-1.5 ${isOrdered ? "" : TICK}`}
         >
           {item.content.map((child, childIndex) => (
-            <Block key={childIndex} block={child} headingLevel={headingLevel} photoSizes={photoSizes} />
+            <Block key={childIndex} block={child} options={options} />
           ))}
         </li>
       ))}
@@ -152,10 +159,13 @@ type RichTextProps = {
 };
 
 /** Text written in the admin's rich text editor, as plain HTML on the server, in this website's look. */
-export const RichText = ({ doc, className = "flex flex-col gap-3.5", headingLevel = 3, photoSizes = COLUMN_PHOTO_SIZES }: RichTextProps) => (
-  <div className={className}>
-    {doc.content.map((block, index) => (
-      <Block key={index} block={block} headingLevel={headingLevel} photoSizes={photoSizes} />
-    ))}
-  </div>
-);
+export const RichText = async ({ doc, className = "flex flex-col gap-3.5", headingLevel = 3, photoSizes = COLUMN_PHOTO_SIZES }: RichTextProps) => {
+  const options = { headingLevel, photoSizes, tableLabel: (await localWords(SHARED_COMPONENT_WORDS)).table };
+  return (
+    <div className={className}>
+      {doc.content.map((block, index) => (
+        <Block key={index} block={block} options={options} />
+      ))}
+    </div>
+  );
+};

@@ -2,23 +2,27 @@ import { getWhatsAppUrl } from "@ttn/config/contact";
 import Image from "next/image";
 import Link from "next/link";
 
+import { OtherLanguageLabel } from "@/components/shared/OtherLanguageLabel";
 import { outlineButton, primaryButton } from "@/components/ui/buttonStyles";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { getHomeData } from "@/features/home/services/homeRepository";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
-import { ROUTES } from "@/lib/routes";
+import { routesOf } from "@/lib/routes";
 
+import { NOT_FOUND_WORDS } from "../notFoundWords";
 import { popularLinks } from "../popularLinks";
 import { NotFoundSearch } from "./NotFoundSearch";
 
 /**
  * A page that doesn't exist (design: 404 page): what happened, a search of the travel guides, the way back to the trek
  * and to WhatsApp (when a number is in Site settings), the home page's photo with the red panda, and the pages most
- * people look for. The route answers a real 404 status.
+ * people look for, in the page's language. The route answers a real 404 status.
  */
 export const NotFoundPage = async () => {
   const [home, { phoneDisplay }] = await Promise.all([getHomeData(), getSiteSettings()]);
+  const { language } = home;
+  const words = NOT_FOUND_WORDS[language];
   const links = popularLinks(home);
   const photo = home.top.photo;
 
@@ -26,20 +30,18 @@ export const NotFoundPage = async () => {
     <main id="main">
       <div className="wrap flex flex-wrap items-center gap-12 pt-[clamp(48px,8vw,110px)] pb-[clamp(56px,8vw,110px)]">
         <div className="flex flex-[1_1_420px] flex-col gap-4.5">
-          <span className="eyebrow">Error 404 · Page not found</span>
-          <h1 className="text-[clamp(40px,5.6vw,68px)]! leading-[1.02]!">This trail doesn’t go anywhere.</h1>
-          <p className="max-w-130 text-[19px] text-muted">
-            The page you were looking for has moved or never existed. Even our guides take a wrong turn sometimes. Here is the way back to the valley.
-          </p>
-          <NotFoundSearch />
+          <span className="eyebrow">{words.eyebrow}</span>
+          <h1 className="text-[clamp(40px,5.6vw,68px)]! leading-[1.02]!">{words.heading}</h1>
+          <p className="max-w-130 text-[19px] text-muted">{words.text}</p>
+          <NotFoundSearch language={language} />
           <div className="actions mt-1.5">
-            <Link href={ROUTES.home} className={`${primaryButton} min-h-13`}>
-              Back to the trek
+            <Link href={routesOf(language).home} className={`${primaryButton} min-h-13`}>
+              {words.backToTrek}
             </Link>
             {phoneDisplay && (
-              <a href={getWhatsAppUrl("Hello! I was looking for a page on your website and could not find it.")} target="_blank" rel="nofollow noopener" className={`${outlineButton} min-h-13`}>
+              <a href={getWhatsAppUrl(words.whatsAppMessage)} target="_blank" rel="nofollow noopener" className={`${outlineButton} min-h-13`}>
                 <WhatsAppLogo />
-                Ask us on WhatsApp
+                {words.askOnWhatsApp}
               </a>
             )}
           </div>
@@ -61,17 +63,24 @@ export const NotFoundPage = async () => {
         <section aria-labelledby="not-found-popular-h" className="border-0 border-t border-solid border-line bg-snow">
           <div className="wrap flex flex-col gap-4.5 pt-10 pb-12">
             <h2 id="not-found-popular-h" className="text-2xl!">
-              Most people were looking for
+              {words.popularHeading}
             </h2>
             <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-3.5 p-0">
-              {links.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="flex h-full flex-col gap-1 rounded-md border border-solid border-line bg-paper px-5 py-4.5 text-ink no-underline hover:border-rust hover:text-ink">
-                    <strong className="font-display text-lg">{link.title}</strong>
-                    <span className="text-[15px] text-muted">{link.text}</span>
-                  </Link>
-                </li>
-              ))}
+              {links.map((link) => {
+                // A travel guide not translated yet: its words are in its own language, and the card says so.
+                const itemLanguage = link.language ?? language;
+                return (
+                  <li key={link.href}>
+                    <Link href={link.href} className="flex h-full flex-col gap-1 rounded-md border border-solid border-line bg-paper px-5 py-4.5 text-ink no-underline hover:border-rust hover:text-ink">
+                      <span lang={itemLanguage === language ? undefined : itemLanguage} className="contents">
+                        <strong className="font-display text-lg">{link.title}</strong>
+                        <span className="text-[15px] text-muted">{link.text}</span>
+                      </span>
+                      <OtherLanguageLabel itemLanguage={itemLanguage} pageLanguage={language} className="self-start" />
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </section>

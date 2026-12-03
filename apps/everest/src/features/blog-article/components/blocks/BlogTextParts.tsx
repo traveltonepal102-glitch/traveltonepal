@@ -6,15 +6,20 @@ import { outlineOnDarkButton, whatsAppButton } from "@/components/ui/buttonStyle
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
+import { localWords } from "@/lib/i18n/localWords";
+
+import { BLOG_BLOCK_WORDS } from "./blogBlockWords";
 
 const CALLOUT = {
-  note: { box: "border-line bg-ice", icon: "doc", iconColor: "text-ocean", label: "Gut zu wissen" },
-  warning: { box: "border-glacier-line bg-glacier-tint", icon: "shield", iconColor: "text-glacier-ink", label: "Achtung" },
+  note: { box: "border-line bg-ice", icon: "doc", iconColor: "text-ocean" },
+  warning: { box: "border-glacier-line bg-glacier-tint", icon: "shield", iconColor: "text-glacier-ink" },
 } as const;
 
 /** A note or a warning, with its label for those who can't see the colour. */
-export const BlogCallout = ({ tone, body }: { tone: "note" | "warning"; body: RichTextDoc }) => {
-  const { box, icon, iconColor, label } = CALLOUT[tone];
+export const BlogCallout = async ({ tone, body }: { tone: "note" | "warning"; body: RichTextDoc }) => {
+  const { box, icon, iconColor } = CALLOUT[tone];
+  const label = (await localWords(BLOG_BLOCK_WORDS)).callout[tone];
   return (
     <aside aria-label={label} className={`flex gap-3 rounded-[14px] border border-solid p-4.5 ${box}`}>
       <TrailIcon name={icon} size={22} className={`mt-0.5 flex-none ${iconColor}`} />
@@ -27,8 +32,10 @@ export const BlogCallout = ({ tone, body }: { tone: "note" | "warning"; body: Ri
 };
 
 /** A checklist in its own card. */
-export const BlogChecklist = ({ heading, items }: { heading: string; items: readonly string[] }) => (
-  <section aria-label={heading || "Checkliste"} className="flex flex-col gap-3 rounded-2xl border border-solid border-line p-5">
+export const BlogChecklist = async ({ heading, items }: { heading: string; items: readonly string[] }) => {
+  const words = await localWords(BLOG_BLOCK_WORDS);
+  return (
+  <section aria-label={heading || words.checklist} className="flex flex-col gap-3 rounded-2xl border border-solid border-line p-5">
     {heading && <h3 className="text-xl! leading-6.5!">{heading}</h3>}
     <ul className="flex flex-col gap-2.5">
       {items.map((item) => (
@@ -41,12 +48,13 @@ export const BlogChecklist = ({ heading, items }: { heading: string; items: read
       ))}
     </ul>
   </section>
-);
+  );
+};
 
-/** A question to us in the middle of the blog: the admin's words start the WhatsApp message. Left out without a number in Site settings. */
 /** "Ask us" in the middle of a blog: the heading typed in the editor, WhatsApp and email (each only with its detail in Site settings). */
 export const BlogCta = async ({ heading, buttonText, message }: { heading: string; buttonText: string; message: string }) => {
-  const { phoneDisplay, email } = await getSiteSettings();
+  const language = await currentLanguage();
+  const { phoneDisplay, email } = await getSiteSettings(language);
   if (!phoneDisplay && !email) return null;
 
   return (
@@ -62,7 +70,7 @@ export const BlogCta = async ({ heading, buttonText, message }: { heading: strin
         {email && (
           <a href={getEmailUrl({ subject: heading, body: message })} rel="nofollow" className={outlineOnDarkButton}>
             <TrailIcon name="mail" />
-            E-Mail schreiben
+            {BLOG_BLOCK_WORDS[language].emailUs}
           </a>
         )}
       </div>
@@ -70,8 +78,15 @@ export const BlogCta = async ({ heading, buttonText, message }: { heading: strin
   );
 };
 
-export const BlogQuote = ({ text }: { text: string }) => (
-  <blockquote className="border-0 border-l-4 border-solid border-glacier py-1 pl-5">
-    <p className="font-display text-2xl leading-8.5 font-semibold text-ocean-deep">„{text}“</p>
-  </blockquote>
-);
+export const BlogQuote = async ({ text }: { text: string }) => {
+  const [open, close] = (await localWords(BLOG_BLOCK_WORDS)).quoteMarks;
+  return (
+    <blockquote className="border-0 border-l-4 border-solid border-glacier py-1 pl-5">
+      <p className="font-display text-2xl leading-8.5 font-semibold text-ocean-deep">
+        {open}
+        {text}
+        {close}
+      </p>
+    </blockquote>
+  );
+};

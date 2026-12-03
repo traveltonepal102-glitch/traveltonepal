@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { toPageSeoOverrides } from "./pageSeoOverrides";
 
-const row = (page_slug: string, canonical_path: string, hide_from_google = false, page_kind: WebPageSeoOverrideRow["page_kind"] = "trek"): WebPageSeoOverrideRow => ({ page_kind, page_slug, locale: "en", canonical_path, hide_from_google });
+const row = (page_slug: string, canonical_path: string, hide_from_google = false, page_kind: WebPageSeoOverrideRow["page_kind"] = "trek", locale: WebPageSeoOverrideRow["locale"] = "de"): WebPageSeoOverrideRow => ({ page_kind, page_slug, locale, canonical_path, hide_from_google });
 const LISTED = new Set(["/", "/a", "/b", "/c", "/d", "/e"]);
 
 describe("toPageSeoOverrides", () => {
@@ -26,5 +26,11 @@ describe("toPageSeoOverrides", () => {
 
   it("leaves other kinds of page alone", () => {
     expect(toPageSeoOverrides([row("about", "", true, "page"), row("x", "", true, "region")], LISTED).hidden.size).toBe(0);
+  });
+
+  it("names an English page by its English address", () => {
+    const { hidden, canonicals } = toPageSeoOverrides([row("a", "", true, "guide", "en"), row("c", "/en/b", false, "trek", "en")], new Set(["/en/b", "/en/c"]));
+    expect(hidden.has("/en/a")).toBe(true);
+    expect(canonicals.get("/en/c")).toBe("/en/b");
   });
 });

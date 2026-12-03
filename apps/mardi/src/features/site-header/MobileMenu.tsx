@@ -4,13 +4,18 @@ import Link from "next/link";
 import type { MouseEvent, ReactNode } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { OtherLanguageLabel } from "@/components/shared/OtherLanguageLabel";
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 
+import { MOBILE_MENU_WORDS } from "./navWords";
 import type { NavMenu } from "./types";
 
 type MobileMenuProps = {
   menus: readonly NavMenu[];
   links: readonly { href: string; label: string }[];
+  /** Under the links: the language menu (nothing for a website with one language). */
+  languageSwitch: ReactNode;
   /** At the bottom of the panel: the WhatsApp and email buttons. */
   children: ReactNode;
 };
@@ -25,7 +30,9 @@ const ROW =
  * dialog: focus stays in it, Escape closes it and focus goes back to the button). "Treks" folds open with the list of
  * treks. A link chosen, a tap beside the panel, or the screen growing wide enough for the full menu closes it.
  */
-export const MobileMenu = ({ menus, links, children }: MobileMenuProps) => {
+export const MobileMenu = ({ menus, links, languageSwitch, children }: MobileMenuProps) => {
+  const language = useLanguage();
+  const words = MOBILE_MENU_WORDS[language];
   const dialog = useRef<HTMLDialogElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const id = useId();
@@ -49,13 +56,13 @@ export const MobileMenu = ({ menus, links, children }: MobileMenuProps) => {
 
   return (
     <>
-      <button type="button" onClick={open} aria-label="Menu" aria-expanded={isOpen} aria-controls={id} className="inline-flex size-11 flex-none cursor-pointer items-center justify-center rounded-full border border-solid border-line bg-snow text-night hover:border-forest min-[1001px]:hidden">
+      <button type="button" onClick={open} aria-label={words.menu} aria-expanded={isOpen} aria-controls={id} className="inline-flex size-11 flex-none cursor-pointer items-center justify-center rounded-full border border-solid border-line bg-snow text-night hover:border-forest min-[1001px]:hidden">
         <TrailIcon name="menu" size={22} className="[stroke-width:2]" />
       </button>
       <dialog
         id={id}
         ref={dialog}
-        aria-label="Menu"
+        aria-label={words.menu}
         onClose={() => setIsOpen(false)}
         onClick={closeOnLinkOrBackdrop}
         className="m-0 ml-auto h-dvh max-h-none w-[min(24rem,calc(100%-3rem))] max-w-none overscroll-contain border-0 bg-snow p-0 text-text transition-transform duration-200 backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-night/55 starting:translate-x-full motion-reduce:transition-none"
@@ -63,14 +70,14 @@ export const MobileMenu = ({ menus, links, children }: MobileMenuProps) => {
         {isOpen && (
         <div className="flex min-h-full flex-col gap-6 px-5 pt-3 pb-6">
           <div className="flex items-center justify-between">
-            <p className="eyebrow">Menu</p>
+            <p className="eyebrow">{words.menu}</p>
             {/* The first thing focusable: where showModal() puts the focus. */}
-            <button type="button" onClick={close} aria-label="Close menu" className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-solid border-line bg-snow text-night hover:border-forest">
+            <button type="button" onClick={close} aria-label={words.close} className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-solid border-line bg-snow text-night hover:border-forest">
               <TrailIcon name="close" size={22} />
             </button>
           </div>
 
-          <nav aria-label="Main">
+          <nav aria-label={words.mainMenu}>
             <ul className="m-0 flex list-none flex-col p-0">
               {menus
                 .filter((menu) => menu.items.length > 0)
@@ -85,8 +92,11 @@ export const MobileMenu = ({ menus, links, children }: MobileMenuProps) => {
                         {menu.items.map((item) => (
                           <li key={item.title}>
                             <Link href={item.href} className="flex min-h-11 flex-col justify-center rounded-[10px] px-2 py-1.5 no-underline hover:bg-shade">
-                              <span className="text-base leading-5.5 font-bold text-night">{item.title}</span>
+                              <span lang={item.language && item.language !== language ? item.language : undefined} className="text-base leading-5.5 font-bold text-night">
+                                {item.title}
+                              </span>
                               {item.text && <span className="text-fine text-muted">{item.text}</span>}
+                              {item.language && <OtherLanguageLabel itemLanguage={item.language} pageLanguage={language} className="self-start" />}
                             </Link>
                           </li>
                         ))}
@@ -111,6 +121,8 @@ export const MobileMenu = ({ menus, links, children }: MobileMenuProps) => {
               ))}
             </ul>
           </nav>
+
+          {languageSwitch}
 
           <div className="mt-auto flex flex-col gap-2.5">{children}</div>
         </div>

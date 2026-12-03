@@ -2,11 +2,14 @@ import { SiteImage } from "@/components/ui/SiteImage";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 
 import type { HomeReview } from "../types";
+import type { TREK_PAGE_WORDS } from "../words/trekPageWords";
+
+type ReviewWords = Pick<(typeof TREK_PAGE_WORDS)["de"]["reviews"], "stars" | "readMore">;
 
 const SITE_NAMES = { google: "Google", tripadvisor: "Tripadvisor" } as const;
 
-/** One review from Google or Tripadvisor, word for word: five lines, then the link to the original. */
-export const ReviewCard = ({ review }: { review: HomeReview }) => (
+/** One review from Google or Tripadvisor, word for word: five lines, then the link to the original (`words` in the page's language). */
+export const ReviewCard = ({ review, words }: { review: HomeReview; words: ReviewWords }) => (
   <article className="flex h-full flex-col gap-3 rounded-[14px] border border-solid border-line bg-snow p-5.5 shadow-card">
     <div className="flex items-center gap-3">
       <span aria-hidden="true" className="relative inline-flex size-11 flex-none items-center justify-center overflow-hidden rounded-full bg-navy text-lg font-semibold text-snow">
@@ -24,14 +27,14 @@ export const ReviewCard = ({ review }: { review: HomeReview }) => (
         <span className="flex-none text-sm font-semibold text-muted">{SITE_NAMES[review.source]}</span>
       )}
     </div>
-    <p role="img" aria-label={`${review.rating} von 5 Sternen`} className="flex gap-0.5 text-sun">
+    <p role="img" aria-label={words.stars(review.rating)} className="flex gap-0.5 text-sun">
       {Array.from({ length: review.rating }, (_, star) => (
         <TrailIcon key={star} name="star" className="fill-sun" />
       ))}
     </p>
     <p className="line-clamp-5 text-base leading-6.25">{review.text}</p>
     <a href={review.url} rel="noopener noreferrer" className="mt-auto text-[15px] font-semibold">
-      Mehr bei {SITE_NAMES[review.source]} lesen
+      {words.readMore(SITE_NAMES[review.source])}
     </a>
   </article>
 );

@@ -8,12 +8,13 @@ const pageRow = (content: unknown) =>
 
 describe("the top of the home page", () => {
   it("reads the admin's words and the photo's description", () => {
-    const top = toHomeTop(pageRow({ photoAlt: "Manaslu at sunrise", buttonLabel: "Plan it", secondLabel: "See days" }), "https://photos");
+    const top = toHomeTop(pageRow({ photoAlt: "Manaslu at sunrise", buttonLabel: "Plan it", secondLabel: "See days" }), "https://photos", "de");
     expect(top).toMatchObject({ eyebrow: "Season", buttonLabel: "Plan it", secondLabel: "See days", photo: { alt: "Manaslu at sunrise", src: "https://photos/p1" } });
   });
 
   it("has a default WhatsApp button, however broken the content", () => {
-    expect(toHomeTop(pageRow(null), "https://photos")).toMatchObject({ buttonLabel: "Trek per WhatsApp planen", secondLabel: "" });
+    expect(toHomeTop(pageRow(null), "https://photos", "de")).toMatchObject({ buttonLabel: "Trek per WhatsApp planen", secondLabel: "" });
+    expect(toHomeTop(pageRow(null), "https://photos", "en").buttonLabel).toBe("Plan my trek on WhatsApp");
   });
 });
 
@@ -22,7 +23,7 @@ const review = (id: string, reviewed_on: string) => ({ id, reviewer_name: id, re
 describe("reviews", () => {
   it("shows the newest six, saying how long ago", () => {
     const rows = ["2026-01-01", "2026-10-01", "2026-02-01", "2026-03-01", "2026-04-01", "2026-05-01", "2026-06-01"].map((day) => review(day, day));
-    const shown = toHomeReviews(rows, "https://photos", new Date("2026-11-01T00:00:00Z"));
+    const shown = toHomeReviews(rows, "https://photos", new Date("2026-11-01T00:00:00Z"), "de");
     expect(shown).toHaveLength(6);
     expect(shown[0]).toMatchObject({ id: "2026-10-01", when: "vor einem Monat" });
     expect(shown.map((item) => item.id)).not.toContain("2026-01-01");
@@ -34,18 +35,30 @@ describe("reviews", () => {
   });
 });
 
-const guide = (slug: string, published_on: string, is_featured = false) => ({ slug, title: slug, card_text: "", topic: "planning", published_on, read_minutes: 4, is_featured, cover_id: null, cover_variant_widths: null, cover_alt: "" }) as unknown as WebTravelGuideRow;
+const guide = (slug: string, published_on: string, is_featured = false, locale = "de", main_slug = slug) => ({ slug, main_slug, locale, title: slug, card_text: "", topic: "planning", published_on, read_minutes: 4, is_featured, cover_id: null, cover_variant_widths: null, cover_alt: "" }) as unknown as WebTravelGuideRow;
 
 describe("guides", () => {
   it("puts the featured guide first, then the newest", () => {
-    const shown = toAllGuides([guide("old", "2026-01-01"), guide("new", "2026-09-01"), guide("featured", "2025-01-01", true)], "https://photos");
+    const shown = toAllGuides([guide("old", "2026-01-01"), guide("new", "2026-09-01"), guide("featured", "2025-01-01", true)], "https://photos", "de");
     expect(shown.map((item) => item.slug)).toEqual(["featured", "new", "old"]);
-    expect(shown[1].meta).toBe("1. Sept. 2026 · 4 Min. Lesezeit");
+    expect(shown[1]).toMatchObject({ meta: "1. Sept. 2026 · 4 Min. Lesezeit", tag: "Planung" });
+    expect(shown[1]).toMatchObject({ href: "/new", mainSlug: "new", language: "de" });
+  });
+
+  it("links an English guide to its English page and a German one (not translated yet) to its German page", () => {
+    const shown = toAllGuides([guide("cost-en", "2026-09-01", false, "en", "kosten"), guide("old", "2026-01-01")], "https://photos", "en");
+    expect(shown.map(({ href, mainSlug, language }) => ({ href, mainSlug, language }))).toEqual([
+      { href: "/en/cost-en", mainSlug: "kosten", language: "en" },
+      { href: "/old", mainSlug: "old", language: "de" },
+    ]);
+    expect(shown[0]).toMatchObject({ meta: "Sep 1, 2026 · 4 min read", tag: "Planning" });
+    expect(slugs(toTrekPageGuides(shown, ["kosten"]))).toEqual(["cost-en"]);
   });
 
   const all = toAllGuides(
     ["a", "b", "c", "d", "e", "f"].map((slug, index) => guide(slug, `2026-0${9 - index}-01`, slug === "a")),
     "https://photos",
+    "de",
   );
   const slugs = (guides: readonly { slug: string }[]) => guides.map((item) => item.slug);
 

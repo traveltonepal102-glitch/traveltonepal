@@ -2,7 +2,10 @@
 
 import { useId } from "react";
 
-import { formatUsdCode } from "@/lib/format";
+import { formatDays, formatUsdCode } from "@/lib/format";
+import { useLanguage } from "@/lib/i18n/useLanguage";
+
+import { BOOKING_WORDS } from "../words/clientWords";
 
 import { BookingContactButtons } from "./BookingContactButtons";
 import { useBooking } from "./BookingContext";
@@ -17,31 +20,33 @@ const FIELD = "min-h-12 w-full rounded-xl border-[1.5px] border-solid border-fie
  * list; the day and the group go into the WhatsApp message and the email.
  */
 export const BookingCard = ({ trekName, shortName, days }: BookingCardProps) => {
-  const { prices, chosenIndex, choose, today, startDate, setStartDate } = useBooking();
+  const { prices, chosenIndex, choose, today, startDate, setStartDate, currency } = useBooking();
+  const language = useLanguage();
+  const words = BOOKING_WORDS[language];
   const id = useId();
   const chosen = prices[chosenIndex];
 
   return (
     <div className="flex flex-col gap-3.5 rounded-3xl border border-solid border-line bg-snow px-5.5 py-6 shadow-raised">
       <h2 id="book-h" className="text-center font-body! text-[13px]! leading-4.5! font-semibold tracking-[0.14em] text-muted uppercase">
-        {shortName} · {days} days
+        {shortName} · {formatDays(days, language)}
       </h2>
       {chosen && (
         <p className="m-0 flex max-w-none flex-col items-center text-center">
           <span>
-            <strong className="text-[38px] leading-11 font-semibold text-ink">{formatUsdCode(chosen.priceUsd)}</strong>
-            <span className="text-xl text-muted"> / person</span>
+            <strong className="text-[38px] leading-11 font-semibold text-ink">{formatUsdCode(chosen.priceUsd, language, currency)}</strong>
+            <span className="text-xl text-muted">{words.perPerson}</span>
           </span>
-          <span className="text-sm leading-5 text-muted">for {chosen.label} · private trek</span>
+          <span className="text-sm leading-5 text-muted">{words.forGroup(chosen.label)}</span>
         </p>
       )}
 
       {prices.length > 1 && (
         <fieldset className="m-0 rounded-xl border-0 bg-cream px-2.5 pt-3 pb-2">
-          <legend className="sr-only">Choose your group size</legend>
+          <legend className="sr-only">{words.chooseGroup}</legend>
           <p aria-hidden="true" className="m-0 flex max-w-none justify-between border-0 border-b-[1.5px] border-solid border-maroon px-2 pb-2 text-[15px] leading-5 font-semibold text-maroon">
-            <span>Choose your group size</span>
-            <span>Price per person</span>
+            <span>{words.chooseGroup}</span>
+            <span>{words.pricePerPerson}</span>
           </p>
           <ul className="m-0 flex list-none flex-col p-0 pt-1">
             {prices.map((price, index) => {
@@ -55,28 +60,28 @@ export const BookingCard = ({ trekName, shortName, days }: BookingCardProps) => 
                     </span>
                     <span>{price.label}</span>
                     <span aria-hidden="true" className="flex-1 translate-y-1 border-0 border-b-2 border-dotted border-field" />
-                    <span>{formatUsdCode(price.priceUsd)}</span>
+                    <span>{formatUsdCode(price.priceUsd, language, currency)}</span>
                   </label>
                 </li>
               );
             })}
           </ul>
-          <p className="m-0 px-2 pt-1.5 text-[13px] leading-4.5 text-muted">Bigger groups pay less per person.</p>
+          <p className="m-0 px-2 pt-1.5 text-[13px] leading-4.5 text-muted">{words.biggerGroups}</p>
         </fieldset>
       )}
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${id}-date`} className="text-[15px] leading-5 font-semibold text-ink">
-          Start date
+          {words.startDate}
         </label>
         <input id={`${id}-date`} type="date" value={startDate} min={today || undefined} onChange={(event) => setStartDate(event.target.value)} className={FIELD} />
-        <span className="text-[13px] leading-4.5 text-muted">Private trek: start on any day you like.</span>
+        <span className="text-[13px] leading-4.5 text-muted">{words.anyDay}</span>
       </div>
 
       <div className="flex flex-col gap-2">
         <BookingContactButtons trekName={trekName} days={days} />
       </div>
-      <p className="m-0 max-w-none text-center text-[13px] leading-4.5 text-muted">Nothing to pay now: this only starts the conversation.</p>
+      <p className="m-0 max-w-none text-center text-[13px] leading-4.5 text-muted">{words.nothingToPay}</p>
     </div>
   );
 };

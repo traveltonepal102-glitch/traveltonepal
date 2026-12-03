@@ -36,17 +36,19 @@ const trekNames = async (siteId: string, locale: SiteLanguage) => {
 };
 
 /** The website's guides (each website has its own) with their text in its language, A–Z. Throws when the database can't be read. */
-export const listTrekkingGuides = async (siteId: string): Promise<TrekkingGuide[]> => {
-  const [supabase, locale] = await Promise.all([createSupabaseServerClient(), contentLocaleOf(siteId)]);
+export const listTrekkingGuides = async (siteId: string, language?: SiteLanguage): Promise<TrekkingGuide[]> => {
+  const [supabase, mainLanguage] = await Promise.all([createSupabaseServerClient(), contentLocaleOf(siteId)]);
+  // In `language` (default: the main one); text not translated yet comes from the main language. Trek names stay the main language's.
+  const locale = language ?? mainLanguage;
   const [{ data, error }, names] = await Promise.all([
-    supabase.from("trekking_guides").select(GUIDE_COLUMNS).eq("site_id", siteId).eq("trekking_guide_translations.locale", locale),
-    trekNames(siteId, locale),
+    supabase.from("trekking_guides").select(GUIDE_COLUMNS).eq("site_id", siteId).in("trekking_guide_translations.locale", [...new Set([mainLanguage, locale])]),
+    trekNames(siteId, mainLanguage),
   ]);
   if (error) throw new Error(`Could not load trekking guides: ${error.message}`);
 
   return data
     .map((row): TrekkingGuide => {
-      const [text] = row.trekking_guide_translations;
+      const text = row.trekking_guide_translations.find((item) => item.locale === locale) ?? row.trekking_guide_translations.find((item) => item.locale === mainLanguage);
       return {
         id: row.id,
         updatedAt: row.updated_at,
@@ -82,8 +84,9 @@ export const listTrekkingGuides = async (siteId: string): Promise<TrekkingGuide[
 export type SaveGuideResult = { ok: true; guideId: string } | { ok: false; reason: "missing_link" | "not_found" | "forbidden" | "failed" };
 
 /** Adds (guideId null) a guide to the website `siteId`, or updates one (it stays on its website), with its English text and regions in one transaction. */
-export const saveTrekkingGuide = async (values: TrekkingGuideFormValues, guideId: string | null, siteId: string): Promise<SaveGuideResult> => {
-  const [supabase, locale] = await Promise.all([createSupabaseServerClient(), contentLocaleOf(siteId)]);
+export const saveTrekkingGuide = async (values: TrekkingGuideFormValues, guideId: string | null, siteId: string, language?: SiteLanguage): Promise<SaveGuideResult> => {
+  const [supabase, mainLanguage] = await Promise.all([createSupabaseServerClient(), contentLocaleOf(siteId)]);
+  const locale = language ?? mainLanguage;
   const { data, error } = await supabase.rpc("save_trekking_guide", {
     p_guide_id: guideId,
     p_locale: locale,

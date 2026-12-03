@@ -1,12 +1,14 @@
 import { SectionHeading } from "@/components/shared/SectionHeading";
+import { localWords } from "@/lib/i18n/localWords";
 
+import { ABOUT_WORDS } from "../aboutWords";
 import { ABOUT_SECTIONS } from "../sections";
 import type { AboutContent } from "../types";
 
 type BeliefsOverviewProps = Pick<AboutContent, "listen" | "honest" | "flexible" | "openMind" | "safetyLine">;
 
 /** What the company believes, in four short cards that each lead to their section, and the one rule above them. */
-export const BeliefsOverview = ({ listen, honest, flexible, openMind, safetyLine }: BeliefsOverviewProps) => {
+export const BeliefsOverview = async ({ listen, honest, flexible, openMind, safetyLine }: BeliefsOverviewProps) => {
   const cards = [
     { id: ABOUT_SECTIONS.listen, ...listen.card },
     { id: ABOUT_SECTIONS.honest, ...honest.card },
@@ -14,10 +16,11 @@ export const BeliefsOverview = ({ listen, honest, flexible, openMind, safetyLine
     { id: ABOUT_SECTIONS.openMind, ...openMind.card },
   ].filter((card) => card.title);
   if (cards.length === 0) return null;
+  const words = await localWords(ABOUT_WORDS);
 
   return (
     <section id={ABOUT_SECTIONS.beliefs} aria-labelledby="beliefs-h" className="wrap flex flex-col gap-8 py-14 md:py-18">
-      <SectionHeading id="beliefs-h" title="Woran wir glauben">
+      <SectionHeading id="beliefs-h" title={words.beliefs}>
         {(safetyLine.lead || safetyLine.text) && (
           <p>
             {safetyLine.lead} <strong className="font-semibold text-ink">{safetyLine.text}</strong>

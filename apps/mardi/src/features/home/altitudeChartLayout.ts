@@ -1,3 +1,5 @@
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
+
 import { formatAltitude } from "@/lib/format";
 
 import type { AltitudeProfile, ProfilePoint } from "./altitudeProfile";
@@ -92,9 +94,9 @@ const placementsOf = (dot: ChartDot, lines: readonly string[], isPeak: boolean) 
  * Each point's altitude by its dot (the peak's always), a day's high point (a viewpoint, a lake) with its name over it,
  * as the nights' places are along the bottom. A label goes over the dot, else under it, with just the altitude when the
  * name has no room, and is left out when nothing fits: no label overlaps another, a dot or the line. A night at the same
- * place and height as the night before (a rest day) keeps one.
+ * place and height as the night before (a rest day) keeps one. Altitudes as the page's `language` writes them.
  */
-export const chartLabels = (dots: readonly ChartDot[], profile: AltitudeProfile): ChartLabel[] => {
+export const chartLabels = (dots: readonly ChartDot[], profile: AltitudeProfile, language: SiteLanguage): ChartLabel[] => {
   const isPeak = (dot: ChartDot) => keyOf(dot) === keyOf(profile.peak);
   const nights = dots.filter((dot) => dot.kind === "night");
   const repeatsNightBefore = (dot: ChartDot) => {
@@ -108,7 +110,7 @@ export const chartLabels = (dots: readonly ChartDot[], profile: AltitudeProfile)
   const fitsChart = (box: Box) => box.top >= 0 && box.bottom <= LABEL_FLOOR && !taken.some((other) => overlaps(box, other));
 
   return candidates.flatMap((dot): ChartLabel[] => {
-    const altitude = formatAltitude(dot.altitudeM);
+    const altitude = formatAltitude(dot.altitudeM, language);
     const peak = isPeak(dot);
     const named = dot.kind === "high" && dot.place ? [...wrapWords(dot.place, NAME_CHARS), altitude] : null;
     const options = [...(named ? [{ lines: named, hasName: true }] : []), { lines: [altitude], hasName: false }];

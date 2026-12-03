@@ -2,8 +2,9 @@ import { Suspense } from "react";
 
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
 import { JsonLd } from "@/components/shared/JsonLd";
-import { ROUTES } from "@/lib/routes";
+import { routesOf } from "@/lib/routes";
 
+import { BLOGS_WORDS } from "../blogsWords";
 import { blogsJsonLd } from "../seo";
 import { getBlogsPage } from "../services/blogsRepository";
 import { BlogExplorer, BlogExplorerStatic } from "./BlogExplorer";
@@ -15,14 +16,18 @@ import { BlogExplorer, BlogExplorerStatic } from "./BlogExplorer";
  */
 export const BlogsPage = async ({ listPage }: { listPage: number }) => {
   const page = await getBlogsPage();
-  const { top, guides } = page;
+  const { language, top, guides } = page;
+  const routes = routesOf(language);
+  const words = BLOGS_WORDS[language];
 
   return (
     <main id="main">
       <JsonLd data={blogsJsonLd(page, listPage)} />
       <div className="border-0 border-b border-solid border-line bg-ice">
         <div className="wrap flex flex-col gap-3 pt-6 pb-10">
-          <Breadcrumbs items={[{ label: "Startseite", href: ROUTES.home }, ...(listPage > 1 ? [{ label: "Blog", href: ROUTES.blogs }, { label: `Seite ${listPage}` }] : [{ label: "Blog" }])]} />
+          <Breadcrumbs
+            items={[{ label: words.home, href: routes.home }, ...(listPage > 1 ? [{ label: words.blogs, href: routes.blogs }, { label: words.pageCrumb(listPage) }] : [{ label: words.blogs }])]}
+          />
           <h1>{top.heading}</h1>
           {top.intro && <p className="max-w-[62ch] text-[19px] leading-7.5">{top.intro}</p>}
         </div>

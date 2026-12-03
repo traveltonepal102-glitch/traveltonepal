@@ -1,4 +1,4 @@
-import type { SiteCurrency } from "@ttn/config/siteLanguage";
+import type { SiteCurrency, SiteLanguage } from "@ttn/config/siteLanguage";
 import type { SiteImageSource } from "@ttn/site-data/images";
 import type { PageDates } from "@ttn/site-data/pageDates";
 import type { MonthRating } from "@ttn/ui/lib/bestMonths";
@@ -117,20 +117,38 @@ export type HomeTrekCard = {
   difficulty: string;
   maxAltitudeM: number | null;
   season: string;
-  /** The "From" price in `currency`, the website's. */
+  /** The "From" price in `currency`: its language's once its prices are typed in it, else the website's (2026-11-30). */
   priceFrom: number | null;
   currency: SiteCurrency;
   image?: SiteImageSource;
   hasPage: boolean;
-  /** Where its page is: the main trek's is the home page. */
+  /** Where its page is: the main trek's is the home page; in its own language (`language`). */
   href: string;
+  /** Its address in the main language: references between pages use it. */
+  mainSlug: string;
+  /** The language of its text and page: the page's own, or the main one while it isn't translated. */
+  language: SiteLanguage;
 };
 
 export type HomeReview = { id: string; source: "google" | "tripadvisor"; name: string; when: string; rating: number; text: string; url: string; photo?: SiteImageSource };
 
 export type HomeRating = { rating: number; count: number; profileUrl: string };
 
-export type HomeGuide = { slug: string; title: string; text: string; topic: string; tag: string; meta: string; image?: SiteImageSource; isFeatured: boolean; regionSlugs: readonly string[] };
+/** `href`, `mainSlug` and `language` as on HomeTrekCard: a guide not translated yet links to its main language's page. */
+export type HomeGuide = {
+  slug: string;
+  href: string;
+  mainSlug: string;
+  language: SiteLanguage;
+  title: string;
+  text: string;
+  topic: string;
+  tag: string;
+  meta: string;
+  image?: SiteImageSource;
+  isFeatured: boolean;
+  regionSlugs: readonly string[];
+};
 
 /** What the trek sections say about the company, from Pages › About. */
 export type HomeCompany = {
@@ -150,6 +168,9 @@ export type HomeAdventures = { eyebrow: string; heading: string; intro: string; 
 export type HomeSeo = { title: string; description: string; shareImageBase?: string; isLive: boolean; dates: PageDates | undefined };
 
 export type HomeData = {
+  /** The page's language, and whether Home is complete in it (its top and its main trek published in it: then it is on Google). */
+  language: SiteLanguage;
+  isInLanguage: boolean;
   top: HomeTop;
   trek: HomeTrek | null;
   /** The main trek's card, for the comparison table. */

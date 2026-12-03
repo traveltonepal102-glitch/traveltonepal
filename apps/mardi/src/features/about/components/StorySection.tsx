@@ -1,13 +1,17 @@
 import { RichText } from "@/components/shared/RichText";
 import { SiteImage } from "@/components/ui/SiteImage";
 
+import { localWords } from "@/lib/i18n/localWords";
+
+import { ABOUT_WORDS } from "../aboutWords";
 import { ABOUT_SECTIONS } from "../sections";
 import type { AboutContent, Founder } from "../types";
 
 type StorySectionProps = { story: AboutContent["story"]; founder?: Founder };
 
 /** "Our story" on the paper band (design: V2About): the founder's photo and name beside the story, the three goals and the quote. */
-export const StorySection = ({ story, founder }: StorySectionProps) => {
+export const StorySection = async ({ story, founder }: StorySectionProps) => {
+  const words = (await localWords(ABOUT_WORDS)).story;
   const { photo, goals, quote } = story;
   const hasFigure = Boolean(photo || founder);
 
@@ -34,12 +38,12 @@ export const StorySection = ({ story, founder }: StorySectionProps) => {
         )}
         <div className="min-w-0">
           <h2 id="story-h" className="section-heading">
-            {story.heading || "Our story"}
+            {story.heading || words.heading}
           </h2>
           <RichText doc={story.body} className="mt-3 flex flex-col gap-4 leading-[1.75]" />
           {goals.length > 0 && (
             <>
-              <h3 className="mt-6">Three goals we work towards</h3>
+              <h3 className="mt-6">{words.goals}</h3>
               <ol className="mt-3 flex flex-col gap-2.5">
                 {goals.map((goal, index) => (
                   <li key={goal.title || goal.text} className="card flex gap-3 px-4 py-3.5">

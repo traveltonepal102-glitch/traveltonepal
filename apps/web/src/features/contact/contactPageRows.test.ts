@@ -6,6 +6,7 @@ import { toContactPage } from "./contactPageRows";
 
 const ROW: WebSitePageRow = {
   slug: "contact",
+  locale: "en",
   eyebrow: "",
   heading: "Talk to a local trekking expert",
   intro: "Ask anything.",

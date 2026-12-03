@@ -4,6 +4,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { cn } from "@ttn/ui/lib/utils";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import type { ReactNode } from "react";
 
 import { ConfirmRemoveButton } from "@/components/editor/ConfirmRemoveButton";
 import { FormGroup } from "@/components/editor/FormGroup";
@@ -37,6 +38,8 @@ type AuthorPanelProps = {
   /** removeAuthor bound to the website and this author; null for a new author or an admin who can't remove. */
   removeAction: (() => Promise<RemoveState>) | null;
   isJustAdded: boolean;
+  /** The language tabs, for a website with several languages (EditorLanguageTabs). */
+  languageTabs?: ReactNode;
 };
 
 const STATUS_TONE = { saved: "text-whatsapp", unsaved: "text-saffron-ink", neutral: "text-muted-foreground" } as const;
@@ -46,7 +49,7 @@ const STATUS_TONE = { saved: "text-whatsapp", unsaved: "text-saffron-ink", neutr
  * everything. For a trekking guide, the photo, name, bio and links come from Trekking guides: those fields are
  * hidden and not sent.
  */
-export const AuthorPanel = ({ action, author, values, guides, takenGuideIds, removeAction, isJustAdded }: AuthorPanelProps) => {
+export const AuthorPanel = ({ action, author, values, guides, takenGuideIds, removeAction, isJustAdded, languageTabs }: AuthorPanelProps) => {
   const form = useEditorForm<"author">({
     action,
     firstKey: "author",
@@ -89,6 +92,7 @@ export const AuthorPanel = ({ action, author, values, guides, takenGuideIds, rem
         className="flex min-h-0 flex-1 flex-col"
       >
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-5 max-tablet:px-5">
+          {languageTabs}
           {form.state.status === "error" && <FormAlert message={form.state.message} />}
           <AuthorPreview kind={kind} person={person} jobTitle={draft.jobTitle} showAuthorBox={draft.showAuthorBox} />
           <AuthorKindField kind={kind} onKindChange={setKind} guideId={values.guideId} guides={guides} takenGuideIds={takenGuideIds} errors={errors} />
@@ -112,7 +116,7 @@ export const AuthorPanel = ({ action, author, values, guides, takenGuideIds, rem
             <FormGroup title="Short bio" where="Author box">
               <TextField
                 name="bio"
-                label="Short bio in English"
+                label="Short bio"
                 hint="Years of experience, regions known best, languages spoken. In the website's language."
                 multiline
                 rows={3}

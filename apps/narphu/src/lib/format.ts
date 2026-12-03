@@ -1,13 +1,10 @@
-const NUMBER = new Intl.NumberFormat("en-US");
+import { createFormats } from "@ttn/site-data/i18n/formats";
 
-/** 5106 → "5,106 m" */
-export const formatAltitude = (meters: number) => `${NUMBER.format(meters)} m`;
+import { MAIN_LANGUAGE } from "./languages";
 
-/** 1 → "1 day", 13 → "13 days" */
-export const formatDays = (days: number) => `${days} ${days === 1 ? "day" : "days"}`;
-
-/** 1280 → "$1,280" */
-export const formatUsd = (amount: number) => `$${NUMBER.format(amount)}`;
-
-/** 1450 → "USD 1,450": the booking card's large price, as the design writes it. */
-export const formatUsdCode = (amount: number) => `USD ${NUMBER.format(amount)}`;
+/**
+ * Numbers, days, dates and prices in this website's languages (the shared language base), defaulting to English:
+ * "5,106 m" / "5.106 m", "8 days" / "8 Tage", "US$ 1,450" / "1.450 €", "US$ 15–25" / "15–25 €". A price is always
+ * the amount typed in its currency, never converted.
+ */
+export const { formatAltitude, formatDays, formatUsd, formatUsdCode, formatPrice, formatPriceRange, formatDay } = createFormats(MAIN_LANGUAGE);

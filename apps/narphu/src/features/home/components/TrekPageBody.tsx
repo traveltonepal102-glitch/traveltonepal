@@ -22,7 +22,7 @@ type TrekPageBodyProps = {
  * in view, its sections as full-width bands in the trek's own order, and what follows them (`children`).
  */
 export const TrekPageBody = ({ trek, company, reviews, rating, top, children }: TrekPageBodyProps) => (
-  <BookingProvider prices={trek.pricing.prices}>
+  <BookingProvider prices={trek.pricing.prices} currency={trek.currency}>
     {top}
     <SectionMenu sections={reviews.length ? trek.sections : trek.sections.filter((section) => section !== "reviews")} trekName={trek.name} days={trek.days} />
     <TrekSections trek={trek} company={company} reviews={reviews} rating={rating} />
