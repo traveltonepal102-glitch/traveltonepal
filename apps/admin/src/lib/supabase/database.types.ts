@@ -107,6 +107,8 @@ type TrekRow = {
   gpx_track_path: string | null;
   /** The guide (articles.id, same website) its page shows first in "Read before you go"; null: the website's featured one. */
   featured_article_id: string | null;
+  /** The trek's best months (Jan–Dec), 12 ratings; a new trek starts with its main region's. */
+  month_ratings: MonthRating[];
   /** The first time it was published (set by a trigger); null until then. The website's "published" date. */
   published_at: string | null;
   created_at: string;

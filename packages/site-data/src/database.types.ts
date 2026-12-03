@@ -224,7 +224,7 @@ export type WebTrekPageRow = ShareColumns & {
   /** Published ones only, in the admin's order. */
   similar_slugs: string[];
   hidden_shared_sections: string[];
-  /** The route's best months, Jan–Dec ("best" | "possible" | "avoid"): each month the worst of its regions. */
+  /** The trek's own best months, Jan–Dec ("best" | "possible" | "avoid"), set in the trek editor (named before they were the trek's). */
   region_month_ratings: string[] | null;
   /** The trek's own order of its page sections (TREK_PAGE_SECTIONS keys); empty = the default order. */
   section_order: string[];

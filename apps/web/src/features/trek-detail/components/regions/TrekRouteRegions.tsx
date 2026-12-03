@@ -19,7 +19,7 @@ type TrekRouteRegionsProps = Pick<TrekDetail, "routeStops" | "monthRatings"> & {
 
 /**
  * "Regions on this route" (a trek across several regions only): the regions in route order with their days, each
- * region's details from its own page, and the best months of each region and of the whole route.
+ * region's details from its own page, and the best months of each region and of this trek.
  */
 export const TrekRouteRegions = ({ heading, routeStops, monthRatings }: TrekRouteRegionsProps) => {
   if (routeStops.length < 2) return null;
@@ -52,7 +52,7 @@ export const TrekRouteRegions = ({ heading, routeStops, monthRatings }: TrekRout
           </li>
         ))}
       </ol>
-      <RouteMonthsTable stops={routeStops} routeMonths={monthRatings} />
+      <RouteMonthsTable stops={routeStops} trekMonths={monthRatings} />
     </section>
   );
 };

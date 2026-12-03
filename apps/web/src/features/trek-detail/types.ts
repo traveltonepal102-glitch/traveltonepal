@@ -228,7 +228,7 @@ export type TrekDetailContent = {
   groupPrices: readonly GroupPrice[];
   /** The line under the group rates heading ("" = none). */
   pricingIntro: string;
-  /** The region's best months, Jan–Dec: they colour the start months (null when unknown). */
+  /** The trek's own best months, Jan–Dec (trek editor): they colour the start months (null when unknown). */
   monthRatings: readonly MonthRating[] | null;
   /** "Explore more of the Himalaya": the admin's picks in order, else four treks like this one. */
   similarTreks: readonly TrekSummary[];

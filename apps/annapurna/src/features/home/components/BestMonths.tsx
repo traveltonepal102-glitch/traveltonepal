@@ -10,7 +10,7 @@ import { MonthTiles } from "./MonthTiles";
 
 type BestMonthsProps = { heading: string; line: RichTextDoc; ratings: readonly MonthRating[] };
 
-/** The twelve months, rated from the regions on the route, under the trek's own line (if any). Stands for the trek's "pricing" section: the booking card beside the page has the prices. */
+/** The twelve months, rated in the trek editor (the trek's own best months), under the trek's own line (if any). Stands for the trek's "pricing" section: the booking card beside the page has the prices. */
 export const BestMonths = async ({ heading, line, ratings }: BestMonthsProps) => {
   const words = (await localWords(SECTION_WORDS)).months;
   return (

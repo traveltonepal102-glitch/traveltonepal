@@ -27,7 +27,7 @@ import { PackingListCard } from "./practical/PackingListCard";
 import { GroupPricesCard } from "./prices/GroupPricesCard";
 import { ReviewVideosCard } from "./reviews/ReviewVideosCard";
 import { MonthsLineCard } from "./prices/MonthsLineCard";
-import { StartDateCard } from "./prices/StartDateCard";
+import { BestMonthsCard } from "./prices/BestMonthsCard";
 import { ElevationCard } from "./route/ElevationCard";
 import { RouteMapCard } from "./route/RouteMapCard";
 import { SectionOrderCard } from "./SectionOrderCard";
@@ -96,7 +96,7 @@ export const TrekSectionPanels = ({
   const panel = (key: TrekSectionKey) => ({ hidden: activeKey !== key, className: "flex flex-col gap-4" });
   // The days live here, so the altitude chart (Route) follows them as they are typed and can open one.
   const plan = useItineraryDays(values.itinerary, onEdit);
-  // The regions on the route live here too, so the days' region pick and the month colours follow them as edited.
+  // The regions on the route live here too, so the days' region pick and the main region's months follow them as edited.
   // A region deleted since the last save drops out.
   const [routeIds, setRouteIds] = useState(() => [values.regionId, ...values.routeRegionIds].filter((id) => regions.some((region) => region.id === id)));
   const routeRegions = routeIds.flatMap((id) => regions.find((region) => region.id === id) ?? []);
@@ -204,7 +204,7 @@ export const TrekSectionPanels = ({
           line={{ name: "pricingIntro", defaultValue: values.pricingIntro, placeholder: "Book directly with our Kathmandu team, with no middlemen.", maxLength: LIMIT.pricingIntro, error: errors.pricingIntro }}
         />
         <GroupPricesCard prices={values.groupPrices} errors={errors} onEdit={onEdit} />
-        <StartDateCard regions={routeRegions} />
+        <BestMonthsCard monthRatings={values.monthRatings} mainRegion={routeRegions[0]} errors={errors} onEdit={onEdit} />
         <MonthsLineCard values={values} errors={errors} onEdit={onEdit} />
       </div>
       <div {...panel("packing")}>

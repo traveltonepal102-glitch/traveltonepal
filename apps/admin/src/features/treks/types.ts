@@ -243,6 +243,8 @@ export type TrekValues = {
   /** A higher side trip some trekkers add, e.g. Tserko Ri at 4,984 m (both or neither). */
   optionalHighPoint: string;
   optionalHighPointM: number | null;
+  /** The trek's best months (Jan–Dec), colouring its page's months and start dates; empty on a new trek until saved (the editor shows the main region's). */
+  monthRatings: MonthRating[];
   /** The 12th box of the trip overview, e.g. "Trekking / hiking". */
   activity: string;
   /** Section headings and the lines under them, as on the page; an empty heading uses the page's own words. */

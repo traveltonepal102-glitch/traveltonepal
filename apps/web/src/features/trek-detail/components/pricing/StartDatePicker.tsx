@@ -21,15 +21,15 @@ const PERKS = ["No fixed departures", "No minimum group size", "Free date change
 
 type StartDatePickerProps = {
   days: number;
-  /** The regions on the route, e.g. ["Langtang"]: the months' colours are theirs (each month the worst of them). */
-  regionNames: readonly string[];
+  /** The trek's name, e.g. "Langtang Valley Trek": the months' colours are its own best months. */
+  trekName: string;
 };
 
 /**
  * "Choose your own start date" (design: Trek, pricing): no fixed departures. A month from the next 12 (coloured by
- * the route's best months), then the start day; the choice shows in the booking card and goes into the requests.
+ * the trek's best months), then the start day; the choice shows in the booking card and goes into the requests.
  */
-export const StartDatePicker = ({ days, regionNames }: StartDatePickerProps) => {
+export const StartDatePicker = ({ days, trekName }: StartDatePickerProps) => {
   const { today, months, startDate, selectStartDate } = useBookingSelection();
   const dateId = useId();
   const chosenIndex = startDate ? monthIndexOf(months, startDate) : -1;
@@ -61,8 +61,7 @@ export const StartDatePicker = ({ days, regionNames }: StartDatePickerProps) => 
       </div>
       <p className="text-body-sm text-text">
         There are no fixed departures. Pick the month that suits you, then your start day.
-        {regionNames.length === 1 && ` The colours show how good each month is for the ${regionNames[0]}.`}
-        {regionNames.length > 1 && ` The colours show how good each month is along the route (${regionNames.join(", ")}): as good as its worst region.`}
+        {` The colours show how good each month is for the ${trekName}.`}
       </p>
 
       <div

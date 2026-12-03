@@ -27,7 +27,7 @@ const subscribe = () => () => {};
 
 type BookingSelectionProviderProps = {
   defaultGroupIndex: number;
-  /** The region's best months, Jan–Dec, for the start months' colours and the first date shown. */
+  /** The trek's best months, Jan–Dec, for the start months' colours and the first date shown. */
   monthRatings: readonly MonthRating[] | null;
   children: ReactNode;
 };

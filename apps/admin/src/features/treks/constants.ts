@@ -491,6 +491,7 @@ export const EMPTY_TREK_VALUES: TrekValues = {
   highPoint: "",
   optionalHighPoint: "",
   optionalHighPointM: null,
+  monthRatings: [],
   activity: "Trekking / hiking",
   introHeading: "",
   overviewHeading: "",

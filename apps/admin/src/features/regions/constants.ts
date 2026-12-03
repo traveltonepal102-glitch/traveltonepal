@@ -116,6 +116,9 @@ export const BEST_FOR_SUGGESTIONS = [
 
 export const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+/** The ratings, best first (also the legend's order). */
+export const MONTH_RATINGS = ["best", "possible", "avoid"] as const satisfies readonly MonthRating[];
+
 export const MONTH_RATING_LABELS: Record<MonthRating, string> = { best: "Best", possible: "Possible", avoid: "Not ideal" };
 
 /** A click moves a month to the next rating (design: Best → Possible → Not ideal). */

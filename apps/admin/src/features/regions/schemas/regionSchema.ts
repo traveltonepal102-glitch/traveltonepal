@@ -12,6 +12,7 @@ import {
   MAX_FAQS,
   MAX_PINNED_ARTICLES,
   MAX_WHY_POINTS,
+  MONTH_RATINGS,
   REGION_DIFFICULTY_VALUES,
   REGION_LIMITS as LIMIT,
   WHY_POINT_ICON_VALUES,
@@ -113,7 +114,7 @@ export const regionSchema = z
       .array(z.uuid("Pick the regions from the list."))
       .transform((ids) => [...new Set(ids)])
       .refine((ids) => ids.length <= MAX_COMPARE_REGIONS, `Pick up to ${MAX_COMPARE_REGIONS} regions.`),
-    monthRatings: z.array(z.enum(["best", "possible", "avoid"])).length(12, "Rate all 12 months."),
+    monthRatings: z.array(z.enum(MONTH_RATINGS)).length(12, "Rate all 12 months."),
     seasons: z.object({
       spring: text(LIMIT.seasonNote),
       monsoon: text(LIMIT.seasonNote),

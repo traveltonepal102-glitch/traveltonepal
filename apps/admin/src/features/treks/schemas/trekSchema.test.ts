@@ -11,6 +11,7 @@ const doc = (text: string): RichTextDoc => ({ type: "doc", content: [{ type: "pa
 const json = (text: string) => JSON.stringify(doc(text));
 
 const REGION = "00000000-0000-4000-8000-000000000001";
+const LANGTANG_MONTHS = ["avoid", "possible", "best", "best", "best", "possible", "avoid", "avoid", "possible", "best", "best", "possible"];
 
 const buildForm = (fields: Record<string, string | string[]> = {}) => {
   const form = new FormData();
@@ -23,6 +24,7 @@ const buildForm = (fields: Record<string, string | string[]> = {}) => {
     grade: "3",
     days: "10",
     maxAltitudeM: "4773",
+    monthRating: LANGTANG_MONTHS,
     ...fields,
   };
   for (const [name, value] of Object.entries(base)) {
@@ -430,6 +432,13 @@ describe("trekSchema route regions", () => {
     expect(errorsOf({ routeRegionId: ["not-a-region"] })["routeRegionIds.0"]).toBe("Pick the regions from the list.");
     const five = [1, 2, 3, 4, 5].map((n) => `00000000-0000-4000-8000-00000000001${n}`);
     expect(errorsOf({ routeRegionId: five }).routeRegionIds).toBe("A route can pass through up to 4 more regions.");
+  });
+
+  it("reads the trek's own best months, Jan–Dec, and needs all 12 known ratings", () => {
+    expect(parse().data?.monthRatings).toEqual(LANGTANG_MONTHS);
+    expect(errorsOf({ monthRating: LANGTANG_MONTHS.slice(0, 11) }).monthRatings).toBe("Pick a rating for each of the 12 months.");
+    expect(errorsOf({ monthRating: [] }).monthRatings).toBe("Pick a rating for each of the 12 months.");
+    expect(errorsOf({ monthRating: [...LANGTANG_MONTHS.slice(0, 11), "great"] })["monthRatings.11"]).toBeDefined();
   });
 });
 

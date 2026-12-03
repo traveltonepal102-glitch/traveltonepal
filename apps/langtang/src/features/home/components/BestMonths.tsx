@@ -17,7 +17,7 @@ type BestMonthsProps = { months: NonNullable<HomeTrek["months"]>; season: string
 
 /**
  * "Best months to trek" (design: Home, when to go): the season in words, the twelve months as tiles coloured by the
- * region's ratings (the words are there for screen readers too), the legend, and the trek editor's line under it.
+ * trek's own ratings (the words are there for screen readers too), the legend, and the trek editor's line under it.
  */
 export const BestMonths = async ({ months, season }: BestMonthsProps) => {
   const language = await currentLanguage();

@@ -60,7 +60,7 @@ export const trekSectionBlocks = ({ trek, reviews, rating, videos }: SectionBloc
     elevation: <TrekElevation heading={trek.headings.elevation} itinerary={trek.itinerary} trailhead={trek.trailhead} />,
     route_map: <TrekRouteMap heading={trek.headings.routeMap} name={trek.name} routeMap={trek.routeMap} itinerary={trek.itinerary} />,
     why_book: shows("why_book") && <WhyBookWithUs />,
-    pricing: !isTrekSectionHidden("pricing") && <TrekPricing heading={trek.headings.pricing} intro={trek.pricingIntro} name={trek.name} days={trek.days} route={trek.route} groupPrices={trek.groupPrices} />,
+    pricing: !isTrekSectionHidden("pricing") && <TrekPricing heading={trek.headings.pricing} intro={trek.pricingIntro} name={trek.name} days={trek.days} groupPrices={trek.groupPrices} />,
     credentials: shows("credentials") && <TrekCredentials />,
     // The reviews' slot: the video reviews whenever the trek has some, then the written reviews unless hidden.
     reviews: (

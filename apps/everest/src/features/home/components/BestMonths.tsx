@@ -11,7 +11,7 @@ import { MonthTiles } from "./MonthTiles";
 type BestMonthsProps = { heading: string; line: RichTextDoc; ratings: readonly MonthRating[] };
 
 /**
- * The twelve months, rated from the regions on the route, under the trek's own line (if any). With a line, the chart
+ * The twelve months, rated in the trek editor (the trek's own best months), under the trek's own line (if any). With a line, the chart
  * stands beside it on a laptop and stays in view while the line is read (a long month-by-month text left the right
  * half of the band empty); without one, the chart runs the band's width under the heading.
  */

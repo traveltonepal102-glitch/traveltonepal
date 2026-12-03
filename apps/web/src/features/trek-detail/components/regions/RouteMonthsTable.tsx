@@ -6,20 +6,20 @@ import { PANEL } from "../styles";
 
 type RouteMonthsTableProps = {
   stops: readonly TrekRouteStop[];
-  /** The whole route's months (each the worst of its regions), as the start-date picker colours them. */
-  routeMonths: readonly MonthRating[] | null;
+  /** The trek's own best months (trek editor), as the start-date picker colours them. */
+  trekMonths: readonly MonthRating[] | null;
 };
 
-type Row = { name: string; months: readonly MonthRating[]; isRoute?: boolean };
+type Row = { name: string; months: readonly MonthRating[]; isTrek?: boolean };
 
 /**
- * "Best months along the route": a month row per region and, last, the whole route, so trekkers see why a month
- * is marked as it is (the route is only as good as its worst region that month).
+ * "Best months along the route": a month row per region and, last, this trek's own months (set for its route and
+ * altitude in the trek editor, decided 2026-12-03), so trekkers compare the regions with the trek.
  */
-export const RouteMonthsTable = ({ stops, routeMonths }: RouteMonthsTableProps) => {
+export const RouteMonthsTable = ({ stops, trekMonths }: RouteMonthsTableProps) => {
   const rows: Row[] = [
     ...stops.flatMap((stop): Row[] => (stop.months?.length === 12 ? [{ name: stop.name, months: stop.months }] : [])),
-    ...(routeMonths ? [{ name: "Whole route", months: routeMonths, isRoute: true }] : []),
+    ...(trekMonths ? [{ name: "This trek", months: trekMonths, isTrek: true }] : []),
   ];
   if (rows.length < 2) return null;
 
@@ -58,12 +58,12 @@ export const RouteMonthsTable = ({ stops, routeMonths }: RouteMonthsTableProps) 
           <tbody>
             {rows.map((row) => (
               <tr key={row.name}>
-                <th scope="row" className={`pr-2 text-left ${row.isRoute ? "font-extrabold text-brand" : "font-bold text-ink"}`}>
+                <th scope="row" className={`pr-2 text-left ${row.isTrek ? "font-extrabold text-brand" : "font-bold text-ink"}`}>
                   {row.name}
                 </th>
                 {row.months.map((rating, month) => (
                   <td key={MONTH_NAMES[month]} title={`${row.name}, ${MONTH_NAMES[month]}: ${RATING_LOOK[rating].label.toLowerCase()}`} className="p-0">
-                    <span className={`block rounded-sm ${row.isRoute ? "h-6.5 ring-2 ring-brand/30" : "h-5"} ${RATING_LOOK[rating].bar}`}>
+                    <span className={`block rounded-sm ${row.isTrek ? "h-6.5 ring-2 ring-brand/30" : "h-5"} ${RATING_LOOK[rating].bar}`}>
                       <span className="sr-only">{RATING_LOOK[rating].label}</span>
                     </span>
                   </td>
@@ -74,7 +74,7 @@ export const RouteMonthsTable = ({ stops, routeMonths }: RouteMonthsTableProps) 
         </table>
       </div>
       <p className="text-xs text-muted-foreground">
-        Each month on the route is only as good as its worst region. The start-date picker uses the whole route&apos;s months.
+        Each region&apos;s months, and this trek&apos;s for its own route and altitude. The start-date picker uses this trek&apos;s months.
       </p>
     </div>
   );

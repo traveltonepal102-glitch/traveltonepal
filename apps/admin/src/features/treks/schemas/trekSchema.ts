@@ -2,6 +2,7 @@ import { TREK_PAGE_SECTIONS, orderTrekSections } from "@ttn/config/trekPageSecti
 import { z } from "zod";
 
 import { optionalPhotoId } from "@/features/photos/schemas/optionalPhotoId";
+import { MONTH_RATINGS } from "@/features/regions/constants";
 import { photoSelectionSchema, readPhotoSelection } from "@/features/photos/schemas/photoSelectionSchema";
 import { optionalWholeNumber, readList, readText, readTexts, requiredText, slugField, switchField, text } from "@/lib/forms/formFields";
 import { richTextField } from "@/lib/richText/richText";
@@ -125,6 +126,7 @@ export const trekSchema = z
     routeMapHeading: text(LIMIT.heading),
     routeMapLine: richTextField(LIMIT.headingLine),
     monthsLine: richTextField(LIMIT.headingLine),
+    monthRatings: z.array(z.enum(MONTH_RATINGS)).length(12, "Pick a rating for each of the 12 months."),
     trekStart: text(LIMIT.place),
     trekEnd: text(LIMIT.place),
     pricingHeading: text(LIMIT.heading),
@@ -206,6 +208,7 @@ export const readTrekForm = (formData: FormData) => {
     slug: readText(formData, "slug"),
     regionId: readText(formData, "regionId"),
     routeRegionIds: readList(formData, "routeRegionId"),
+    monthRatings: readList(formData, "monthRating"),
     status: readText(formData, "status"),
     difficulty: readText(formData, "difficulty"),
     grade: readText(formData, "grade"),

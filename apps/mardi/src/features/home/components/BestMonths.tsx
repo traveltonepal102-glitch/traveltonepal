@@ -12,7 +12,7 @@ type BestMonthsProps = { heading: string; line: RichTextDoc; ratings: readonly M
 
 /**
  * "Dates and availability" (design: V2Home `#dates`): every trek is private and starts on the day chosen, then the
- * twelve months rated from the regions on the route, with the trek's own line from its editor when it has one.
+ * twelve months rated in the trek editor (the trek's own best months), with the trek's own line from its editor when it has one.
  */
 export const BestMonths = async ({ heading, line, ratings }: BestMonthsProps) => {
   const { months: words } = await localWords(BLOCK_WORDS);

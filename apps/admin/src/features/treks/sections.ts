@@ -170,6 +170,7 @@ const FIELD_SECTIONS: Record<string, TrekSectionKey> = {
   pricingHeading: "pricing",
   pricingIntro: "pricing",
   monthsLine: "pricing",
+  monthRatings: "pricing",
   groupPrices: "pricing",
   packingHeading: "packing",
   packingLine: "packing",
