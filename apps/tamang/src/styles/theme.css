@@ -1,0 +1,173 @@
+/*
+ * Tamang Heritage Trail's own look (design: canvas "Tamang Heritage Trail Website"): the black stone roof of a Tamang
+ * village house (the logo), clay for the hands that build it, charcoal for the slate, and cream and sand for the stone
+ * walls and dry fields. Josefin Sans for headings and the spaced labels, Mulish for text. The token names are the ones
+ * the region websites share (this app grew from Trek Langtang's): rust and panda are the clay here, night the charcoal,
+ * paper the cream. Everything visual on this website comes from these tokens.
+ */
+@theme {
+  /* Clay: buttons with white words (6.3:1), links, labels and the highlighted day; panda is the same clay for fills. */
+  --color-panda: #a4462e;
+  --color-panda-deep: #8a3a26;
+  --color-rust: #a4462e;
+  --color-rust-deep: #8a3a26;
+  /* Dark clay: link hover, the chosen item's words on blush (7.6:1), errors. */
+  --color-mahogany: #7e3422;
+  /* Charcoal (the slate roof): the top strip, the hero, dark bands and the footer (cream on it 15:1). */
+  --color-night: #1f2023;
+  --color-night-raised: #2a2c30;
+  --color-night-line: #34363b;
+  --color-on-night: #f6f2ea;
+  --color-on-night-muted: #c9c3b8;
+  /* Rose: the spaced labels on charcoal (9:1). */
+  --color-rose: #d9b7a6;
+  /* Text: warm ink, and slate for the quieter lines (8.3:1 on cream). */
+  --color-ink: #2b2421;
+  --color-text: #2b2421;
+  --color-muted: #4a4d53;
+  /* Stone: the itinerary's line, radio rings and dashed outlines; never text. */
+  --color-stone: #8c8780;
+  /* The light warm tints that stand in for Trek Langtang's blues: sand for the altitude chart and the "possible" months,
+     blush for the chosen row, mist-warm for the thin dividers inside a card. */
+  --color-glacier: #e9e2d4;
+  --color-glacier-soft: #eee8dd;
+  --color-sky: #8c8780;
+  --color-glacier-deep: #7e3422;
+  --color-mist: #f6ede8;
+  --color-fur: #e9e2d4;
+  --color-amber: #a4462e;
+  --color-tint: #f6ede8;
+  /* Grounds and lines: cream for the page, white for cards, sand for quiet boxes. */
+  --color-paper: #f6f2ea;
+  --color-sand: #e9e2d4;
+  --color-snow: #ffffff;
+  --color-line: #e2dcd0;
+  --color-line-soft: #eee8dd;
+  --color-field: #8c8780;
+  --color-error: #7e3422;
+  /* WhatsApp's and Viber's own colours, only for the buttons that open them. */
+  --color-whatsapp: #25d366;
+  --color-whatsapp-deep: #1ebe5a;
+  --color-viber: #7360f2;
+  --color-viber-deep: #5f4bd8;
+  /* The small green pill ("open for the season"): leaf ground, leaf-ink words (7.3:1). */
+  --color-leaf: #eaf4e4;
+  --color-leaf-ink: #2f5d2a;
+  /* Google's own blue, only for its "G". */
+  --color-google: #4285f4;
+  --color-focus: #a4462e;
+
+  --font-display: var(--font-josefin), "Josefin Sans", "Futura", system-ui, sans-serif;
+  --font-body: var(--font-mulish), "Mulish", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Square stone: 2px for small parts, 4px for cards and buttons (design). */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+
+  --shadow-card: 0 1px 2px rgba(31, 32, 35, 0.05), 0 12px 32px rgba(31, 32, 35, 0.08);
+  --shadow-float: 0 1px 2px rgba(31, 32, 35, 0.05), 0 12px 32px rgba(31, 32, 35, 0.12);
+
+  /* The spaced capitals above a heading (design: .lbl, Josefin Sans light, 0.3em). */
+  --text-eyebrow: 14px;
+  --text-eyebrow--line-height: 21px;
+  /* Headings grow with the screen instead of jumping at one width (design: hero 36–58px, h2 28–38px). */
+  --text-display: clamp(36px, 5vw, 58px);
+  --text-display--line-height: 1.06;
+  --text-h1: clamp(34px, 4.6vw, 52px);
+  --text-h1--line-height: 1.08;
+  --text-h2: clamp(28px, 3.4vw, 38px);
+  --text-h2--line-height: 1.12;
+  --text-h3: clamp(19px, 0.4vw + 17.5px, 22px);
+  --text-h3--line-height: 1.3;
+  --text-lead: 19px;
+  --text-lead--line-height: 1.6;
+  --text-body: 17px;
+  --text-body--line-height: 1.6;
+}
+
+/* The space between the screen's edge and the content: 16px on a phone, growing to 48px. */
+:root {
+  --gutter: clamp(16px, 4vw, 40px);
+}
+
+/* The page's width and side gutters (design: 1240px on every page). */
+@utility wrap {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* A row of buttons. Below Tailwind's sm (640px) they stack, each as wide as the column. */
+@utility actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  @media (width < 40rem) {
+    display: grid;
+    align-items: stretch;
+  }
+}
+
+/* The box around a wide table: it scrolls sideways on a phone, with a shadow at the edge that has more. */
+@utility table-scroll {
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--color-snow) 30%, transparent) left / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--color-snow) 30%, transparent) right / 32px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(20 17 15 / 0.16), transparent) left / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(20 17 15 / 0.16), transparent) right / 12px 100% no-repeat scroll;
+  background-color: var(--color-snow);
+  & table:has(tr > :nth-child(4)) :is(th, td) {
+    min-width: 7rem;
+  }
+}
+
+/* The spaced capitals above a heading (design: .lbl): Josefin Sans light, 0.3em, clay on light grounds; on charcoal
+   add text-rose. */
+@utility eyebrow {
+  font-family: var(--font-display);
+  font-size: var(--text-eyebrow);
+  line-height: var(--text-eyebrow--line-height);
+  font-weight: 300;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-rust);
+}
+
+/* The slab band (design: .slab): rows of slate tiles, under the hero, around the plan band and on dark cards. */
+@utility slab {
+  background: var(--color-night) url("/brand/slab-pattern.svg") repeat;
+  background-size: 640px 260px;
+}
+
+/* A thin line that joins two places, as a path (design: .path): it grows to fill the space between them. */
+@utility path-line {
+  flex: 1 1 24px;
+  min-width: 24px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+/* A white card with a hairline border (design: .card), the trek page's blocks. */
+@utility card {
+  background: var(--color-snow);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  padding: clamp(18px, 3vw, 28px);
+}
+
+/* A small rounded label: blush and dark clay unless the class names other colours. */
+@utility pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 700;
+}

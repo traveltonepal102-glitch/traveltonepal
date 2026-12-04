@@ -106,6 +106,8 @@ export const trekSchema = z
       .refine((ids) => ids.length <= MAX_TREK_BLOG_POSTS, `Pick up to ${MAX_TREK_BLOG_POSTS} blog posts.`),
     guidesIntro: text(LIMIT.guidesIntro),
     currentSeason: text(LIMIT.currentSeason),
+    trailUpdate: text(LIMIT.trailUpdate),
+    trailUpdateOn: z.union([z.literal(""), z.iso.date("Pick the day the trail was last checked.")]),
     category: text(LIMIT.category),
     protectedArea: text(LIMIT.protectedArea),
     daysNote: text(LIMIT.daysNote),
@@ -177,6 +179,8 @@ export const trekSchema = z
     } else if (low !== null && high !== null && low > high) {
       context.addIssue({ code: "custom", path: ["mealBudgetMaxUsd"], message: "This can't be lower than the first amount." });
     }
+    // A trail update says when it was checked ("Updated 12 Nov 2026").
+    if (values.trailUpdate && !values.trailUpdateOn) context.addIssue({ code: "custom", path: ["trailUpdateOn"], message: "Add the day you last checked the trail." });
     // Easy is grade 1 or 2; the other levels have one grade each (as on the website).
     const { grades, label } = difficultyOf(values.difficulty);
     if (grades.includes(values.grade)) return;
@@ -262,6 +266,8 @@ export const readTrekForm = (formData: FormData) => {
     guidesIntro: readText(formData, "guidesIntro"),
     ...readTexts(formData, [
       "currentSeason",
+      "trailUpdate",
+      "trailUpdateOn",
       "category",
       "protectedArea",
       "daysNote",

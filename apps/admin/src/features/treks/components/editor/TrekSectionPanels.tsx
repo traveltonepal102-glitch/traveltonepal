@@ -37,6 +37,7 @@ import { SimilarTreksCard } from "./seo/SimilarTreksCard";
 import { SharedSectionsCard } from "./SharedSectionsCard";
 import { LinesAboveHeadingCard } from "./top/LinesAboveHeadingCard";
 import { LinesUnderHeadingCard } from "./top/LinesUnderHeadingCard";
+import { TrailUpdateCard } from "./top/TrailUpdateCard";
 import { TrekDifficultyCard } from "./TrekDifficultyCard";
 import { TrekFactsCard } from "./TrekFactsCard";
 import { TrekIncludedSection } from "./TrekIncludedSection";
@@ -125,6 +126,7 @@ export const TrekSectionPanels = ({
           />
         </div>
         <LinesAboveHeadingCard values={values} errors={errors} />
+        <TrailUpdateCard values={values} errors={errors} />
         <LinesUnderHeadingCard values={values} errors={errors} />
         <TrekDifficultyCard values={values} errors={errors} />
         <PhotoBadgesCard badges={values.photoBadges} errors={errors} onEdit={onEdit} />

@@ -233,6 +233,10 @@ export type TrekValues = {
   guideIds: string[];
   /** e.g. "2026/2027": "… season open" above the heading and "Verified route …" on the trip overview. */
   currentSeason: string;
+  /** A short note about the trail's state now, at the top of the trek page (2026-12-04); empty = none. */
+  trailUpdate: string;
+  /** The day the trail update was last checked, "2026-11-12"; empty without a note. */
+  trailUpdateOn: string;
   /** The tags above the heading: the trek style ("Classic valley trek") and the park (optional). */
   category: string;
   protectedArea: string;

@@ -160,6 +160,10 @@ type TrekTranslationRow = {
   /** One line above "Meet your trek guide". */
   guides_intro: string;
   current_season: string;
+  /** A short note about the trail's state now (2026-12-04); empty = none. */
+  trail_update: string;
+  /** The day the trail update was last checked; null without a note. */
+  trail_update_on: string | null;
   category: string;
   protected_area: string;
   days_note: string;

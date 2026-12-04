@@ -26,6 +26,8 @@ export const SITE_CODE_LANGUAGES: Readonly<Record<string, readonly SiteLanguage[
   mardi: ["en", "de"],
   annapurna: ["de", "en"],
   everest: ["de", "en"],
+  // English and German (2026-12-04): German shows once a Super admin offers it in Sites.
+  tamang: ["en", "de"],
 };
 
 /** The languages a website's code can show; null for a website built for one language. */

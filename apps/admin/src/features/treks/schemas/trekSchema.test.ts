@@ -69,6 +69,13 @@ describe("trekSchema", () => {
     expect(errorsOf({ maxAltitudeM: "12000" }).maxAltitudeM).toMatch(/between 500 and 9,000/);
   });
 
+  it("keeps a trail update with the day it was checked, and needs that day", () => {
+    expect(parse({ trailUpdate: " The bridge at Syabrubesi is open again. ", trailUpdateOn: "2026-11-12" }).data).toMatchObject({ trailUpdate: "The bridge at Syabrubesi is open again.", trailUpdateOn: "2026-11-12" });
+    expect(errorsOf({ trailUpdate: "The bridge is open again." }).trailUpdateOn).toBe("Add the day you last checked the trail.");
+    expect(errorsOf({ trailUpdate: "The bridge is open again.", trailUpdateOn: "12/11/2026" })).toHaveProperty("trailUpdateOn");
+    expect(parse({ trailUpdate: "", trailUpdateOn: "" }).success).toBe(true);
+  });
+
   it("keeps the grade in line with the difficulty", () => {
     expect(parse({ difficulty: "easy", grade: "1" }).success).toBe(true);
     expect(errorsOf({ difficulty: "easy", grade: "4" }).grade).toBe("For Easy, the grade is 1 or 2.");

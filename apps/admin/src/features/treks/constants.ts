@@ -68,6 +68,8 @@ export const TREK_LIMITS = {
   seoDescriptionMin: 120,
   guidesIntro: 300,
   currentSeason: 20,
+  /** The trail update note at the top of the trek page (2026-12-04). */
+  trailUpdate: 600,
   category: 40,
   protectedArea: 60,
   daysNote: 40,
@@ -485,6 +487,8 @@ export const EMPTY_TREK_VALUES: TrekValues = {
   guidesIntro: "",
   guideIds: [],
   currentSeason: "",
+  trailUpdate: "",
+  trailUpdateOn: "",
   category: "",
   protectedArea: "",
   daysNote: "",

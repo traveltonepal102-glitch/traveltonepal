@@ -227,6 +227,8 @@ const toTrek = (row: TrekQueryRow, regionNames: Map<string, string>, videoTitles
     sectionOrder: sectionOrderSchema.parse(row.section_order),
     guidesIntro: text.guides_intro,
     currentSeason: text.current_season,
+    trailUpdate: text.trail_update ?? "",
+    trailUpdateOn: text.trail_update_on ?? "",
     category: text.category,
     protectedArea: text.protected_area,
     daysNote: text.days_note,
@@ -494,6 +496,9 @@ export const saveTrek = async (values: TrekFormValues, trekId: string | null, si
       hide_from_google: values.hideFromGoogle,
       guides_intro: values.guidesIntro,
       current_season: values.currentSeason,
+      trail_update: values.trailUpdate,
+      // The day goes with a note only (save_trek clears it without one).
+      trail_update_on: values.trailUpdate ? values.trailUpdateOn : "",
       category: values.category,
       protected_area: values.protectedArea,
       days_note: values.daysNote,

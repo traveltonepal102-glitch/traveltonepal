@@ -232,6 +232,10 @@ export type WebTrekPageRow = ShareColumns & {
   pdf_map_path: string | null;
   /** The GPS track in the trek-files bucket (gpx-tracks/<uuid>.gpx), or null without one. */
   gpx_track_path: string | null;
+  /** A short note about the trail's state now, at the top of the trek page ("" = none; missing on a view from before 2026-12-04). */
+  trail_update?: string;
+  /** The day the trail update was last checked ("2026-11-12"), null without a note. */
+  trail_update_on?: string | null;
   /** Section headings as written in the trek editor ("" = the page's own words); itinerary_heading follows "10-day". */
   intro_heading: string;
   overview_heading: string;

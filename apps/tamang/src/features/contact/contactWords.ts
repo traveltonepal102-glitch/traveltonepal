@@ -1,0 +1,81 @@
+import { defineWords } from "@/lib/i18n/words";
+
+/** The Contact page's fixed words around the form (ways to reach us, office, time difference, questions). */
+export const CONTACT_WORDS = defineWords({
+  en: {
+    breadcrumb: { home: "Home", page: "Contact" },
+    clock: { now: "Time in Kathmandu now" },
+    ways: {
+      label: "Ways to reach us",
+      whatsApp: "WhatsApp",
+      whatsAppNote: "The fastest way to reach us.",
+      whatsAppMessage: "Hello! I'd like to ask about the trek.",
+      viber: "Viber",
+      viberNote: "Same number as WhatsApp.",
+      email: "Email",
+      emailSubject: (site: string) => `Question for ${site}`,
+      emailNote: "Best for longer questions and documents.",
+    },
+    office: {
+      label: "Our office",
+      open: "Open",
+      phone: "Phone",
+      email: "Email",
+      map: "Map",
+      seeMap: "See it on the map",
+    },
+    time: {
+      heading: "Nepal is ahead of you",
+      nepalTime: "Nepal time is UTC+5:45, with no summer time.",
+      listLabel: "Our office hours in your time",
+      summer: "Summer",
+      winter: "Winter",
+      timeNote: "Outside these hours? Leave a WhatsApp message. We reply first thing in the morning.",
+      tipLead: "A tip:",
+      tip: " include your dates and group size, and we can send a clear price in our first reply.",
+    },
+    officeSection: {
+      label: "Our office and questions",
+      map: (site: string) => `${site} office`,
+      faqHeading: "Before you write",
+    },
+  },
+  de: {
+    breadcrumb: { home: "Startseite", page: "Kontakt" },
+    clock: { now: "Aktuelle Uhrzeit in Kathmandu" },
+    ways: {
+      label: "So erreichen Sie uns",
+      whatsApp: "WhatsApp",
+      whatsAppNote: "Der schnellste Weg zu uns.",
+      whatsAppMessage: "Hallo! Ich habe eine Frage zum Trek.",
+      viber: "Viber",
+      viberNote: "Dieselbe Nummer wie bei WhatsApp.",
+      email: "E-Mail",
+      emailSubject: (site: string) => `Frage an ${site}`,
+      emailNote: "Am besten für ausführliche Fragen und Dokumente.",
+    },
+    office: {
+      label: "Unser Büro",
+      open: "Geöffnet",
+      phone: "Telefon",
+      email: "E-Mail",
+      map: "Karte",
+      seeMap: "Auf der Karte ansehen",
+    },
+    time: {
+      heading: "In Nepal ist es später als bei Ihnen",
+      nepalTime: "In Nepal gilt UTC+5:45, ohne Sommerzeit.",
+      listLabel: "Unsere Bürozeiten in Ihrer Ortszeit",
+      summer: "Sommer",
+      winter: "Winter",
+      timeNote: "Außerhalb dieser Zeiten? Schreiben Sie uns auf WhatsApp. Wir antworten gleich am nächsten Morgen.",
+      tipLead: "Ein Tipp:",
+      tip: " Nennen Sie Ihre Termine und Ihre Gruppengröße, dann senden wir Ihnen schon mit der ersten Antwort einen klaren Preis.",
+    },
+    officeSection: {
+      label: "Unser Büro und häufige Fragen",
+      map: (site: string) => `Büro von ${site}`,
+      faqHeading: "Bevor Sie uns schreiben",
+    },
+  },
+});

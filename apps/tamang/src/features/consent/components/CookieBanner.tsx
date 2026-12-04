@@ -1,0 +1,84 @@
+"use client";
+
+import { ALL_ALLOWED, ONLY_NECESSARY } from "@ttn/site-data/consent";
+import type { ConsentChoices } from "@ttn/site-data/consent";
+import { saveConsent } from "@ttn/site-data/consentStore";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+import { outlineButton, primaryButton } from "@/components/ui/buttonStyles";
+import { useRoutes } from "@/lib/i18n/useLanguage";
+import { useWords } from "@/lib/i18n/useWords";
+
+import { CONSENT_WORDS } from "../consentWords";
+import { useConsent } from "../useConsent";
+
+const NOTE_MS = 6000;
+
+type BannerWords = (typeof CONSENT_WORDS)["en"]["banner"];
+
+/** What we tell the visitor after they choose (announced to screen readers too). */
+const savedNote = (choices: ConsentChoices, isStored: boolean, words: BannerWords) => {
+  const what = choices.analytics ? words.allAllowed : words.necessaryOnly;
+  return isStored ? words.stored(what) : words.notStored(what);
+};
+
+/**
+ * The first-visit cookie banner (a white card at the bottom left, in the legal boards' look). Not modal: the page stays usable, and nothing optional loads until the visitor allows
+ * it. Hidden until the browser's stored choice is read, so it never flashes for visitors who already decided. Single
+ * choices are made on the Cookies page.
+ */
+export const CookieBanner = () => {
+  const consent = useConsent();
+  const words = useWords(CONSENT_WORDS).banner;
+  const routes = useRoutes();
+  const [note, setNote] = useState<string | null>(null);
+
+  // The confirmation fades after a few seconds.
+  useEffect(() => {
+    if (!note) return;
+    const timer = setTimeout(() => setNote(null), NOTE_MS);
+    return () => clearTimeout(timer);
+  }, [note]);
+
+  const choose = (choices: ConsentChoices) => setNote(savedNote(choices, saveConsent(choices), words));
+
+  return (
+    <div className="print:hidden">
+      {/* Always in the page (visually hidden while empty), so screen readers announce the note when it appears. */}
+      <p
+        role="status"
+        className={
+          note ? "fixed bottom-4 left-1/2 z-50 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-md border border-solid border-line bg-snow px-4 py-3 text-[15px] leading-5.5 text-ink shadow-card" : "sr-only"
+        }
+      >
+        {note}
+      </p>
+
+      {consent === null && (
+        <section
+          aria-labelledby="cookie-banner-h"
+          className="fixed bottom-4 left-4 z-50 flex w-[min(420px,calc(100%-2rem))] flex-col gap-3 rounded-md border border-solid border-line border-t-[3px] border-t-rust bg-snow p-5 shadow-float"
+        >
+          <h2 id="cookie-banner-h" className="text-[19px]! leading-6!">
+            {words.heading}
+          </h2>
+          <p className="m-0 text-sm leading-normal text-muted">
+            {words.text}{" "}
+            <Link href={routes.cookies} className="font-semibold">
+              {words.link}
+            </Link>
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => choose(ALL_ALLOWED)} className={`${primaryButton} min-h-11!`}>
+              {words.acceptAll}
+            </button>
+            <button type="button" onClick={() => choose(ONLY_NECESSARY)} className={`${outlineButton} min-h-11!`}>
+              {words.onlyNecessary}
+            </button>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+};

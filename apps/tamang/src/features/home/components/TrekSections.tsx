@@ -1,0 +1,83 @@
+import { Fragment } from "react";
+import type { ReactNode } from "react";
+
+import { TrekReviewVideos } from "@/features/review-videos/components/TrekReviewVideos";
+
+import type { HomeCompany, HomeGuide, HomeRating, HomeReview, HomeSectionKey, HomeTrek, HomeTrekCard } from "../types";
+import { BestMonths } from "./BestMonths";
+import { HomeGuides } from "./HomeGuides";
+import { IntroCard } from "./IntroCard";
+import { OtherTreks } from "./OtherTreks";
+import { QuestionsCard } from "./QuestionsCard";
+import { StoryCard } from "./StoryCard";
+import { SuitabilityCard } from "./SuitabilityCard";
+import { TrekFaq } from "./TrekFaq";
+import { TrekGuides } from "./TrekGuides";
+import { TrekInclusions } from "./TrekInclusions";
+import { TrekItinerary } from "./TrekItinerary";
+import { TrekMapCard } from "./TrekMapCard";
+import { SECTION_IDS } from "./sectionIds";
+import { TrekReviews } from "./TrekReviews";
+import { UsefulInfo } from "./UsefulInfo";
+
+export type TrekSectionsProps = {
+  trek: HomeTrek;
+  company: HomeCompany;
+  reviews: readonly HomeReview[];
+  rating: HomeRating | null;
+  /** "Read before you go": the posts this trek picked, after "Useful info". */
+  guides: readonly HomeGuide[];
+  /** The website's other treks with a page. */
+  otherTreks: readonly HomeTrekCard[];
+  /** Whether the team card follows, for "Meet the team". */
+  hasTeam: boolean;
+  /** The photo gallery (design: after the itinerary), placed by the page; first when the trek has no itinerary block. */
+  gallery?: ReactNode;
+};
+
+/**
+ * The trek's blocks in the main column (design: Main), in the order set in its editor, with the gallery after the
+ * itinerary; "Read before you go" follows
+ * "Useful info" (or comes before the questions). The booking band is the page's foot, not a block.
+ */
+export const TrekSections = ({ trek, company, reviews, rating, guides, otherTreks, hasTeam, gallery }: TrekSectionsProps) => {
+  const blocks: Partial<Record<HomeSectionKey, ReactNode>> = {
+    intro: <IntroCard intro={trek.intro} highlights={trek.highlights} overviewFacts={trek.overviewFacts} />,
+    founder: <StoryCard company={company} hasTeam={hasTeam} />,
+    consultation: <QuestionsCard trekName={trek.name} />,
+    suitability: <SuitabilityCard suitability={trek.suitability} />,
+    itinerary: <TrekItinerary trekName={trek.name} itinerary={trek.itinerary} />,
+    inclusions: <TrekInclusions inclusions={trek.inclusions} meals={trek.meals} currency={trek.currency} />,
+    // The trek's video reviews come just above the Google reviews.
+    reviews: (
+      <>
+        <TrekReviewVideos trekSlug={trek.mainSlug} anchorId={trek.showsGoogleReviews && reviews.length > 0 ? "video-reviews" : SECTION_IDS.reviews} />
+        {trek.showsGoogleReviews && <TrekReviews reviews={reviews} rating={rating} />}
+      </>
+    ),
+    guides: <TrekGuides guides={trek.guides} />,
+    route_map: <TrekMapCard name={trek.name} routeMap={trek.routeMap} />,
+    pricing: trek.months && <BestMonths months={trek.months} season={trek.top.bestSeason} />,
+    field_guide: <UsefulInfo fieldGuide={trek.fieldGuide} packing={trek.packing} />,
+    faq: <TrekFaq faq={trek.faq} />,
+    similar: <OtherTreks treks={otherTreks} />,
+  };
+  const order = trek.sections.filter((section) => section !== "booking_cta");
+  const blogAfter = order.includes("field_guide") ? order.indexOf("field_guide") : order.indexOf("faq") - 1;
+  const blog = <HomeGuides key="blog" guides={guides} />;
+  const hasItinerary = order.includes("itinerary");
+
+  return (
+    <>
+      {!hasItinerary && gallery}
+      {order.map((section, index) => (
+        <Fragment key={section}>
+          {blocks[section]}
+          {section === "itinerary" && gallery}
+          {index === blogAfter && blog}
+        </Fragment>
+      ))}
+      {blogAfter < 0 && blog}
+    </>
+  );
+};

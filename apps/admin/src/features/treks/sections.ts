@@ -109,6 +109,8 @@ const FIELD_SECTIONS: Record<string, TrekSectionKey> = {
   status: "top",
   summary: "top",
   currentSeason: "top",
+  trailUpdate: "top",
+  trailUpdateOn: "top",
   category: "top",
   protectedArea: "top",
   daysNote: "top",
