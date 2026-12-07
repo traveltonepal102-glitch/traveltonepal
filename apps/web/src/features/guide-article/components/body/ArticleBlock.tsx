@@ -7,7 +7,8 @@ import { ArticleEmbed } from "./ArticleEmbed";
 import { ArticleFaq } from "./ArticleFaq";
 import { ArticleFile } from "./ArticleFile";
 import { ArticleHtml } from "./ArticleHtml";
-import { ArticleFigure, ArticleGallery, ArticleMap } from "./ArticleMediaParts";
+import { ArticleGallery } from "./ArticleGallery";
+import { ArticleFigure, ArticleMap } from "./ArticleMediaParts";
 import { GuideTip, GuideWords, MeetGuides } from "./ArticlePeopleParts";
 import { ArticleCallout, ArticleChecklist, ArticleCta, ArticlePullQuote } from "./ArticleTextParts";
 import { ArticleTrekCard } from "./ArticleTrekCard";
@@ -93,7 +94,7 @@ export const ArticleBlock = ({ block, article }: ArticleBlockProps) => {
     case "image":
       return <ArticleFigure image={block.image} caption={block.caption} />;
     case "gallery":
-      return <ArticleGallery images={block.images} />;
+      return <ArticleGallery images={block.images} title={article.title} />;
     case "map":
       return <ArticleMap title={block.title} place={block.place} />;
     case "embed":

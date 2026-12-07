@@ -21,17 +21,6 @@ export const BlogImage = ({ image, caption }: { image: SiteImageSource; caption:
   </figure>
 );
 
-/** Several photos side by side. */
-export const BlogGallery = ({ images }: { images: readonly SiteImageSource[] }) => (
-  <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-    {images.map((image) => (
-      <li key={image.src} className="relative aspect-4/3 overflow-hidden rounded-xl bg-maroon-tint">
-        <SiteImage image={image} sizes="(min-width: 1024px) 270px, 50vw" className="object-cover" />
-      </li>
-    ))}
-  </ul>
-);
-
 /** A place on a Google map, loaded only on request or with "External media" allowed. */
 export const BlogMap = async ({ title, place }: { title: string; place: string }) => {
   const { embedUrl } = googleMapLinks({ place });

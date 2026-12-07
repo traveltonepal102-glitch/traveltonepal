@@ -7,7 +7,8 @@ import { BlogFaq } from "../BlogFaq";
 import { BlogCostTable, BlogTable } from "./BlogTableParts";
 import { BlogEmbed } from "./BlogEmbed";
 import { BlogHtml } from "./BlogHtml";
-import { BlogFile, BlogGallery, BlogImage, BlogMap } from "./BlogMediaParts";
+import { BlogGallery } from "./BlogGallery";
+import { BlogFile, BlogImage, BlogMap } from "./BlogMediaParts";
 import { BlogMonths } from "./BlogMonths";
 import { BlogRichText } from "./BlogRichText";
 import { GuideQuote, GuideTip, MeetGuides } from "./BlogPeopleParts";
@@ -116,7 +117,7 @@ export const BlogBlock = ({ block, blog, number }: BlogBlockProps) => {
     case "image":
       return <BlogImage image={block.image} caption={block.caption} />;
     case "gallery":
-      return <BlogGallery images={block.images} />;
+      return <BlogGallery images={block.images} title={blog.title} />;
     case "map":
       return <BlogMap title={block.title} place={block.place} />;
     case "embed":

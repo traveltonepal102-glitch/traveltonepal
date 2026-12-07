@@ -15,17 +15,6 @@ export const ArticleFigure = ({ image, caption }: { image: SiteImageSource; capt
   </figure>
 );
 
-/** "Photo gallery": the photos in a grid, two across (three from tablets). */
-export const ArticleGallery = ({ images }: { images: readonly SiteImageSource[] }) => (
-  <ul aria-label="Photos" className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
-    {images.map((image) => (
-      <li key={image.src} className="relative aspect-4/3 overflow-hidden rounded-lg bg-brand-tint">
-        <SiteImage image={image} sizes="(min-width: 768px) 220px, 50vw" className="object-cover" />
-      </li>
-    ))}
-  </ul>
-);
-
 /** "Map": a Google map of the place, loaded only once the visitor allows it (privacy rules). */
 export const ArticleMap = ({ title, place }: { title: string; place: string }) => {
   const { embedUrl } = googleMapLinks({ place });

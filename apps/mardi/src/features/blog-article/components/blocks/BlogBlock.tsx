@@ -8,7 +8,8 @@ import type { BlogArticle, BlogBlock as Block } from "../../types";
 import { BlogCostTable, BlogTable } from "./BlogTableParts";
 import { BlogEmbed } from "./BlogEmbed";
 import { BlogHtml } from "./BlogHtml";
-import { BlogFile, BlogGallery, BlogImage, BlogMap } from "./BlogMediaParts";
+import { BlogGallery } from "./BlogGallery";
+import { BlogFile, BlogImage, BlogMap } from "./BlogMediaParts";
 import { BlogMonths } from "./BlogMonths";
 import { GuideQuote, GuideTip, MeetGuides } from "./BlogPeopleParts";
 import { BlogCallout, BlogChecklist, BlogCta, BlogQuote } from "./BlogTextParts";
@@ -97,7 +98,7 @@ export const BlogBlock = ({ block, blog }: { block: Block; blog: BlogArticle }) 
     case "image":
       return <BlogImage image={block.image} caption={block.caption} />;
     case "gallery":
-      return <BlogGallery images={block.images} />;
+      return <BlogGallery images={block.images} title={blog.title} />;
     case "map":
       return <BlogMap title={block.title} place={block.place} />;
     case "embed":
