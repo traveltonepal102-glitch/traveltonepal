@@ -1,3 +1,5 @@
+import { toSimilarTreks } from "@ttn/site-data/similarTreks";
+
 import { JsonLd } from "@/components/shared/JsonLd";
 import { routesOf } from "@/lib/routes";
 
@@ -20,7 +22,7 @@ export const HomePage = ({ data }: { data: HomeData }) => {
   const hasReviews = Boolean(trek && hasGoogleReviews(trek, reviews));
   const followers = (
     <>
-      <OtherTreks current={trekCard} treks={otherTreks} language={language} />
+      <OtherTreks current={trekCard} treks={trek ? toSimilarTreks(otherTreks, trek.similar.mainSlugs) : otherTreks} language={language} title={trek?.similar.heading} intro={trek?.similar.intro} />
       <HomeAdventures section={adventures} />
       <HomeGuides guides={guides} language={language} />
     </>

@@ -10,21 +10,30 @@ import type { HomeTrekCard } from "../types";
 import { CARD_WORDS } from "../words/cardWords";
 import { OtherTrekCard } from "./OtherTrekCard";
 
-type OtherTreksProps = { current: HomeTrekCard | null; treks: readonly HomeTrekCard[]; eyebrow?: string; title?: string };
+type OtherTreksProps = {
+  current: HomeTrekCard | null;
+  /** The trek's "Similar treks" from its editor, else the website's other treks (`toSimilarTreks`). */
+  treks: readonly HomeTrekCard[];
+  eyebrow?: string;
+  /** Blank: the page's own words (the trek editor's heading when typed). */
+  title?: string;
+  /** The trek editor's line under the heading; blank = the page's own. */
+  intro?: string;
+};
 
 /**
  * The website's other treks (design: Other treks we guide): a wide card each, one under another, then a band to ask which
  * fits. The eyebrow and title default to the page's language's words. Hidden while there are none.
  */
-export const OtherTreks = async ({ treks, eyebrow, title }: OtherTreksProps) => {
+export const OtherTreks = async ({ treks, eyebrow, title, intro }: OtherTreksProps) => {
   if (treks.length === 0) return null;
   const words = (await localWords(CARD_WORDS)).otherTreks;
 
   return (
     <section aria-labelledby="other-treks-h" id="other-treks" className="bg-cream">
       <div className="wrap flex flex-col gap-8 py-10 max-md:py-8">
-        <SectionHeading id="other-treks-h" eyebrow={eyebrow ?? words.eyebrow} title={title ?? words.title}>
-          <p className="m-0">{words.text}</p>
+        <SectionHeading id="other-treks-h" eyebrow={eyebrow ?? words.eyebrow} title={title || words.title}>
+          <p className="m-0">{intro || words.text}</p>
         </SectionHeading>
         <div className="flex flex-col gap-5">
           {treks.map((trek) => (

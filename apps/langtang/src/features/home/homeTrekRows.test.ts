@@ -55,6 +55,9 @@ const page = {
   months_line: EMPTY_DOC,
   faqs: [{ title: "Trek", icon: "info", items: [{ question: "Is it hard?", answer: doc("Yes.") }, { question: "No answer", answer: doc("") }] }],
   faq_heading: "",
+  similar_slugs: ["helambu-trek"],
+  similar_heading: " More treks in Langtang National Park ",
+  similar_intro: "",
   region_month_ratings: ["avoid", "avoid", "best", "best", "best", "possible", "avoid", "avoid", "best", "best", "best", "possible"],
   pdf_map_path: null,
   gpx_track_path: null,
@@ -215,6 +218,7 @@ describe("the home page's main trek", () => {
   it("uses the short name in headings left blank, and the admin's words when typed", () => {
     expect(trek().faq.heading).toBe("Questions about the Manaslu Circuit");
     expect(trek({ faq_heading: "Your questions" }).faq.heading).toBe("Your questions");
+    expect(trek().similar).toEqual({ heading: "More treks in Langtang National Park", intro: "", mainSlugs: ["helambu-trek"] });
   });
 
   it("puts the number of days before the itinerary's heading, as the trek editor expects", () => {

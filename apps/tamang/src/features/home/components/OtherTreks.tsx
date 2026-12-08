@@ -22,7 +22,15 @@ const metaOf = (trek: HomeTrekCard, language: SiteLanguage) =>
  * "Other treks we guide" (cards in the design's language): the website's other treks with a page (the main trek first
  * on a trek's own page), photo beside name, summary and facts. Hidden while there are none.
  */
-export const OtherTreks = async ({ treks }: { treks: readonly HomeTrekCard[] }) => {
+type OtherTreksProps = {
+  /** The trek's "Similar treks" from its editor, else the website's other treks with a page (`toSimilarTreks`). */
+  treks: readonly HomeTrekCard[];
+  /** The trek editor's heading and the line under it; blank = the design's words and no line. */
+  heading: string;
+  intro: string;
+};
+
+export const OtherTreks = async ({ treks, heading, intro }: OtherTreksProps) => {
   const shown = treks.filter((trek) => trek.hasPage);
   if (shown.length === 0) return null;
   const language = await currentLanguage();
@@ -30,7 +38,9 @@ export const OtherTreks = async ({ treks }: { treks: readonly HomeTrekCard[] }) 
 
   return (
     <section aria-labelledby="other-treks-h" id={SECTION_IDS.similar} className="flex flex-col gap-4">
-      <TripHeading id="other-treks-h" eyebrow={words.eyebrow} title={words.title} />
+      <TripHeading id="other-treks-h" eyebrow={words.eyebrow} title={heading || words.title}>
+        {intro && <p className="mt-2.5 text-muted">{intro}</p>}
+      </TripHeading>
       <ul className="m-0 grid list-none grid-cols-2 gap-3.5 p-0 max-[799px]:grid-cols-1">
         {shown.map((trek) => (
           <li key={trek.slug} className="card group relative grid grid-cols-[150px_minmax(0,1fr)] overflow-hidden p-0! max-[599px]:grid-cols-1">

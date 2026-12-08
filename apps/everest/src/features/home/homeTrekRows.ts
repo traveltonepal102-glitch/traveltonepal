@@ -164,6 +164,7 @@ export const toHomeTrek = ({ summary, page, photos, guides }: HomeTrekSource, ph
       items: faqGroups.flatMap((group) => group.items),
       groups: faqGroups,
     },
+    similar: { heading: page.similar_heading.trim(), intro: page.similar_intro.trim(), mainSlugs: page.similar_slugs },
   };
   return { ...trek, sections: toSections(page, trek) };
 };

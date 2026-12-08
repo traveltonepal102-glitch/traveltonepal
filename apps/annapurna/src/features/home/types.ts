@@ -110,6 +110,8 @@ export type HomeTrek = {
   packing: { heading: string; line: RichTextDoc; groups: HomePackingGroup[] };
   fieldGuide: { heading: string; intro: string; topics: HomeFieldTopic[] };
   faq: { heading: string; items: HomeFaq[] };
+  /** "Other treks": the trek editor's "Similar treks" (main slugs, in order) and the heading and line typed there; blank = the page's own words. */
+  similar: { heading: string; intro: string; mainSlugs: string[] };
 };
 
 export type HomeTrekCard = {

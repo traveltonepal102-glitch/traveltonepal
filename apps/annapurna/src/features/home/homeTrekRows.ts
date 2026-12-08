@@ -159,6 +159,7 @@ export const toHomeTrek = ({ summary, page, photos, guides }: HomeTrekSource, ph
       heading: firstText(page.faq_heading) ?? words.faq(shortName),
       items: readFaqGroups(page.faqs).flatMap((group) => group.items.map(({ question, body, answer }) => ({ question, body, answer }))),
     },
+    similar: { heading: page.similar_heading.trim(), intro: page.similar_intro.trim(), mainSlugs: page.similar_slugs },
   };
   return { ...trek, sections: toSections(page, trek) };
 };

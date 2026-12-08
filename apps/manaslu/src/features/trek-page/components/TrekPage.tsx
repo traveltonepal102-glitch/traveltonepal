@@ -1,3 +1,5 @@
+import { toSimilarTreks } from "@ttn/site-data/similarTreks";
+
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { HomeAdventures } from "@/features/home/components/HomeAdventures";
@@ -27,7 +29,7 @@ export const TrekPage = ({ data }: { data: TrekPageData }) => {
         <HomeGallery photos={trek.photos} title={trek.name} />
       </section>
       <TrekPageBody trek={trek} company={company} reviews={reviews} rating={rating}>
-        <OtherTreks current={card} treks={others} eyebrow={words.othersEyebrow} title={words.othersTitle} />
+        <OtherTreks current={card} treks={toSimilarTreks(others, trek.similar.mainSlugs)} eyebrow={words.othersEyebrow} title={trek.similar.heading || words.othersTitle} intro={trek.similar.intro} />
         <HomeAdventures section={adventures} />
         <HomeGuides guides={guides} />
       </TrekPageBody>

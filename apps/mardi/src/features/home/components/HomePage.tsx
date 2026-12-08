@@ -1,3 +1,5 @@
+import { toSimilarTreks } from "@ttn/site-data/similarTreks";
+
 import { JsonLd } from "@/components/shared/JsonLd";
 
 import { homeJsonLd } from "../homeJsonLd";
@@ -20,7 +22,7 @@ export const HomePage = ({ data }: { data: HomeData }) => {
   const mainPhoto = top.photo ?? trek?.photos[0];
   const followers = (
     <>
-      <OtherTreks current={trekCard} treks={otherTreks} />
+      <OtherTreks current={trekCard} treks={trek ? toSimilarTreks(otherTreks, trek.similar.mainSlugs) : otherTreks} title={trek?.similar.heading} intro={trek?.similar.intro} />
       <HomeAdventures section={adventures} />
       <HomeGuides guides={guides} />
       {trek && showsWhyBook(trek, company.promises.length > 0) && <WhyBookWithUs company={company} />}

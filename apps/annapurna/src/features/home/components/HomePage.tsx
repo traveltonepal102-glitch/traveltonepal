@@ -1,3 +1,5 @@
+import { toSimilarTreks } from "@ttn/site-data/similarTreks";
+
 import { JsonLd } from "@/components/shared/JsonLd";
 import { routesOf } from "@/lib/routes";
 
@@ -27,7 +29,7 @@ export const HomePage = ({ data }: { data: HomeData }) => {
 
       {trek ? (
         <TrekPageBody trek={trek} company={company} reviews={reviews} rating={rating}>
-          <OtherTreks current={trekCard} treks={otherTreks} />
+          <OtherTreks current={trekCard} treks={toSimilarTreks(otherTreks, trek.similar.mainSlugs)} title={trek.similar.heading} intro={trek.similar.intro} />
           <HomeAdventures section={adventures} />
           <HomeGuides guides={guides} />
         </TrekPageBody>

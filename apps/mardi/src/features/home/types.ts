@@ -134,6 +134,8 @@ export type HomeTrek = {
   fieldGuide: { heading: string; intro: string; topics: HomeFieldTopic[] };
   /** `items`: every question, in order (the FAQPage structured data); `groups`: the same under their topics, for the tabs. */
   faq: { heading: string; items: HomeFaq[]; groups: HomeFaqGroup[] };
+  /** "Other treks": the trek editor's "Similar treks" (main slugs, in order) and the heading and line typed there; blank = the page's own words. */
+  similar: { heading: string; intro: string; mainSlugs: string[] };
 };
 
 export type HomeTrekCard = {

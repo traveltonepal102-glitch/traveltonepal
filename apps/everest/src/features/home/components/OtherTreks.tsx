@@ -18,10 +18,12 @@ type OtherTreksProps = {
   /** Blank: this design's words in the page's language. */
   eyebrow?: string;
   title?: string;
+  /** The trek editor's line under the heading; blank = this design's own. */
+  intro?: string;
 };
 
 /** The website's other treks (design: Other treks we guide): a wide card each, one under another, then a band to ask which fits. Hidden while there are none. */
-export const OtherTreks = ({ treks, language, eyebrow, title }: OtherTreksProps) => {
+export const OtherTreks = ({ treks, language, eyebrow, title, intro }: OtherTreksProps) => {
   if (treks.length === 0) return null;
   const words = CARD_WORDS[language].otherTreks;
 
@@ -29,7 +31,7 @@ export const OtherTreks = ({ treks, language, eyebrow, title }: OtherTreksProps)
     <section aria-labelledby="other-treks-h" id="other-treks" className="bg-ice">
       <div className="wrap flex flex-col gap-8 py-20 max-md:py-14">
         <SectionHeading id="other-treks-h" eyebrow={eyebrow || words.eyebrow} title={title || words.title}>
-          <p className="m-0">{words.text}</p>
+          <p className="m-0">{intro || words.text}</p>
         </SectionHeading>
         <div className="flex flex-col gap-5">
           {treks.map((trek) => (

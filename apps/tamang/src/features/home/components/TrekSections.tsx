@@ -1,6 +1,8 @@
 import { Fragment } from "react";
 import type { ReactNode } from "react";
 
+import { toSimilarTreks } from "@ttn/site-data/similarTreks";
+
 import { TrekReviewVideos } from "@/features/review-videos/components/TrekReviewVideos";
 
 import type { HomeCompany, HomeGuide, HomeRating, HomeReview, HomeSectionKey, HomeTrek, HomeTrekCard } from "../types";
@@ -60,7 +62,7 @@ export const TrekSections = ({ trek, company, reviews, rating, guides, otherTrek
     pricing: trek.months && <BestMonths months={trek.months} season={trek.top.bestSeason} />,
     field_guide: <UsefulInfo fieldGuide={trek.fieldGuide} packing={trek.packing} />,
     faq: <TrekFaq faq={trek.faq} />,
-    similar: <OtherTreks treks={otherTreks} />,
+    similar: <OtherTreks treks={toSimilarTreks(otherTreks.filter((other) => other.hasPage), trek.similar.mainSlugs)} heading={trek.similar.heading} intro={trek.similar.intro} />,
   };
   const order = trek.sections.filter((section) => section !== "booking_cta");
   const blogAfter = order.includes("field_guide") ? order.indexOf("field_guide") : order.indexOf("faq") - 1;
