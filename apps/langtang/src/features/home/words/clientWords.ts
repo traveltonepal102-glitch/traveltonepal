@@ -50,13 +50,11 @@ export const REVIEW_PHOTO_WORDS = defineWords({
     all: (count: number, name: string) => `All ${count} photos from ${name}'s review`,
     open: (index: number, name: string) => `Open photo ${index} from ${name}'s review`,
     viewerTitle: (name: string) => `${name}'s review`,
-    count: (count: number) => `${count} photos`,
   },
   de: {
     list: (name: string) => `Fotos aus der Bewertung von ${name}`,
     all: (count: number, name: string) => `Alle ${count} Fotos aus der Bewertung von ${name}`,
     open: (index: number, name: string) => `Foto ${index} aus der Bewertung von ${name} öffnen`,
     viewerTitle: (name: string) => `Bewertung von ${name}`,
-    count: (count: number) => `${count} Fotos`,
   },
 });

@@ -24,9 +24,12 @@ const DrawnPin = ({ region }: { region: RegionDetail }) => {
   );
 };
 
-/** "Where it is": the region on a Google map (loaded on request), with how to get there. */
+/**
+ * "Where it is": the region on a Google map (loaded on request), with how to get there.
+ * On desktop it stays in view under the "On this page" bar while the long introduction beside it scrolls.
+ */
 export const RegionLocationCard = ({ region }: { region: RegionDetail }) => (
-  <aside aria-labelledby="region-where-title" className={`${CARD} flex flex-col gap-3.5 p-5`}>
+  <aside aria-labelledby="region-where-title" className={`${CARD} flex flex-col gap-3.5 p-5 lg:sticky lg:top-16`}>
     <h3 id="region-where-title" className="text-lg font-bold">
       Where it is
     </h3>

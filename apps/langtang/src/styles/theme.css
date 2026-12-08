@@ -51,6 +51,14 @@
   --color-leaf-ink: #2f5d2a;
   /* Google's own blue, only for its "G". */
   --color-google: #4285f4;
+  /* Google's review look (decided 2026-12-08), only in the reviews section so it reads as Google's: its star yellow (stars
+     only), its link blue for "See all" and "Write a review" (white on it 4.6:1), its ink, grey (6.3:1 on white) and lines. */
+  --color-google-star: #fbbc04;
+  --color-google-blue: #1a73e8;
+  --color-google-blue-deep: #1765cc;
+  --color-google-ink: #202124;
+  --color-google-grey: #5f6368;
+  --color-google-line: #dadce0;
   --color-focus: #2b6a8e;
 
   --font-display: var(--font-bricolage), "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
