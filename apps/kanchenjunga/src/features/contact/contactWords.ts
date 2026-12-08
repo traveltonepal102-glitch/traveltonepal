@@ -1,0 +1,90 @@
+import { defineWords } from "@/lib/i18n/words";
+
+/**
+ * The Contact page's fixed words around the form: the top, the ways to reach us, what happens next, the office hours,
+ * the office and the questions. German says "Sie".
+ */
+export const CONTACT_WORDS = defineWords({
+  en: {
+    breadcrumb: { home: "Home", page: "Contact" },
+    status: { open: "Open now", closed: "Closed now" },
+    ways: {
+      label: "Ways to reach us",
+      whatsApp: "WhatsApp",
+      openWhatsApp: "Open WhatsApp",
+      whatsAppMessage: "Hello! I'd like to ask about a trek.",
+      email: "Email",
+      writeEmail: "Write an email",
+      emailSubject: (site: string) => `Question for ${site}`,
+      call: "Call us",
+      callNote: "Voice or video call at a time that suits you",
+      callNow: "Call now",
+    },
+    nextSteps: "What happens next",
+    hours: {
+      heading: "Office hours in your time",
+      place: "Place",
+      nepal: "Nepal",
+      summer: "Summer",
+      winter: "Winter",
+      timeNote: "Outside these hours? Leave a WhatsApp message. We reply first thing in the morning.",
+    },
+    replyIn: (languages: string) => `We reply in ${languages}`,
+    office: {
+      eyebrow: "Our office",
+      heading: "Come and see us",
+      visit: "Already in Nepal? Drop by during opening hours, or message us and we will meet you.",
+      directions: "Directions in Google Maps",
+      map: (site: string) => `${site} office`,
+      reviewLead: "Trekked with us?",
+      review: "Write a review on Google",
+    },
+    faq: {
+      eyebrow: "Questions",
+      heading: "Before you get in touch",
+      ask: "Ask us on WhatsApp",
+      askMessage: "Hello! I have a question before I get in touch about a trek.",
+    },
+  },
+  de: {
+    breadcrumb: { home: "Startseite", page: "Kontakt" },
+    status: { open: "Jetzt geöffnet", closed: "Jetzt geschlossen" },
+    ways: {
+      label: "So erreichen Sie uns",
+      whatsApp: "WhatsApp",
+      openWhatsApp: "WhatsApp öffnen",
+      whatsAppMessage: "Hallo! Ich habe eine Frage zu einem Trek.",
+      email: "E-Mail",
+      writeEmail: "E-Mail schreiben",
+      emailSubject: (site: string) => `Frage an ${site}`,
+      call: "Anrufen",
+      callNote: "Telefonat oder Videoanruf zu einer Zeit, die Ihnen passt",
+      callNow: "Jetzt anrufen",
+    },
+    nextSteps: "So geht es weiter",
+    hours: {
+      heading: "Unsere Bürozeiten in Ihrer Ortszeit",
+      place: "Ort",
+      nepal: "Nepal",
+      summer: "Sommer",
+      winter: "Winter",
+      timeNote: "Außerhalb dieser Zeiten? Schreiben Sie uns auf WhatsApp. Wir antworten gleich am nächsten Morgen.",
+    },
+    replyIn: (languages: string) => `Wir antworten auf ${languages}`,
+    office: {
+      eyebrow: "Unser Büro",
+      heading: "Besuchen Sie uns",
+      visit: "Sie sind schon in Nepal? Kommen Sie während der Bürozeiten vorbei, oder schreiben Sie uns, und wir treffen uns.",
+      directions: "Route in Google Maps",
+      map: (site: string) => `Büro von ${site}`,
+      reviewLead: "Schon mit uns unterwegs gewesen?",
+      review: "Bewertung auf Google schreiben",
+    },
+    faq: {
+      eyebrow: "Fragen",
+      heading: "Bevor Sie uns schreiben",
+      ask: "Auf WhatsApp fragen",
+      askMessage: "Hallo! Ich habe eine Frage, bevor ich wegen eines Treks schreibe.",
+    },
+  },
+});

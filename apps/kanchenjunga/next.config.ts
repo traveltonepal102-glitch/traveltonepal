@@ -1,0 +1,54 @@
+import { VARIANT_WIDTHS } from "@ttn/ui/lib/photos";
+import type { NextConfig } from "next";
+
+import { languageNextConfig } from "@ttn/site-data/i18n/siteRoutes";
+
+import { SITE_ROUTES } from "./src/lib/routes";
+
+// Sent with every page (the same rules as Travel To Nepal's website). Pages are built ahead, so the
+// Content-Security-Policy leaves scripts alone and closes only what no page needs.
+const SECURITY_HEADERS = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+];
+
+/**
+ * Several languages on one website (2026-11-30), from the shared language base: every page is under `app/[lang]`; the
+ * main language keeps its plain addresses ("/about" is served by `/en/about`, and `/en/…` moves to the plain one), and
+ * the other languages' words (/de/ueber-uns) are rewritten to the routes (/de/about moves to /de/ueber-uns). Rewrites,
+ * not a proxy: nothing runs per request and the pages stay built ahead.
+ */
+const LANGUAGE_RULES = languageNextConfig(SITE_ROUTES);
+
+const nextConfig: NextConfig = {
+  cacheComponents: true,
+  partialPrefetching: true,
+  poweredByHeader: false,
+  // next/image widths are the widths library photos are stored in, so each srcset entry names a real file.
+  images: { deviceSizes: VARIANT_WIDTHS, imageSizes: [], qualities: [60, 75] },
+  headers: async () => [{ source: "/:path*", headers: SECURITY_HEADERS }],
+  redirects: async () => LANGUAGE_RULES.redirects,
+  rewrites: async () => ({ beforeFiles: [], afterFiles: LANGUAGE_RULES.rewrites, fallback: [] }),
+  experimental: {
+    // The root layout is under `[lang]`, so an address that matches no route needs its own 404 page (app/global-not-found.tsx).
+    globalNotFound: true,
+    // The stylesheet is one cached file: inlined, its 60 KB sat in the HTML and twice more in React's payload (180 KB of
+    // every page, 3 s of parsing on a phone), and the first paint on a cached visit was no faster.
+    inlineCss: false,
+    // The database's small compute plan: see apps/web/next.config.ts.
+    staticGenerationMaxConcurrency: 2,
+    staticGenerationMinPagesPerWorker: 1000,
+    // One build worker: without it Next starts one per CPU, each reading every page's data again on its own, and
+    // several websites building at once timed the database out (2026-11-28). The pages above only queue up.
+    cpus: 1,
+    staticGenerationRetryCount: 3,
+  },
+  turbopack: { rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } },
+};
+
+export default nextConfig;
