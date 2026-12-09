@@ -1,3 +1,5 @@
+import { CustomHtml } from "@ttn/ui/CustomHtml";
+
 import { PROSE } from "../styles";
 
 /**
@@ -15,7 +17,5 @@ const ELEMENTS = [
   "[&_details]:rounded-lg [&_details]:border [&_details]:border-line [&_details]:px-4 [&_details]:py-3 [&_summary]:cursor-pointer [&_summary]:font-bold [&_summary]:text-ink",
 ].join(" ");
 
-/** "Custom HTML": already cleaned when read (guideBlockRows), so nothing in it can run. */
-export const ArticleHtml = ({ html }: { html: string }) => (
-  <div className={`${PROSE} ${ELEMENTS} overflow-x-auto`} dangerouslySetInnerHTML={{ __html: html }} />
-);
+/** "Custom HTML" as the admin pasted it; its scripts run once it is on screen (`CustomHtml`). */
+export const ArticleHtml = ({ html }: { html: string }) => <CustomHtml html={html} className={`${PROSE} ${ELEMENTS} overflow-x-auto [&_iframe]:max-w-full`} />;

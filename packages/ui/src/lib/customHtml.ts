@@ -1,63 +1,52 @@
-import sanitizeHtml from "sanitize-html";
-
 /*
- * A travel guide's "Custom HTML" section: the admin's own markup, cleaned to text, layout, lists, links and tables.
- * Scripts, frames, forms, pasted images and event handlers never reach the website: scripts would run without the
- * visitor's consent, and photos come from the photo library (metadata stripped, sized). Cleaned when saved (admin)
- * and again when read (website). Server code only: the cleaner is too big for the browser.
+ * A travel guide's "Custom HTML" section: the admin's own markup, shown on the website exactly as pasted (decided
+ * 2026-12-09: styles, SVG, buttons, frames such as a Google map, and scripts such as a chart's). Only admins write it.
+ * Its scripts are made inert in the page's HTML and run once by `CustomHtml` (@ttn/ui/CustomHtml) when the section is
+ * on screen: scripts React puts into a page never run, and this way they run once whether the visitor opened the page
+ * directly or by a link. Data scripts (JSON-LD and other non-JavaScript types) stay as they are, so Google reads them.
  */
 
-const LENGTH = /^\d+(\.\d+)?(px|em|rem|%)$|^0$/;
-const LENGTHS = /^(\d+(\.\d+)?(px|em|rem|%)|0|auto)( (\d+(\.\d+)?(px|em|rem|%)|0|auto)){0,3}$/;
-const COLOR = /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|[a-z]+)$/i;
-const BORDER = /^(\d+(\.\d+)?px )?(none|solid|dashed|dotted)( #[0-9a-f]{3,8}| rgba?\([\d\s.,%]+\)| [a-z]+)?$/i;
+/** The type an inert script carries in the page until `CustomHtml` runs it. */
+export const INERT_SCRIPT_TYPE = "text/x-custom-html";
 
-const OPTIONS: sanitizeHtml.IOptions = {
-  allowedTags: [
-    "p", "br", "hr", "h2", "h3", "h4", "strong", "b", "em", "i", "u", "s", "small", "mark", "sub", "sup", "abbr", "code", "pre",
-    "blockquote", "ul", "ol", "li", "dl", "dt", "dd", "a", "div", "span", "section", "figure", "figcaption", "details", "summary",
-    "table", "caption", "thead", "tbody", "tfoot", "tr", "th", "td", "colgroup", "col",
-  ],
-  allowedAttributes: {
-    "*": ["style", "title"],
-    a: ["href", "target", "rel"],
-    ol: ["start", "reversed"],
-    th: ["colspan", "rowspan", "scope"],
-    td: ["colspan", "rowspan"],
-    col: ["span"],
-    details: ["open"],
-  },
-  allowedSchemes: ["https", "http", "mailto", "tel"],
-  allowedSchemesAppliedToAttributes: ["href"],
-  allowProtocolRelative: false,
-  allowedStyles: {
-    "*": {
-      color: [COLOR],
-      "background-color": [COLOR],
-      "text-align": [/^(left|right|center|justify)$/],
-      "font-weight": [/^(normal|bold|[1-9]00)$/],
-      "font-style": [/^(normal|italic)$/],
-      "text-decoration": [/^(none|underline|line-through)$/],
-      padding: [LENGTHS],
-      margin: [LENGTHS],
-      border: [BORDER],
-      "border-radius": [LENGTHS],
-      width: [LENGTH],
-      "max-width": [LENGTH],
-    },
-  },
-  // Links to other websites open in a new tab and don't tell them where the visitor came from.
-  transformTags: {
-    a: (tagName, attribs) => {
-      const kept = Object.fromEntries(Object.entries(attribs).filter(([name]) => name !== "target" && name !== "rel"));
-      return { tagName, attribs: /^https?:/i.test(attribs.href ?? "") ? { ...kept, target: "_blank", rel: "noopener noreferrer" } : kept };
-    },
-  },
-  disallowedTagsMode: "discard",
+/** The script's own type (only "module" is kept), for when it runs. */
+export const SCRIPT_TYPE_ATTRIBUTE = "data-custom-html-type";
+
+const JAVASCRIPT_TYPES = new Set(["", "module", "text/javascript", "application/javascript", "text/ecmascript", "application/ecmascript"]);
+const SCRIPT_OPEN = /<script\b([^>]*)>/gi;
+const SCRIPT_CLOSE = /<\/script\s*>/gi;
+const TYPE_ATTRIBUTE = /\stype\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i;
+
+const typeOf = (attributes: string) => {
+  const match = TYPE_ATTRIBUTE.exec(attributes);
+  return (match?.[1] ?? match?.[2] ?? match?.[3] ?? "").trim().toLowerCase();
 };
 
-/** The HTML as the website may show it (see the note above). */
-export const cleanCustomHtml = (html: string) => sanitizeHtml(html, OPTIONS).trim();
+/** A JavaScript script's opening tag, made inert; any other script's as it was. */
+const inertOpening = (tag: string, attributes: string) => {
+  const type = typeOf(attributes);
+  if (!JAVASCRIPT_TYPES.has(type)) return tag;
+  const kept = attributes.replace(TYPE_ATTRIBUTE, "");
+  const original = type === "module" ? ` ${SCRIPT_TYPE_ATTRIBUTE}="module"` : "";
+  return `<script type="${INERT_SCRIPT_TYPE}"${original}${kept}>`;
+};
 
-/** The words a reader sees in the HTML, e.g. to leave out a section with none. */
-export const customHtmlText = (html: string) => sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} }).replace(/\s+/g, " ").trim();
+/** The HTML as the website sends it: the same markup, its JavaScript inert until `CustomHtml` runs it. */
+export const prepareCustomHtml = (html: string) => {
+  let result = "";
+  let from = 0;
+  SCRIPT_OPEN.lastIndex = 0;
+  for (let open = SCRIPT_OPEN.exec(html); open; open = SCRIPT_OPEN.exec(html)) {
+    result += html.slice(from, open.index) + inertOpening(open[0], open[1] ?? "");
+    // A script's own text may hold "<script>" in a string: look for the next one only after it ends.
+    SCRIPT_CLOSE.lastIndex = SCRIPT_OPEN.lastIndex;
+    const close = SCRIPT_CLOSE.exec(html);
+    from = close ? close.index + close[0].length : html.length;
+    result += html.slice(SCRIPT_OPEN.lastIndex, from);
+    SCRIPT_OPEN.lastIndex = from;
+  }
+  return result + html.slice(from);
+};
+
+/** Whether the HTML has anything in it but comments and spaces (a map frame alone counts). */
+export const hasCustomHtml = (html: string) => html.replace(/<!--[\s\S]*?(-->|$)/g, "").trim() !== "";

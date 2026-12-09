@@ -3,7 +3,7 @@ import { GUIDE_FILE_PATH, fileSizeLabel, guideFileFormatOf } from "@ttn/config/g
 import type { GuideFileCategory } from "@ttn/config/guideFiles";
 import { toSlugText } from "@ttn/config/slugText";
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
-import { cleanCustomHtml, customHtmlText } from "@ttn/ui/lib/customHtml";
+import { hasCustomHtml, prepareCustomHtml } from "@ttn/ui/lib/customHtml";
 import { toRichTextDoc } from "@ttn/ui/lib/richText";
 
 import type { EmbedProvider } from "@ttn/config/embeds";
@@ -45,7 +45,7 @@ export type GuideBlock<Trek> =
   | { type: "check"; heading: string; items: readonly string[] }
   /** Every row as wide as the widest; no header or footer: []. */
   | { type: "table"; heading: string; header: readonly string[]; rows: readonly (readonly string[])[]; footer: readonly string[]; hasRowHeadings: boolean }
-  /** The admin's own HTML, cleaned (@ttn/ui/lib/customHtml). */
+  /** The admin's own HTML as pasted, its scripts inert until `CustomHtml` runs them (@ttn/ui/lib/customHtml). */
   | { type: "html"; html: string }
   /** The article's months, as a colour strip or a table with notes. */
   | { type: "months"; heading: string; view: "strip" | "table" }
@@ -220,8 +220,8 @@ export const toBlock = <Trek extends { slug: string }>(section: SectionRow, cont
     case "table":
       return toTable(content, settings);
     case "html": {
-      const html = cleanCustomHtml(field.text(content, "html"));
-      return customHtmlText(html) ? { type: "html", html } : undefined;
+      const html = field.text(content, "html").trim();
+      return hasCustomHtml(html) ? { type: "html", html: prepareCustomHtml(html) } : undefined;
     }
     case "embed":
       return toEmbedBlock(content, settings);

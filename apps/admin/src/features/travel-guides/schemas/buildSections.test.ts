@@ -58,8 +58,7 @@ describe("table, custom HTML, embed and altitude chart sections", () => {
         table({ rows: [["", ""]] }),
         table({ hasFooter: true }),
         table({ rows: [["Lama Hotel"]] }),
-        { id: null, type: "html", html: '<p>Map</p><iframe src="https://x.example"></iframe>' },
-        { id: null, type: "html", html: '<a href="#" onclick="go()">Go</a>' },
+        { id: null, type: "html", html: "  \n " },
         { id: null, type: "embed", code: "http://example.com/map", height: "medium", title: "", caption: "" },
         { id: null, type: "altitude", trekId: null, heading: "" },
       ]),
@@ -67,15 +66,14 @@ describe("table, custom HTML, embed and altitude chart sections", () => {
       "sections.0.rows": "Write in at least one row, or remove this section.",
       "sections.1.footer": "Write the footer row, or switch it off.",
       "sections.2.rows": "The table's rows don't line up. Reload the page and try again.",
-      "sections.3.html": "Take out the frame: use an “Embed” section for maps and videos.",
-      "sections.4.html": expect.stringContaining("Take out the script"),
-      "sections.5.code": "Paste an embed code or an https link (no http, passwords or ports).",
-      "sections.5.title": expect.stringContaining("Write a title"),
-      "sections.6.trekId": "Pick the trek.",
+      "sections.3.html": "Write the HTML, or remove this section.",
+      "sections.4.code": "Paste an embed code or an https link (no http, passwords or ports).",
+      "sections.4.title": expect.stringContaining("Write a title"),
+      "sections.5.trekId": "Pick the trek.",
     });
   });
 
-  it("saves only the rows that show and cleaned HTML, and reads them back", () => {
+  it("saves only the rows that show and the HTML as pasted, and reads them back", () => {
     const saved = toStoredSection(table({ header: ["Village", "Altitude"], footer: ["Total", "2"], hasHeader: false, hasFooter: true, hasRowHeadings: true }));
     expect(saved).toMatchObject({ settings: { hasRowHeadings: true }, content: { header: [], footer: ["Total", "2"] } });
     expect(storedSection({ id: "s1", type: "table", trek_id: null, settings: saved.settings }, saved.content)).toMatchObject({
@@ -86,7 +84,8 @@ describe("table, custom HTML, embed and altitude chart sections", () => {
       footer: ["Total", "2"],
     });
 
-    expect(toStoredSection({ id: null, type: "html", html: '<p style="color: red" onmouseover="x()">Hi</p><b>!</b>' }).content).toEqual({ html: '<p style="color:red">Hi</p><b>!</b>' });
+    const chart = '<style>.act{color:red}</style><svg></svg><iframe src="https://www.google.com/maps/embed?pb=1"></iframe><script>draw()</script>';
+    expect(toStoredSection({ id: null, type: "html", html: chart }).content).toEqual({ html: chart });
 
     const embed = toStoredSection({ id: null, type: "embed", code: "https://player.vimeo.com/video/1?dnt=1", height: "short", title: "Trail", caption: "" });
     expect(embed).toMatchObject({ settings: { url: "https://player.vimeo.com/video/1?dnt=1", height: "short" }, content: { title: "Trail" } });

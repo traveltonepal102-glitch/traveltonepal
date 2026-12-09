@@ -7,29 +7,12 @@ import { requiredText, text } from "@/lib/forms/formFields";
 import { SECTION_LIMITS as LIMIT } from "../sectionKinds";
 import { sectionId } from "./sectionFields";
 
-/**
- * What "Custom HTML" can't show, named so the admin knows why and what to use instead. The server's cleaner
- * (@ttn/ui/lib/customHtml, too big for this form's browser code) still removes anything else that isn't allowed.
- */
-const NOT_SHOWN: { pattern: RegExp; message: string }[] = [
-  {
-    pattern: /<script\b|<[^>]*\son[a-z]+\s*=|href\s*=\s*["']?\s*javascript:/i,
-    message: "Take out the script: scripts can't run on the website. For a map or a video, use an “Embed” section.",
-  },
-  { pattern: /<(iframe|embed|object)\b/i, message: "Take out the frame: use an “Embed” section for maps and videos." },
-  { pattern: /<(img|picture|video|audio|source|svg)\b/i, message: "Take out the image: add photos from the library with a “Photo” section." },
-  { pattern: /<(form|input|button|select|textarea)\b/i, message: "Take out the form: a travel guide can't send forms." },
-  { pattern: /<(style|link|meta)\b/i, message: "Take out the <style>: use style=\"…\" on the elements instead." },
-];
-
 export const htmlSection = z.object({
   id: sectionId,
   type: z.literal("html"),
-  // No length limit (decided 2026-11-13): the admin's own markup, however long; the cleaner keeps it safe.
-  html: z.string().trim().min(1, "Write the HTML, or remove this section.").superRefine((html, context) => {
-    const problem = NOT_SHOWN.find((item) => item.pattern.test(html));
-    if (problem) context.addIssue({ code: "custom", message: problem.message });
-  }),
+  // No length limit (decided 2026-11-13), and saved as pasted (decided 2026-12-09): styles, SVG, frames and scripts
+  // show on the website as they are (@ttn/ui/lib/customHtml).
+  html: z.string().trim().min(1, "Write the HTML, or remove this section."),
 });
 
 const HEIGHTS = ["short", "medium", "tall"] as const satisfies readonly EmbedHeight[];

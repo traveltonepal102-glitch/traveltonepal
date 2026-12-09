@@ -6,12 +6,12 @@ type HtmlFieldsProps = {
   onChange: (html: string) => void;
 };
 
-/** "Custom HTML": the admin's own markup, as long as it needs to be, cleaned on Save (the website shows what is left, in the article's style). */
+/** "Custom HTML": the admin's own markup, as long as it needs to be, saved and shown on the website as pasted. */
 export const HtmlFields = ({ html, error, onChange }: HtmlFieldsProps) => (
   <TextField
     name="sectionHtml"
     label="HTML"
-    hint="Text, headings, lists, links, tables, details and style=“…” are kept. Scripts, frames, forms and images are not: use “Embed” for maps and videos and “Photo” for photos."
+    hint="Shown on the website exactly as you paste it: <style>, scripts and frames (a Google map) too. They load before the visitor’s cookie choice, so check the page after you publish. For photos use “Photo”."
     multiline
     rows={10}
     value={html}

@@ -1,6 +1,8 @@
+import { CustomHtml } from "@ttn/ui/CustomHtml";
+
 /** The plain elements of the admin's HTML in this website's look (Tailwind resets them). */
 const ELEMENTS = [
-  "flex flex-col gap-4 overflow-x-auto",
+  "flex flex-col gap-4 overflow-x-auto [&_iframe]:max-w-full",
   "[&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-night [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-night [&_h4]:font-bold [&_h4]:text-night",
   "[&_strong]:font-bold [&_strong]:text-night [&_b]:font-bold [&_em]:italic [&_i]:italic [&_u]:underline [&_s]:line-through [&_mark]:bg-sun-tint",
   "[&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-6 [&_ol]:flex [&_ol]:list-decimal [&_ol]:flex-col [&_ol]:gap-1.5 [&_ol]:pl-6",
@@ -10,5 +12,5 @@ const ELEMENTS = [
   "[&_details]:rounded-[10px] [&_details]:border [&_details]:border-solid [&_details]:border-rule [&_details]:px-4.5 [&_details]:py-3.5 [&_summary]:cursor-pointer [&_summary]:font-bold [&_summary]:text-night",
 ].join(" ");
 
-/** "Custom HTML": already cleaned when read (guideBlocks), so nothing in it can run. */
-export const BlogHtml = ({ html }: { html: string }) => <div className={ELEMENTS} dangerouslySetInnerHTML={{ __html: html }} />;
+/** "Custom HTML" as the admin pasted it; its scripts run once it is on screen (`CustomHtml`). */
+export const BlogHtml = ({ html }: { html: string }) => <CustomHtml html={html} className={ELEMENTS} />;

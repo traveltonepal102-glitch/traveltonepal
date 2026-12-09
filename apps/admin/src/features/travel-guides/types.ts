@@ -50,7 +50,7 @@ export type ArticleSection =
   | { id: string | null; type: "check"; heading: string; items: string[] }
   /** Every row has as many cells as `header` (kept, empty, while the header row is off; the same for the footer). */
   | { id: string | null; type: "table"; heading: string; hasHeader: boolean; hasFooter: boolean; hasRowHeadings: boolean; header: string[]; rows: string[][]; footer: string[] }
-  /** Cleaned when saved (@ttn/ui/lib/customHtml). */
+  /** Saved and shown as pasted, scripts too (@ttn/ui/lib/customHtml). */
   | { id: string | null; type: "html"; html: string }
   | { id: string | null; type: "months"; heading: string; view: "strip" | "table" }
   | { id: string | null; type: "cta"; heading: string; buttonText: string; message: string }

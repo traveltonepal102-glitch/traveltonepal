@@ -1,5 +1,5 @@
 import { toEmbed } from "@ttn/config/embeds";
-import { cleanCustomHtml } from "@ttn/ui/lib/customHtml";
+import { hasCustomHtml, prepareCustomHtml } from "@ttn/ui/lib/customHtml";
 import { describe, expect, it } from "vitest";
 
 import type { TrekSummary } from "@/features/treks/types";
@@ -63,19 +63,32 @@ describe("table sections", () => {
 });
 
 describe("custom HTML", () => {
-  it("cleans the HTML again, and leaves out a section with no words left", () => {
-    expect(blockOf("html", { html: '<p onclick="steal()">Hi <a href="javascript:alert(1)">there</a></p><script>alert(1)</script>' })).toEqual({ type: "html", html: "<p>Hi <a>there</a></p>" });
-    expect(blockOf("html", { html: "<iframe src=\"https://evil.example\"></iframe><img src=x onerror=alert(1)>" })).toBeUndefined();
+  it("shows the HTML as pasted, and leaves out a section with only comments or spaces", () => {
+    const map = '<iframe src="https://www.google.com/maps/embed?pb=!1m10" width="600" height="450" style="border:0;" loading="lazy"></iframe>';
+    expect(blockOf("html", { html: `  ${map}\n` })).toEqual({ type: "html", html: map });
+    expect(blockOf("html", { html: '<style>.act{color:red}</style><svg viewBox="0 0 10 10"></svg><button type="button">°C</button>' })).toEqual({
+      type: "html",
+      html: '<style>.act{color:red}</style><svg viewBox="0 0 10 10"></svg><button type="button">°C</button>',
+    });
+    expect(blockOf("html", { html: "<!-- chart comes later -->\n " })).toBeUndefined();
+    expect(hasCustomHtml("<!-- not closed")).toBe(false);
   });
 
-  it("keeps formatting, tables, details and allowed styles; outside links open in a new tab", () => {
-    expect(cleanCustomHtml('<details open><summary>Rooms</summary><table><tr><td colspan="2">Two beds</td></tr></table></details>')).toBe(
-      '<details open><summary>Rooms</summary><table><tr><td colspan="2">Two beds</td></tr></table></details>',
+  it("makes JavaScript inert until CustomHtml runs it, and leaves data scripts for Google", () => {
+    expect(prepareCustomHtml('<p>Hi</p><script>draw();</script>')).toBe('<p>Hi</p><script type="text/x-custom-html">draw();</script>');
+    expect(prepareCustomHtml("<script type='module' src=\"https://x.example/a.js\"></script>")).toBe(
+      '<script type="text/x-custom-html" data-custom-html-type="module" src="https://x.example/a.js"></script>',
     );
-    expect(cleanCustomHtml('<div style="color: #1a4d8f; position: fixed; background-color: url(x)">Note</div>')).toBe('<div style="color:#1a4d8f">Note</div>');
-    expect(cleanCustomHtml('<a href="https://example.com" target="_self">Map</a> <a href="/treks" target="_blank">Treks</a>')).toBe(
-      '<a href="https://example.com" target="_blank" rel="noopener noreferrer">Map</a> <a href="/treks">Treks</a>',
+    expect(prepareCustomHtml('<SCRIPT TYPE="text/javascript" defer>a()</SCRIPT>')).toBe('<script type="text/x-custom-html" defer>a()</SCRIPT>');
+    const dataset = '<script type="application/ld+json">{"@type":"Dataset"}</script>';
+    expect(prepareCustomHtml(dataset)).toBe(dataset);
+  });
+
+  it("finds the next script only after the one before has ended", () => {
+    expect(prepareCustomHtml('<script>var s = "<script>";</script><script>b()</script>')).toBe(
+      '<script type="text/x-custom-html">var s = "<script>";</script><script type="text/x-custom-html">b()</script>',
     );
+    expect(prepareCustomHtml("<p>a</p><script>unclosed(")).toBe('<p>a</p><script type="text/x-custom-html">unclosed(');
   });
 });
 

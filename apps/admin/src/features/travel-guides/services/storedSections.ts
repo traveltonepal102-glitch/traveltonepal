@@ -1,4 +1,3 @@
-import { cleanCustomHtml } from "@ttn/ui/lib/customHtml";
 import { z } from "zod";
 
 import { EMPTY_RICH_TEXT, richTextDocSchema } from "@/lib/richText/richText";
@@ -129,8 +128,8 @@ export const toStoredSection = (section: ArticleSection) => {
     const { heading, hasHeader, hasFooter, hasRowHeadings, header, rows, footer } = section;
     return { ...shared, settings: { hasRowHeadings }, content: { heading, header: hasHeader ? header : [], rows, footer: hasFooter ? footer : [] } };
   }
-  // Cleaned here, on the server: the form's own check only names what can't show.
-  if (section.type === "html") return { ...shared, content: { html: cleanCustomHtml(section.html) } };
+  // Saved as pasted (decided 2026-12-09): the website shows it as it is.
+  if (section.type === "html") return { ...shared, content: { html: section.html } };
   if (section.type === "months") return { ...shared, settings: { view: section.view }, content: { heading: section.heading } };
   if (section.type === "cta") return { ...shared, content: { heading: section.heading, buttonText: section.buttonText, message: section.message } };
   if (section.type === "faq") return { ...shared, content: { items: section.items } };
