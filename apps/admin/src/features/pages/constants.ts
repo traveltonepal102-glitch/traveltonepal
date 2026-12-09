@@ -69,16 +69,33 @@ export const LIST_PAGES = [
   },
 ] as const satisfies readonly { slug: SitePageSlug; label: string; websitePath: string; icon: IconName; hint: string; auto: string; hasTopPhoto: boolean }[];
 
-export type ListPage = (typeof LIST_PAGES)[number];
-export type ListPageSlug = ListPage["slug"];
+export type ListPageSlug = (typeof LIST_PAGES)[number]["slug"];
+export type ListPage = { slug: ListPageSlug; label: string; websitePath: string; icon: IconName; hint: string; auto: string; hasTopPhoto: boolean };
 
 /**
- * A site's list pages: all four on the main site; only Travel guides on a region site (decided 2026-11-03: its few
- * treks are linked straight from the menu, so it has no Treks list and no Regions page; 2026-11-04: its Home has its
- * own editor, /pages/home, with its top, sections and Google result).
+ * Region websites whose code has a Treks page (decided 2026-11-27, Trek Langtang's `/treks`): there its top (label,
+ * heading, intro, no photo) and Google result are edited here too (decided 2026-12-09; before, they were in its code).
  */
-export const listPagesFor = (siteKind: SiteKind): readonly ListPage[] =>
-  siteKind === "main" ? LIST_PAGES : LIST_PAGES.filter((page) => page.slug === "travel-guides");
+export const REGION_TREKS_PAGE_SITE_IDS: readonly string[] = ["langtang"];
+
+/** A region website's Treks page: the heading over its trek cards, without a photo. */
+const REGION_TREKS_PAGE: ListPage = {
+  ...(LIST_PAGES[1] satisfies { slug: "treks" }),
+  hint: "Shown above the trek cards.",
+  hasTopPhoto: false,
+  auto: "Filled in by itself: every trek with a page, the main trek first, and the search for travel guides.",
+};
+
+/**
+ * A site's list pages: all four on the main site; on a region site only Travel guides (decided 2026-11-03: its few
+ * treks are linked straight from the menu, so it has no Treks list and no Regions page; 2026-11-04: its Home has its
+ * own editor, /pages/home, with its top, sections and Google result), and Treks where its code has that page.
+ */
+export const listPagesFor = (site: { kind: SiteKind; id: string }): readonly ListPage[] => {
+  if (site.kind === "main") return LIST_PAGES;
+  const travelGuides = LIST_PAGES.filter((page) => page.slug === "travel-guides");
+  return REGION_TREKS_PAGE_SITE_IDS.includes(site.id) ? [REGION_TREKS_PAGE, ...travelGuides] : travelGuides;
+};
 
 export const isEditablePage = (slug: string): slug is EditablePageSlug | typeof LIST_PAGES_ROUTE | typeof LEGAL_PAGES_ROUTE =>
   slug === LIST_PAGES_ROUTE || slug === LEGAL_PAGES_ROUTE || EDITABLE_PAGES.some((page) => page.slug === slug);

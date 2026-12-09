@@ -15,7 +15,7 @@ import { readPageLanguage } from "../lib/pageLanguage";
 import { refreshSitePages } from "./pageSite";
 import { failedPageSave, invalidPageForm } from "./pageSaveResult";
 
-/** Saves Pages › List pages (Home, Treks, Regions, Travel guides; Home and Travel guides on a region site) of the site it was opened for, together. Any admin may (and Row Level Security). */
+/** Saves Pages › List pages (Home, Treks, Regions, Travel guides; Travel guides, and Treks where it has one, on a region site) of the site it was opened for, together. Any admin may (and Row Level Security). */
 export const saveListPages = async (siteId: string, language: SiteLanguage, _previous: EditorSaveState, formData: FormData): Promise<EditorSaveState> => {
   await requireAdmin();
   const wrongSite = await checkCurrentSite(siteId);
@@ -25,7 +25,7 @@ export const saveListPages = async (siteId: string, language: SiteLanguage, _pre
 
   // checkCurrentSite made sure "Working on" is this site.
   const site = await getCurrentSite();
-  const pages = listPagesFor(site?.kind ?? "main");
+  const pages = listPagesFor(site ?? { kind: "main", id: siteId });
   const parsed = listPagesSchemaFor(pages).safeParse(readListPagesForm(formData, pages));
   if (!parsed.success) return invalidPageForm(parsed.error);
 

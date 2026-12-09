@@ -8,7 +8,7 @@ import { REGION_HOME_PATH } from "@/features/region-home/constants";
 import { ADMIN_SECTIONS } from "@/features/shell/navigation";
 import type { SiteKind } from "@/lib/supabase/database.types";
 
-import type { EditablePageSlug, LegalPageSlug, ListPageSlug } from "../constants";
+import type { EditablePageSlug, LegalPageSlug, ListPage, ListPageSlug } from "../constants";
 import { EDITABLE_PAGES, LEGAL_PAGES, LIST_PAGES, PAGE_GROUPS, legalPagePath, listPagePath, listPagesFor, pagePath } from "../constants";
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { pageWebsitePath } from "../lib/pageWebsitePath";
@@ -21,10 +21,12 @@ const TONES = {
   sand: "bg-saffron-tint text-saffron-deep",
 } as const;
 
-/** Every page the list shows: where its row opens, and what is edited there. */
-const PAGE_ROWS: { slug: EditablePageSlug | ListPageSlug | LegalPageSlug; label: string; websitePath: string; icon: IconName; what: string; href: string }[] = [
+type PageRow = { slug: EditablePageSlug | ListPageSlug | LegalPageSlug; label: string; websitePath: string; icon: IconName; what: string; href: string };
+
+/** Every page the list shows on a site: where its row opens, and what is edited there (its list pages as the site has them). */
+const pageRowsFor = (listPages: readonly ListPage[]): PageRow[] => [
   ...EDITABLE_PAGES.map((page) => ({ ...page, what: page.summary, href: pagePath(page.slug) })),
-  ...LIST_PAGES.map((page) => ({ ...page, what: `${page.hasTopPhoto ? "Photo at the top, big" : "Big"} heading, text under it, Google title and description`, href: listPagePath(page.slug) })),
+  ...listPages.map((page) => ({ ...page, what: `${page.hasTopPhoto ? "Photo at the top, big" : "Big"} heading, text under it, Google title and description`, href: listPagePath(page.slug) })),
   ...LEGAL_PAGES.map((page) => ({ ...page, href: legalPagePath(page.slug) })),
 ];
 
@@ -53,8 +55,9 @@ const PageRowContent = ({ icon, tone, label, websitePath, what, note }: PageRowP
 );
 
 type PagesOverviewProps = {
-  /** The kind of site "Working on" shows: a region site has no Treks or Regions list page. */
+  /** The kind of site "Working on" shows: a region site has no Regions list page, and a Treks page only in Trek Langtang's code. */
   siteKind: SiteKind;
+  siteId: string;
   /** Its language: a region website's addresses are in it. */
   language: SiteLanguage;
   /** "Saved 26 Oct, 11:32" per page that can be edited. */
@@ -62,8 +65,9 @@ type PagesOverviewProps = {
 };
 
 /** Pages (design: Admin-pages, list view): the pages that are not treks, regions or travel guides, in groups. */
-export const PagesOverview = ({ siteKind, language, savedLabels }: PagesOverviewProps) => {
-  const siteListPages = listPagesFor(siteKind);
+export const PagesOverview = ({ siteKind, siteId, language, savedLabels }: PagesOverviewProps) => {
+  const siteListPages = listPagesFor({ kind: siteKind, id: siteId });
+  const pageRows = pageRowsFor(siteKind === "main" ? siteListPages : [...LIST_PAGES.filter((page) => page.slug === "home"), ...siteListPages]);
   // A region site's Home is not a list page there, but it has its own editor.
   const isOnSite = (slug: string) => slug === "home" || !LIST_PAGES.some((page) => page.slug === slug) || siteListPages.some((page) => page.slug === slug);
 
@@ -89,7 +93,7 @@ export const PagesOverview = ({ siteKind, language, savedLabels }: PagesOverview
             <p className="m-0 mt-0.5 max-w-190 text-caption text-muted-foreground">{group.description}</p>
           </div>
           {group.pages.filter(isOnSite).map((slug) => {
-            const found = PAGE_ROWS.find((candidate) => candidate.slug === slug);
+            const found = pageRows.find((candidate) => candidate.slug === slug);
             if (!found) return null;
             const row = siteKind === "region" && slug === "home" ? { ...found, ...REGION_HOME_ROW } : found;
             return (

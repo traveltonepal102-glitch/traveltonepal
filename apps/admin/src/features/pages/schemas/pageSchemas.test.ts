@@ -183,12 +183,22 @@ describe("listPagesSchema", () => {
   });
 
   it("checks only Travel guides on a region site (its Home has its own editor; no Treks or Regions page)", () => {
-    const regionPages = listPagesFor("region");
+    const regionPages = listPagesFor({ kind: "region", id: "manaslu" });
     expect(regionPages.map((page) => page.slug)).toEqual(["travel-guides"]);
     const result = listPagesSchemaFor(regionPages).safeParse(
       readListPagesForm(form([...pageFields("home", "Manaslu Trek"), ...pageFields("travel-guides", "Manaslu guides")]), regionPages),
     );
     expect(result.success).toBe(true);
     expect(Object.keys(result.data ?? {})).toEqual(["travel-guides"]);
+  });
+
+  it("adds Treks, without a photo, for a region site whose code has that page (Trek Langtang)", () => {
+    const pages = listPagesFor({ kind: "region", id: "langtang" });
+    expect(pages.map((page) => [page.slug, page.hasTopPhoto])).toEqual([
+      ["treks", false],
+      ["travel-guides", false],
+    ]);
+    const result = listPagesSchemaFor(pages).safeParse(readListPagesForm(form([...pageFields("treks", "Our Langtang treks"), ...pageFields("travel-guides", "Guides")]), pages));
+    expect(Object.keys(result.data ?? {})).toEqual(["treks", "travel-guides"]);
   });
 });

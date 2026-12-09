@@ -62,7 +62,7 @@ const extraOf = (site: Site, language: SiteLanguage) => (isExtraLanguage(site, l
 
 /** The list editor, open at ?page=<slug> (its first page when missing or unknown). */
 const ListPagesEditorPage = async (site: Site, pageParam: unknown, language: SiteLanguage) => {
-  const listPages = listPagesFor(site.kind);
+  const listPages = listPagesFor(site);
   const slugs = listPages.map((page) => page.slug);
   const [pages, languageView] = await Promise.all([getSitePages(site.id, slugs, extraOf(site, language)), pageLanguageView(site, language, slugs, `/pages/${LIST_PAGES_ROUTE}`)]);
   const latest = pages.map((page) => page.updatedAt).sort().at(-1);

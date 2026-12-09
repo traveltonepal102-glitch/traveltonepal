@@ -1,3 +1,4 @@
+import { MAIN_SITE_ID } from "@ttn/config/sites";
 import type { Metadata } from "next";
 
 import { requireAdmin } from "@/features/auth/lib/currentAdmin";
@@ -24,7 +25,7 @@ const PagesPage = async () => {
       return updatedAt ? [[page.slug, `Saved ${formatDateTime(updatedAt)}`]] : [];
     }),
   );
-  return <PagesOverview siteKind={site?.kind ?? "main"} language={site?.language ?? "en"} savedLabels={savedLabels} />;
+  return <PagesOverview siteKind={site?.kind ?? "main"} siteId={site?.id ?? MAIN_SITE_ID} language={site?.language ?? "en"} savedLabels={savedLabels} />;
 };
 
 export default PagesPage;

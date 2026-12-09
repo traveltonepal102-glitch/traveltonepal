@@ -1,6 +1,10 @@
 import { defineWords } from "@/lib/i18n/words";
 
-/** The Treks page has no row in Pages (decided 2026-11-27, Trek Langtang only): its words are here, in each language. German addresses the visitor as "Sie". */
+/**
+ * The Treks page's words (Trek Langtang only, decided 2026-11-27). Its top and Google result are edited in Pages › List
+ * pages since 2026-12-09 (toTreksPageTop); the ones here show only while it has no row in the page's language. German
+ * addresses the visitor as "Sie".
+ */
 export const TREKS_PAGE = defineWords({
   en: {
     eyebrow: "Langtang National Park · Nepal",
@@ -17,6 +21,11 @@ export const TREKS_PAGE = defineWords({
     askOnWhatsApp: "Ask on WhatsApp",
     emailSubject: "Planning a Langtang trek",
     sendEmail: "Send us an email",
+    guidesHeading: "Planning your trek?",
+    guidesText: "Search our travel guides: permits, packing, altitude and more.",
+    allGuides: "All travel guides",
+    factsLabel: "Our treks at a glance",
+    facts: { trek: "trek", treks: "treks", days: "days", priceFrom: "from, per person", privateValue: "Private", privateLabel: "on the day you choose" },
   },
   de: {
     eyebrow: "Langtang-Nationalpark · Nepal",
@@ -34,5 +43,10 @@ export const TREKS_PAGE = defineWords({
     askOnWhatsApp: "Auf WhatsApp fragen",
     emailSubject: "Planung eines Langtang-Treks",
     sendEmail: "Senden Sie uns eine E-Mail",
+    guidesHeading: "Sie planen Ihren Trek?",
+    guidesText: "Durchsuchen Sie unsere Reiseratgeber: Permits, Packliste, Höhe und mehr.",
+    allGuides: "Alle Reiseratgeber",
+    factsLabel: "Unsere Treks auf einen Blick",
+    facts: { trek: "Trek", treks: "Treks", days: "Tage", priceFrom: "ab, pro Person", privateValue: "Privat", privateLabel: "am Tag Ihrer Wahl" },
   },
 });
