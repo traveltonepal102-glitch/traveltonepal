@@ -21,7 +21,7 @@ import { TrekPageBody } from "./TrekPageBody";
  * the website's other treks and its travel guides. Until a main trek is published, only the top and what else exists.
  */
 export const HomePage = ({ data }: { data: HomeData }) => {
-  const { language, top, trek, trekCard, otherTreks, reviews, rating, guides, company, adventures } = data;
+  const { language, top, trek, trekCard, otherTreks, reviews, guides, company, adventures } = data;
   const words = TREK_PAGE_WORDS[language].top;
 
   return (
@@ -29,12 +29,12 @@ export const HomePage = ({ data }: { data: HomeData }) => {
       {trek && <JsonLd data={homeJsonLd(trek, data.seo, routesOf(language).home)} />}
       <section aria-label={words.label} className="wrap flex flex-col gap-5 pt-7">
         {trek && <Breadcrumbs items={[{ label: words.home, href: routesOf(language).home }, { label: trek.name }]} />}
-        <HomeTitle top={top} trek={trek} rating={rating} hasReviews={showsGoogleReviews(trek, reviews)} />
+        <HomeTitle top={top} trek={trek} hasReviews={showsGoogleReviews(trek, reviews)} />
         <HomeGallery main={top.photo} photos={trek?.photos ?? []} title={trek?.name ?? SITE_NAME} />
       </section>
 
       {trek ? (
-        <TrekPageBody trek={trek} company={company} reviews={reviews} rating={rating}>
+        <TrekPageBody trek={trek} company={company} reviews={reviews}>
           <OtherTreks current={trekCard} treks={toSimilarTreks(otherTreks, trek.similar.mainSlugs)} title={trek.similar.heading} intro={trek.similar.intro} />
           <HomeAdventures section={adventures} />
           <HomeGuides guides={guides} />

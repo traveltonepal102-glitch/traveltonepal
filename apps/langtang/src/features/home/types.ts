@@ -169,9 +169,19 @@ export type HomeTrekCard = {
 };
 
 /** `photo`: the reviewer's own; `photos`: what they posted with the review (the admin's "Photos from the review"). */
-export type HomeReview = { id: string; source: "google" | "tripadvisor"; name: string; when: string; rating: number; text: string; url: string; photo?: SiteImageSource; photos: SiteImageSource[] };
-
-export type HomeRating = { rating: number; count: number; profileUrl: string };
+export type HomeReview = {
+  id: string;
+  source: "google" | "tripadvisor";
+  name: string;
+  when: string;
+  rating: number;
+  text: string;
+  url: string;
+  photo?: SiteImageSource;
+  photos: SiteImageSource[];
+  /** The business it is a review of, when not this website's own (2026-12-09: reviews are shared); null for its own. */
+  business: string | null;
+};
 
 /** `href`, `mainSlug` and `language` as on HomeTrekCard: a guide not translated yet links to its main language's page. */
 export type HomeGuide = {
@@ -218,7 +228,6 @@ export type HomeData = {
   trekCard: HomeTrekCard | null;
   otherTreks: HomeTrekCard[];
   reviews: HomeReview[];
-  rating: HomeRating | null;
   guides: HomeGuide[];
   /** Every published guide, the featured one first, then the newest: a trek page picks its own from them. */
   allGuides: HomeGuide[];

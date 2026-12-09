@@ -2,6 +2,7 @@ import { officeHoursAbroad } from "@ttn/site-data/officeHours";
 
 import { OfficeMap } from "@/components/shared/OfficeMap";
 import { SectionHeading } from "@/components/shared/SectionHeading";
+import { getReviewSettings } from "@/features/home/services/reviewSettingsRepository";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
 import { currentLanguage } from "@/lib/i18n/currentLanguage";
 import { routesOf } from "@/lib/routes";
@@ -17,7 +18,7 @@ type OfficeSectionProps = { page: Pick<ContactPageContent, "officeDirections" | 
 /** Where we are, and our hours in the visitor's own time (the places picked in Pages › Contact). */
 export const OfficeSection = async ({ page }: OfficeSectionProps) => {
   const language = await currentLanguage();
-  const { officeAddress, officeMap, schedule, googleWriteUrl } = await getSiteSettings(language);
+  const [{ officeAddress, officeMap, schedule, googleWriteUrl }, { profile }] = await Promise.all([getSiteSettings(language), getReviewSettings()]);
   const { office: words } = CONTACT_WORDS[language];
   const times = officeHoursAbroad(schedule, page.timeZones);
 
@@ -63,7 +64,8 @@ export const OfficeSection = async ({ page }: OfficeSectionProps) => {
                 <p className="text-sm leading-5 text-muted">{page.timeNote || words.timeNote}</p>
               </div>
             )}
-            {googleWriteUrl && (
+            {/* Asked only for the website's own review page (admin › Reviews), never another business's. */}
+            {profile && googleWriteUrl && (
               <p className="text-[15px] leading-5.75">
                 {words.reviewLead}{" "}
                 <a href={routesOf(language).review} rel="nofollow" className="font-semibold underline underline-offset-2">

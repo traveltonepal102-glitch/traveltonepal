@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { localWords } from "@/lib/i18n/localWords";
 
-import type { HomeRating, HomeTop, HomeTrek } from "../types";
+import type { HomeTop, HomeTrek } from "../types";
 import { TREK_PAGE_WORDS } from "../words/trekPageWords";
 import { BookingCard } from "./BookingCard";
 import { HeroAltitudeRibbon } from "./HeroAltitudeRibbon";
@@ -15,7 +15,6 @@ import { TrekFacts } from "./TrekFacts";
 type TrekTopProps = {
   top: HomeTop;
   trek: HomeTrek | null;
-  rating: HomeRating | null;
   hasReviews: boolean;
   /** The page's chosen photo: the hero's background. */
   mainPhoto?: SiteImageSource;
@@ -35,7 +34,7 @@ const HERO_SIZES = "(min-width: 1024px) 100vw, 50vw";
  * mosaic. The photo is the page's largest picture (LCP): preloaded and fetched first. Without a trek (a website still
  * being set up), only the words on the photo.
  */
-export const TrekTop = async ({ top, trek, rating, hasReviews, mainPhoto, before }: TrekTopProps) => {
+export const TrekTop = async ({ top, trek, hasReviews, mainPhoto, before }: TrekTopProps) => {
   const words = (await localWords(TREK_PAGE_WORDS)).top;
   const heroPhoto = mainPhoto ?? top.photo ?? trek?.photos[0];
   const galleryPhotos = (trek?.photos ?? []).filter((photo) => photo.src !== heroPhoto?.src);
@@ -53,7 +52,7 @@ export const TrekTop = async ({ top, trek, rating, hasReviews, mainPhoto, before
           {before && <div className="[&_a]:text-on-ink-label [&_a:hover]:text-snow [&_nav]:text-on-ink-label [&_[aria-current]]:text-snow">{before}</div>}
           <div className={`grid items-start gap-10 ${trek ? "lg:grid-cols-[minmax(0,1fr)_400px]" : ""}`}>
             <div className="flex min-w-0 flex-col gap-8 lg:pt-6">
-              <HomeTitle top={top} trek={trek} rating={rating} hasReviews={hasReviews} />
+              <HomeTitle top={top} trek={trek} hasReviews={hasReviews} />
               {trek && <HeroAltitudeRibbon days={trek.itinerary.days} />}
             </div>
             {trek && (

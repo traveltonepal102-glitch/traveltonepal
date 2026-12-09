@@ -13,7 +13,7 @@ import { TrekPageBody } from "./TrekPageBody";
  * only the top and the travel guides.
  */
 export const HomePage = ({ data }: { data: HomeData }) => {
-  const { top, trek, otherTreks, reviews, rating, guides, company, adventures } = data;
+  const { top, trek, otherTreks, reviews, guides, company, adventures } = data;
 
   if (!trek) {
     return (
@@ -32,7 +32,7 @@ export const HomePage = ({ data }: { data: HomeData }) => {
   return (
     <main id="main">
       <JsonLd data={homeJsonLd(trek, data.seo, routesOf(data.language).home)} />
-      <TrekPageBody top={top} photos={photos} trek={trek} company={company} reviews={reviews} rating={rating} guides={guides} otherTreks={otherTreks} />
+      <TrekPageBody top={top} photos={photos} trek={trek} company={company} reviews={reviews} guides={guides} otherTreks={otherTreks} />
       <HomeAdventures section={adventures} />
     </main>
   );

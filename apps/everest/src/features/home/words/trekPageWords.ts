@@ -13,7 +13,7 @@ export const TREK_PAGE_WORDS = defineWords({
       privateTrek: "Privat · Start an jedem Tag",
       tripPdf: "Reise-PDF",
       stars: (rating: string) => `${rating} von 5 Sternen`,
-      googleReviews: (count: number) => `${count} Google-Bewertungen`,
+      reviewsOn: (count: number, site: string) => `${count} ${site}-${count === 1 ? "Bewertung" : "Bewertungen"}`,
       atAGlance: "Der Trek auf einen Blick",
     },
     menu: {
@@ -85,7 +85,7 @@ export const TREK_PAGE_WORDS = defineWords({
       title: "Das sagen unsere Gäste",
       /** Before the word "Google". */
       countOn: (count: number) => `${count} Bewertungen bei `,
-      copied: (isAllGoogle: boolean) => `Wortgetreu übernommen ${isAllGoogle ? "aus unserem Google-Profil" : "von den Bewertungsportalen"}.`,
+      copied: (isAllGoogle: boolean) => `Wortgetreu übernommen ${isAllGoogle ? "von Google" : "von den Bewertungsportalen"}.`,
       seeAll: "Alle bei Google ansehen",
       write: "Bewertung schreiben",
     },
@@ -109,7 +109,7 @@ export const TREK_PAGE_WORDS = defineWords({
       privateTrek: "Private · Start any day",
       tripPdf: "Trip PDF",
       stars: (rating: string) => `${rating} out of 5 stars`,
-      googleReviews: (count: number) => `${count} Google reviews`,
+      reviewsOn: (count: number, site: string) => `${count} ${site} review${count === 1 ? "" : "s"}`,
       atAGlance: "The trek at a glance",
     },
     menu: {
@@ -179,7 +179,7 @@ export const TREK_PAGE_WORDS = defineWords({
       eyebrow: (isAllGoogle: boolean) => (isAllGoogle ? "Google reviews" : "Reviews"),
       title: "What our guests say",
       countOn: (count: number) => `${count} reviews on `,
-      copied: (isAllGoogle: boolean) => `Copied word for word from ${isAllGoogle ? "our Google profile" : "the review sites"}.`,
+      copied: (isAllGoogle: boolean) => `Copied word for word from ${isAllGoogle ? "Google" : "the review sites"}.`,
       seeAll: "See all on Google",
       write: "Write a review",
     },

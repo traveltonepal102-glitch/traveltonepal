@@ -4,9 +4,7 @@ import { readText, requiredText, text } from "@/lib/forms/formFields";
 import { todayInNepal } from "@/utils/formatDateTime";
 
 import { REVIEW_LIMITS as LIMIT, REVIEW_SOURCE_VALUES } from "../constants";
-import type { ReviewRating, ReviewValues } from "../types";
-
-const isOn = z.string().transform((value) => value === "on");
+import type { ReviewPlacement, ReviewValues } from "../types";
 
 /** A review's own address on the review site (only https; the database checks the same). */
 const reviewLink = z
@@ -40,7 +38,8 @@ const optionalId = (message: string) =>
 
 /** The review form (read with readReviewForm). Checked again on the server before saving. */
 export const reviewSchema = z.object({
-  source: z.enum(REVIEW_SOURCE_VALUES, "Pick where the review was posted."),
+  businessSiteId: z.string().min(1, "Pick whose review it is."),
+  source: z.enum(REVIEW_SOURCE_VALUES, "Pick the review site."),
   url: reviewLink,
   reviewerName: requiredText(LIMIT.name, "Enter the reviewer's name as the review site shows it."),
   reviewerCountry: text(LIMIT.country),
@@ -48,14 +47,13 @@ export const reviewSchema = z.object({
   title: text(LIMIT.title),
   quote: requiredText(LIMIT.quote, "Paste the review text, word for word."),
   reviewedOn: reviewDate,
-  trekId: optionalId("Pick the trek from the list."),
-  isShown: isOn,
   photoId: optionalId("Upload the photo again."),
   photoIds: z.array(z.uuid("Choose the photos again.")).max(LIMIT.photos, `Choose ${LIMIT.photos} photos or fewer.`),
 }) satisfies z.ZodType<ReviewValues, unknown>;
 
 /** The review form's FormData as the schema expects it. */
 export const readReviewForm = (formData: FormData) => ({
+  businessSiteId: readText(formData, "businessSiteId"),
   source: readText(formData, "source"),
   url: readText(formData, "url"),
   reviewerName: readText(formData, "reviewerName"),
@@ -64,48 +62,43 @@ export const readReviewForm = (formData: FormData) => ({
   title: readText(formData, "title"),
   quote: readText(formData, "quote"),
   reviewedOn: readText(formData, "reviewedOn"),
-  trekId: readText(formData, "trekId"),
-  isShown: readText(formData, "isShown"),
   photoId: readText(formData, "photoId"),
   photoIds: formData.getAll("photoIds").flatMap((value) => (typeof value === "string" && value ? [value] : [])),
 });
 
-/** "4.9" or "4,9" → 4.9; one decimal, 1.0–5.0, as review sites show it. */
-const overallRating = z
-  .string()
-  .trim()
-  .transform((value) => Number(value.replace(",", ".")))
-  .pipe(z.number("Enter the rating as a number, e.g. 4.9.").min(1, "The rating is between 1.0 and 5.0.").max(5, "The rating is between 1.0 and 5.0."))
-  .refine((value) => Number.isInteger(value * 10), "Use one decimal, e.g. 4.9.");
+/** The form field holding where the review showed when the form was opened (JSON), to save only what changed since. */
+export const LOADED_WEBSITES_FIELD = "websitesLoaded";
 
-const reviewCount = z
-  .string()
-  .trim()
-  .transform((value) => Number(value.replace(/[,\s]/g, "")))
-  .pipe(z.number("Enter the number of reviews.").int("Enter a whole number.").min(1, "Enter at least 1.").max(100000, "That's too many."));
+const loadedPlacements = z.array(z.object({ siteId: z.string(), trekIds: z.array(z.uuid()) }));
+
+/** Where the review showed when the form was opened; null when the field is missing or broken (the form is then too old to trust). */
+export const readLoadedPlacements = (formData: FormData): ReviewPlacement[] | null => {
+  try {
+    const parsed = loadedPlacements.safeParse(JSON.parse(readText(formData, LOADED_WEBSITES_FIELD)));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+};
+
+/** The form field holding the treks whose pages show a review on one website (one value per trek, in the order picked). */
+export const trekFieldOf = (siteId: string) => `trek-${siteId}`;
+
+const trekId = z.uuid("Pick the treks from the list again.");
 
 /**
- * The overall ratings form: per review site, a rating and a count, both or neither (neither: not shown). Field
- * names are "<source>Rating" and "<source>Count".
+ * "Where it shows": the websites ticked (`websites`, one checkbox per website) among `siteIds` (the real ones, in their
+ * order), each with the treks whose pages show it too (`trek-<site id>`, any number, in the order they were picked, the
+ * first being the main one; repeats are dropped). The treks of an unticked website are ignored.
  */
-export const readRatingsForm = (formData: FormData) => {
-  const ratings: ReviewRating[] = [];
-  const fieldErrors: Record<string, string> = {};
-
-  for (const source of REVIEW_SOURCE_VALUES) {
-    const ratingText = readText(formData, `${source}Rating`).trim();
-    const countText = readText(formData, `${source}Count`).trim();
-    if (!ratingText && !countText) continue;
-    if (!ratingText) fieldErrors[`${source}Rating`] = "Enter the rating too, or clear both.";
-    if (!countText) fieldErrors[`${source}Count`] = "Enter the number of reviews too, or clear both.";
-    if (!ratingText || !countText) continue;
-
-    const rating = overallRating.safeParse(ratingText);
-    const count = reviewCount.safeParse(countText);
-    if (!rating.success) fieldErrors[`${source}Rating`] = rating.error.issues[0]?.message ?? "Check the rating.";
-    if (!count.success) fieldErrors[`${source}Count`] = count.error.issues[0]?.message ?? "Check the number.";
-    if (rating.success && count.success) ratings.push({ source, rating: rating.data, reviewCount: count.data });
+export const readReviewWebsites = (formData: FormData, siteIds: readonly string[]) => {
+  const ticked = new Set(formData.getAll("websites"));
+  const placements: ReviewPlacement[] = [];
+  for (const siteId of siteIds.filter((id) => ticked.has(id))) {
+    const values = formData.getAll(trekFieldOf(siteId)).filter((value) => value !== "");
+    const treks = z.array(trekId).safeParse(values);
+    if (!treks.success) return { ok: false, fieldErrors: { [trekFieldOf(siteId)]: treks.error.issues[0]?.message ?? "Pick the treks again." } } as const;
+    placements.push({ siteId, trekIds: [...new Set(treks.data)] });
   }
-
-  return Object.keys(fieldErrors).length ? ({ ok: false, fieldErrors } as const) : ({ ok: true, ratings } as const);
+  return { ok: true, placements } as const;
 };

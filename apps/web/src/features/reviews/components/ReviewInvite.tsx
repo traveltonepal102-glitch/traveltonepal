@@ -2,12 +2,18 @@ import { Icon } from "@ttn/ui/icon";
 
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
-import { ROUTES } from "@/lib/routes";
 
-/** "Trekked with us?": asks past trekkers for a Google review (/review). Left out until the link is in Site settings. */
+import { ownReviewLinks } from "../reviewLinks";
+import { getReviewSettings } from "../services/reviewSettingsRepository";
+
+/**
+ * "Trekked with us?": asks past trekkers for a Google review (/review). Left out until the website has its own review
+ * page (admin › Reviews) and a link in Site settings.
+ */
 export const ReviewInvite = async () => {
-  const { googleReviews } = await getSiteSettings();
-  if (!googleReviews.writeUrl) return null;
+  const [settings, { googleReviews }] = await Promise.all([getReviewSettings(), getSiteSettings()]);
+  const { writeHref } = ownReviewLinks(settings, googleReviews);
+  if (!writeHref) return null;
 
   return (
     <section aria-labelledby="review-invite-title" className="pb-10">
@@ -24,7 +30,7 @@ export const ReviewInvite = async () => {
               <p className="text-body-sm text-text">Tell other trekkers how it went. A review on Google helps them choose, and helps us.</p>
             </div>
           </div>
-          <ButtonLink href={ROUTES.review} variant="secondary" icon="rate_review" shape="rounded" isExternal className="flex-none">
+          <ButtonLink href={writeHref} variant="secondary" icon="rate_review" shape="rounded" isExternal className="flex-none">
             Write a review on Google
           </ButtonLink>
         </div>

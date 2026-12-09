@@ -5,11 +5,10 @@ import type { RatingSummary } from "@/features/reviews/types";
 
 const STAR_COUNT = 5;
 
-/** Stars, "4.9 / 5" and the review count, linking to the public review page. */
+/** Stars, "4.9 / 5" and the review count, linking to the website's own review page. */
 export const BookingRating = ({ rating }: { rating: RatingSummary }) => (
   <a
-    // Without the profile in Site settings: the same text, not a link.
-    href={rating.url || undefined}
+    href={rating.url}
     target="_blank"
     rel="noopener noreferrer"
     className="flex items-center justify-between gap-2 border-b border-line pb-4 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"

@@ -1,21 +1,27 @@
 import { getWhatsAppUrl } from "@ttn/config/contact";
+import { ownReviewRating } from "@ttn/site-data/reviewSettings";
 
 import { outlineButton, whatsAppButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { localWords } from "@/lib/i18n/localWords";
 
-import type { HomeRating, HomeTop, HomeTrek } from "../types";
+import { getReviewSettings } from "../services/reviewSettingsRepository";
+import type { HomeTop, HomeTrek } from "../types";
 import { TREK_PAGE_WORDS } from "../words/trekPageWords";
 import { ShareButton } from "./ShareButton";
 
 const SMALL_BUTTON = "inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-solid border-line bg-transparent px-4 text-[15px] font-semibold text-ink no-underline hover:bg-forest-tint";
 
-type HomeTitleProps = { top: HomeTop; trek: HomeTrek | null; rating: HomeRating | null; hasReviews: boolean };
+type HomeTitleProps = { top: HomeTop; trek: HomeTrek | null; hasReviews: boolean };
 
-/** The page's H1 and intro from Pages › Home, what Google says of the company, where it is, and the buttons. */
-export const HomeTitle = async ({ top, trek, rating, hasReviews }: HomeTitleProps) => {
-  const words = (await localWords(TREK_PAGE_WORDS)).top;
+/**
+ * The page's H1 and intro from Pages › Home, what Google says of the company (the website's own review page's rating,
+ * never another business's), where it is, and the buttons.
+ */
+export const HomeTitle = async ({ top, trek, hasReviews }: HomeTitleProps) => {
+  const [{ top: words }, settings] = await Promise.all([localWords(TREK_PAGE_WORDS), getReviewSettings()]);
+  const rating = ownReviewRating(settings);
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
       <div className="flex w-full flex-col gap-2.5">

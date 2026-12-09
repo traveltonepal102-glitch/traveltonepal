@@ -1,15 +1,14 @@
 import { readReviewPhotos } from "@ttn/site-data/reviewPhotos";
+import { ownReviewRating, reviewBusinessOf } from "@ttn/site-data/reviewSettings";
+import type { SiteReviewSettings } from "@ttn/site-data/reviewSettings";
 
 import { coverImage } from "@/lib/images";
-import type { WebReviewRatingRow, WebReviewRow } from "@/lib/supabase/database.types";
+import type { WebReviewRow } from "@/lib/supabase/database.types";
 
 import { reviewAge } from "./reviewAge";
-import type { PublishedReviews, Review, ReviewSource } from "./types";
+import type { RatingSummary, Review, ReviewSource } from "./types";
 
 const SOURCE_LABELS: Record<WebReviewRow["source"], ReviewSource> = { google: "Google", tripadvisor: "Tripadvisor" };
-
-/** Google first: it has the most reviews and is where trekkers check. */
-const RATING_ORDER: readonly WebReviewRow["source"][] = ["google", "tripadvisor"];
 
 const isStars = (value: number): value is NonNullable<Review["rating"]> => Number.isInteger(value) && value >= 1 && value <= 5;
 
@@ -30,10 +29,13 @@ const reviewerPhoto = (row: WebReviewRow, photosBaseUrl: string) =>
     row.reviewer_name.trim(),
   );
 
+/** Every trek page that shows the review (a database before 2026-12-09 sends only the first). */
+const trekSlugsOf = (row: WebReviewRow): string[] => row.trek_slugs ?? (row.trek_slug ? [row.trek_slug] : []);
+
 /** A web_reviews row as the review cards show it (its age as of `now`); blank optional texts are left out. */
 export const toReview = (row: WebReviewRow, photosBaseUrl: string, now: Date): Review => ({
   id: row.id,
-  trekSlug: row.trek_slug ?? undefined,
+  trekSlugs: trekSlugsOf(row),
   title: row.title.trim() || undefined,
   rating: isStars(row.rating) ? row.rating : undefined,
   quote: row.quote.trim(),
@@ -45,32 +47,24 @@ export const toReview = (row: WebReviewRow, photosBaseUrl: string, now: Date): R
   age: reviewAge(row.reviewed_on, now),
   photo: reviewerPhoto(row, photosBaseUrl),
   photos: readReviewPhotos(row.photos, photosBaseUrl, row.reviewer_name.trim()),
+  business: reviewBusinessOf(row),
 });
 
-/** Newest first; the overall rating of the first review site that has one (a link only when it is secure). */
-export const toPublishedReviews = (
-  reviews: readonly WebReviewRow[],
-  ratings: readonly WebReviewRatingRow[],
-  photosBaseUrl: string,
-  now: Date,
-): PublishedReviews => {
-  const rating = RATING_ORDER.map((source) => ratings.find((row) => row.source === source)).find((row) => row !== undefined);
-  return {
-    reviews: [...reviews].sort((a, b) => b.reviewed_on.localeCompare(a.reviewed_on)).map((row) => toReview(row, photosBaseUrl, now)),
-    rating: rating
-      ? {
-          rating: Number(rating.rating),
-          count: rating.review_count,
-          source: SOURCE_LABELS[rating.source],
-          url: rating.profile_url.startsWith("https://") ? rating.profile_url : "",
-        }
-      : null,
-  };
+/** The reviews, newest first. */
+export const toPublishedReviews = (rows: readonly WebReviewRow[], photosBaseUrl: string, now: Date): Review[] =>
+  [...rows].sort((a, b) => b.reviewed_on.localeCompare(a.reviewed_on)).map((row) => toReview(row, photosBaseUrl, now));
+
+/** The website's own review page's overall rating, as typed in the admin; null without one (never another business's). */
+export const toRatingSummary = (settings: SiteReviewSettings): RatingSummary | null => {
+  const own = ownReviewRating(settings);
+  return own ? { rating: own.rating, count: own.count, source: SOURCE_LABELS[own.source], url: own.profileUrl } : null;
 };
 
-/** The reviews shown on one trek's page. */
-export const reviewsForTrek = (published: PublishedReviews, trekSlug: string): Review[] =>
-  published.reviews.filter((review) => review.trekSlug === trekSlug);
+/** The reviews shown on one trek's page; a review shown with several treks names its first one only on that trek's page. */
+export const reviewsForTrek = (reviews: readonly Review[], trekSlug: string): Review[] =>
+  reviews
+    .filter((review) => review.trekSlugs.includes(trekSlug))
+    .map((review) => (review.trekSlugs[0] === trekSlug ? review : { ...review, trekName: undefined }));
 
 /** The line under a reviewer's name, e.g. "Germany · Langtang Valley Trek" (blank parts left out). */
 export const reviewMeta = (review: Pick<Review, "country" | "trekName">) => [review.country, review.trekName].filter(Boolean).join(" · ");

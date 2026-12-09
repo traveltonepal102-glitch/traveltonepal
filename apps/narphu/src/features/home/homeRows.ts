@@ -1,14 +1,15 @@
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { coverImage } from "@ttn/site-data/images";
-import type { WebReviewRatingRow, WebReviewRow, WebSitePageRow, WebTravelGuideRow } from "@ttn/site-data/database.types";
+import type { WebReviewRow, WebSitePageRow, WebTravelGuideRow } from "@ttn/site-data/database.types";
 import { reviewAge } from "@ttn/site-data/reviewAge";
+import { reviewBusinessOf } from "@ttn/site-data/reviewSettings";
 import { firstText } from "@ttn/site-data/rowText";
 
 import { formatDay } from "@/lib/format";
 import { guideTopicLabel, minReadLabel } from "@/lib/i18n/sharedWords";
 import { pagePath } from "@/lib/routes";
 
-import type { HomeGuide, HomeRating, HomeReview, HomeTop } from "./types";
+import type { HomeGuide, HomeReview, HomeTop } from "./types";
 import { ROW_WORDS } from "./words/rowWords";
 
 const REVIEWS_SHOWN = 6;
@@ -49,13 +50,8 @@ export const toHomeReviews = (rows: readonly WebReviewRow[], photosBaseUrl: stri
       photo: row.photo_id && row.photo_variant_widths?.length
         ? { src: `${photosBaseUrl}/${row.photo_id}`, alt: "", variantWidths: row.photo_variant_widths, fileName: row.photo_file_name ?? undefined, placeholder: row.photo_placeholder ?? undefined }
         : undefined,
+      business: reviewBusinessOf(row),
     }));
-
-/** Google's overall rating as typed in the admin, never one worked out from the chosen reviews. */
-export const toHomeRating = (rows: readonly WebReviewRatingRow[]): HomeRating | null => {
-  const google = rows.find((row) => row.source === "google");
-  return google ? { rating: Number(google.rating), count: google.review_count, profileUrl: google.profile_url } : null;
-};
 
 /** A guide's card on a page in `language`: its topic, date and reading time in the page's words, its text in its own (`row.locale`). */
 const toGuide = (row: WebTravelGuideRow, photosBaseUrl: string, language: SiteLanguage): HomeGuide => ({

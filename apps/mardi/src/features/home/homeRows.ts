@@ -1,7 +1,9 @@
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { coverImage } from "@ttn/site-data/images";
-import type { WebReviewRatingRow, WebReviewRow, WebSitePageRow, WebTravelGuideRow } from "@ttn/site-data/database.types";
+import type { WebReviewRow, WebSitePageRow, WebTravelGuideRow } from "@ttn/site-data/database.types";
 import { reviewAge } from "@ttn/site-data/reviewAge";
+import { ownReviewRating, reviewBusinessOf } from "@ttn/site-data/reviewSettings";
+import type { SiteReviewSettings } from "@ttn/site-data/reviewSettings";
 import { firstText } from "@ttn/site-data/rowText";
 
 import { formatDay } from "@/lib/format";
@@ -53,12 +55,16 @@ export const toHomeReviews = (rows: readonly WebReviewRow[], photosBaseUrl: stri
       photo: row.photo_id && row.photo_variant_widths?.length
         ? { src: `${photosBaseUrl}/${row.photo_id}`, alt: "", variantWidths: row.photo_variant_widths, fileName: row.photo_file_name ?? undefined, placeholder: row.photo_placeholder ?? undefined }
         : undefined,
+      business: reviewBusinessOf(row),
     }));
 
-/** Google's overall rating as typed in the admin, never one worked out from the chosen reviews. */
-export const toHomeRating = (rows: readonly WebReviewRatingRow[]): HomeRating | null => {
-  const google = rows.find((row) => row.source === "google");
-  return google ? { rating: Number(google.rating), count: google.review_count, profileUrl: google.profile_url } : null;
+/**
+ * The website's own Google review page's overall rating as typed in the admin (never one worked out from the reviews
+ * shown, nor another business's): its words say "on Google", so a Tripadvisor page has none.
+ */
+export const toHomeRating = (settings: SiteReviewSettings): HomeRating | null => {
+  const own = ownReviewRating(settings);
+  return own?.source === "google" ? { rating: own.rating, count: own.count, profileUrl: own.profileUrl } : null;
 };
 
 /** A guide's card on a page in `language`: its topic, date and reading time in the page's words, its text in its own (`row.locale`). */

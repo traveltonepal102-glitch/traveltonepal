@@ -19,7 +19,7 @@ import type { TrekPageData } from "../types";
  * (Home › the trek: the website has no list of treks to put between them) with its cover as the mosaic's large photo.
  */
 export const TrekPage = ({ data }: { data: TrekPageData }) => {
-  const { language, top, trek, card, others, reviews, rating, company, adventures, guides } = data;
+  const { language, top, trek, card, others, reviews, company, adventures, guides } = data;
 
   return (
     <main id="main">
@@ -28,7 +28,6 @@ export const TrekPage = ({ data }: { data: TrekPageData }) => {
         trek={trek}
         company={company}
         reviews={reviews}
-        rating={rating}
         top={top}
         mainPhoto={trek.photos[0]}
         before={<Breadcrumbs items={[{ label: TREK_PAGE_WORDS[language].home, href: routesOf(language).home }, { label: trek.name }]} />}

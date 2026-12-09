@@ -19,16 +19,16 @@ import { TrekTop } from "./TrekTop";
  * and what else exists.
  */
 export const HomePage = ({ data }: { data: HomeData }) => {
-  const { language, top, trek, trekCard, otherTreks, reviews, rating, guides, company, adventures } = data;
+  const { language, top, trek, trekCard, otherTreks, reviews, guides, company, adventures } = data;
   const breadcrumbs = trek ? [{ label: TREK_PAGE_WORDS[language].top.home, href: routesOf(language).home }, { label: trek.name }] : [];
 
   return (
     <main id="main">
       {trek && <JsonLd data={homeJsonLd(trek, data.seo, routesOf(language).home, language)} />}
-      <TrekTop breadcrumbs={breadcrumbs} top={top} trek={trek} rating={rating} hasReviews={Boolean(trek && hasGoogleReviews(trek, reviews))} />
+      <TrekTop breadcrumbs={breadcrumbs} top={top} trek={trek} hasReviews={Boolean(trek && hasGoogleReviews(trek, reviews))} />
 
       {trek ? (
-        <TrekPageBody trek={trek} company={company} reviews={reviews} rating={rating}>
+        <TrekPageBody trek={trek} company={company} reviews={reviews}>
           <OtherTreks current={trekCard} treks={toSimilarTreks(otherTreks, trek.similar.mainSlugs)} title={trek.similar.heading} intro={trek.similar.intro} />
           <HomeAdventures section={adventures} />
           <HomeGuides guides={guides} />

@@ -19,7 +19,7 @@ import { TrekTop } from "./TrekTop";
  * what else exists.
  */
 export const HomePage = ({ data }: { data: HomeData }) => {
-  const { top, trek, trekCard, otherTreks, reviews, rating, guides, company, adventures } = data;
+  const { top, trek, trekCard, otherTreks, reviews, guides, company, adventures } = data;
   const hasReviews = showsGoogleReviews(trek, reviews);
   const followers = (
     <>
@@ -33,12 +33,12 @@ export const HomePage = ({ data }: { data: HomeData }) => {
     <main id="main">
       {trek && <JsonLd data={homeJsonLd(trek, data.seo, routesOf(data.language).home)} />}
       {trek ? (
-        <TrekPageBody trek={trek} company={company} reviews={reviews} rating={rating} top={<TrekTop top={top} trek={trek} rating={rating} hasReviews={hasReviews} mainPhoto={top.photo} />}>
+        <TrekPageBody trek={trek} company={company} reviews={reviews} top={<TrekTop top={top} trek={trek} hasReviews={hasReviews} mainPhoto={top.photo} />}>
           {followers}
         </TrekPageBody>
       ) : (
         <>
-          <TrekTop top={top} trek={null} rating={rating} hasReviews={false} mainPhoto={top.photo} />
+          <TrekTop top={top} trek={null} hasReviews={false} mainPhoto={top.photo} />
           {followers}
         </>
       )}

@@ -42,7 +42,6 @@ export const CARD_WORDS = defineWords({
     guides: { eyebrow: "Blogs", title: "Read before you go", all: "All blog posts" },
     adventures: { whatsAppMessage: "Hello! I have an idea for something to do in Nepal.", ask: "Ask on WhatsApp" },
     monthTiles: { best: "Best", possible: "Possible", avoid: "Avoid" },
-    review: { stars: (rating: number) => `${rating} out of 5 stars` },
   },
   de: {
     otherTreks: {
@@ -81,6 +80,5 @@ export const CARD_WORDS = defineWords({
     guides: { eyebrow: "Blog", title: "Vor der Reise lesen", all: "Alle Blogbeiträge" },
     adventures: { whatsAppMessage: "Hallo! Ich habe eine Idee für ein Erlebnis in Nepal.", ask: "Auf WhatsApp anfragen" },
     monthTiles: { best: "Beste Zeit", possible: "Möglich", avoid: "Meiden" },
-    review: { stars: (rating: number) => `${rating} von 5 Sternen` },
   },
 });

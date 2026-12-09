@@ -1,7 +1,7 @@
 import type { WebReviewRow, WebSitePageRow, WebTravelGuideRow } from "@ttn/site-data/database.types";
 import { describe, expect, it } from "vitest";
 
-import { toAllGuides, toHomeRating, toHomeReviews, toHomeTop, toTrekPageGuides } from "./homeRows";
+import { toAllGuides, toHomeReviews, toHomeTop, toTrekPageGuides } from "./homeRows";
 
 const pageRow = (content: unknown) =>
   ({ eyebrow: " Season ", heading: "Manaslu Circuit", intro: "Intro", content, cover_id: "p1", cover_variant_widths: [400], cover_file_name: "manaslu", cover_placeholder: "", cover_place: "" }) as unknown as WebSitePageRow;
@@ -29,9 +29,11 @@ describe("reviews", () => {
     expect(shown.map((item) => item.id)).not.toContain("2026-01-01");
   });
 
-  it("takes the rating from Google only", () => {
-    expect(toHomeRating([{ source: "tripadvisor", rating: 4.2, review_count: 3, profile_url: "" }])).toBeNull();
-    expect(toHomeRating([{ source: "google", rating: 4.9, review_count: 37, profile_url: "https://g" }])).toEqual({ rating: 4.9, count: 37, profileUrl: "https://g" });
+  it("names the business of a review that isn't the website's own (reviews are shared)", () => {
+    const own = { ...review("Anna", "2026-10-01"), profile_name: "Everest Trek", is_own_profile: true } as WebReviewRow;
+    const other = { ...review("Ben", "2026-09-01"), profile_name: "Trek Langtang Private Limited", is_own_profile: false } as WebReviewRow;
+    const shown = toHomeReviews([own, other, review("Old view", "2026-08-01")], "https://photos", new Date("2026-11-01T00:00:00Z"), "de");
+    expect(shown.map((item) => item.business)).toEqual([null, "Trek Langtang Private Limited", null]);
   });
 });
 

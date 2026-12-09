@@ -5,7 +5,7 @@ import { toSimilarTreks } from "@ttn/site-data/similarTreks";
 
 import { TrekReviewVideos } from "@/features/review-videos/components/TrekReviewVideos";
 
-import type { HomeCompany, HomeGuide, HomeRating, HomeReview, HomeSectionKey, HomeTrek, HomeTrekCard } from "../types";
+import type { HomeCompany, HomeGuide, HomeReview, HomeSectionKey, HomeTrek, HomeTrekCard } from "../types";
 import { BestMonths } from "./BestMonths";
 import { HomeGuides } from "./HomeGuides";
 import { IntroCard } from "./IntroCard";
@@ -26,7 +26,6 @@ export type TrekSectionsProps = {
   trek: HomeTrek;
   company: HomeCompany;
   reviews: readonly HomeReview[];
-  rating: HomeRating | null;
   /** "Read before you go": the posts this trek picked, after "Useful info". */
   guides: readonly HomeGuide[];
   /** The website's other treks; "Other treks" shows the ones this trek picked, else all with a page. */
@@ -42,7 +41,7 @@ const laterPhotos = (photos: HomeTrek["photos"], from: number, count: number) =>
  * The trek's blocks in the left column (design: Home, the trip-page layout), in the order set in its editor; "Read
  * before you go" follows "Useful info" (or comes before the questions). The booking band is the page's foot, not a block.
  */
-export const TrekSections = ({ trek, company, reviews, rating, guides, otherTreks, hasTeam }: TrekSectionsProps) => {
+export const TrekSections = ({ trek, company, reviews, guides, otherTreks, hasTeam }: TrekSectionsProps) => {
   const blocks: Partial<Record<HomeSectionKey, ReactNode>> = {
     intro: <IntroCard intro={trek.intro} highlights={trek.highlights} />,
     founder: <StoryCard company={company} hasTeam={hasTeam} />,
@@ -54,7 +53,7 @@ export const TrekSections = ({ trek, company, reviews, rating, guides, otherTrek
     reviews: (
       <>
         <TrekReviewVideos trekSlug={trek.mainSlug} anchorId={trek.showsGoogleReviews && reviews.length > 0 ? "video-reviews" : SECTION_IDS.reviews} />
-        {trek.showsGoogleReviews && <TrekReviews reviews={reviews} rating={rating} />}
+        {trek.showsGoogleReviews && <TrekReviews reviews={reviews} />}
       </>
     ),
     guides: <TrekGuides guides={trek.guides} photo={laterPhotos(trek.photos, 6, 1)[0]} />,

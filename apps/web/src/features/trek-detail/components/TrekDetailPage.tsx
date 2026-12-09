@@ -34,7 +34,7 @@ export const TrekDetailPage = async ({ trek }: { trek: TrekDetail }) => {
   // Hiding the shared "reviews" section hides only the written reviews; the trek's video reviews keep the slot.
   const reviews = trek.hiddenSections.includes("reviews") ? [] : reviewsForTrek(published, trek.slug);
   const videos = trekReviewVideos(videoRows, trek.slug, photosPublicBaseUrl, WEBSITE_LOCALE);
-  const blocks = trekSectionBlocks({ trek, reviews, rating: published.rating, videos });
+  const blocks = trekSectionBlocks({ trek, reviews, videos });
   const mainSections = trek.sectionOrder.filter((section) => !isFullWidthTrekSection(section));
 
   return (

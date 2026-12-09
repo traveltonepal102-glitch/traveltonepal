@@ -8,6 +8,7 @@
   },
   "exports": {
     "./theme.css": "./theme.css",
+    "./google-reviews.css": "./google-reviews.css",
     "./*": "./src/*.tsx",
     "./lib/*": "./src/lib/*.ts"
   },

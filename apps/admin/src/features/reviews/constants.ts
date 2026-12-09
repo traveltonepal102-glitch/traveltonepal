@@ -8,7 +8,7 @@ export const reviewPath = (reviewId: string) => `${REVIEWS_PATH}?review=${review
 export const NEW_REVIEW_PATH = reviewPath("new");
 
 /** What the list says after the panel closed ("?saved=…"). */
-export const SAVED_NOTICES = { added: "Review added.", changed: "Review saved.", removed: "Review removed." } as const;
+export const SAVED_NOTICES = { added: "Review added.", changed: "Review saved.", removed: "Review deleted from every website." } as const;
 
 export type SavedNotice = keyof typeof SAVED_NOTICES;
 
@@ -24,6 +24,8 @@ export const REVIEW_LIMITS = {
   quote: 1500,
   /** Photos posted with the review (the database takes positions 0–9). */
   photos: 10,
+  /** A website's Google business name (site_review_settings.business_name). */
+  businessName: 120,
 } as const;
 
 export const REVIEW_SOURCE_VALUES = ["google", "tripadvisor"] as const;
@@ -33,10 +35,19 @@ export const REVIEW_SOURCES: { value: (typeof REVIEW_SOURCE_VALUES)[number]; lab
   { value: "tripadvisor", label: "Tripadvisor" },
 ];
 
+/** How a website shows its reviews (site_review_settings.style). */
+export const REVIEW_STYLE_VALUES = ["site", "google"] as const;
+
+export const REVIEW_STYLES: { value: (typeof REVIEW_STYLE_VALUES)[number]; label: string; hint: string }[] = [
+  { value: "site", label: "The website's own style", hint: "In the website's own colours and fonts, as designed for it." },
+  { value: "google", label: "Google style", hint: "White cards with Google's stars and “G”, under Google's rating bar, as on Google Maps." },
+];
+
 export const STAR_OPTIONS = [5, 4, 3, 2, 1].map((stars) => ({ value: String(stars), label: `${"★".repeat(stars)}${"☆".repeat(5 - stars)}  ${stars} star${stars === 1 ? "" : "s"}` }));
 
-/** A new review: from Google, five stars and shown, as most added reviews are; everything else is pasted in. */
+/** A new review: five stars on Google, as most added reviews are; everything else is pasted in. "Review of" starts as the website being worked on. */
 export const EMPTY_REVIEW_VALUES: ReviewValues = {
+  businessSiteId: "",
   source: "google",
   url: "",
   reviewerName: "",
@@ -45,8 +56,6 @@ export const EMPTY_REVIEW_VALUES: ReviewValues = {
   title: "",
   quote: "",
   reviewedOn: "",
-  trekId: null,
-  isShown: true,
   photoId: null,
   photoIds: [],
 };

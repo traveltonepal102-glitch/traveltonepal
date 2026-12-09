@@ -1,4 +1,5 @@
 import { getWhatsAppUrl } from "@ttn/config/contact";
+import { ownReviewRating } from "@ttn/site-data/reviewSettings";
 
 import { outlineButton, whatsAppButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
@@ -6,18 +7,20 @@ import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { formatDecimal } from "@/lib/format";
 import { currentLanguage } from "@/lib/i18n/currentLanguage";
 
-import type { HomeRating, HomeTop, HomeTrek } from "../types";
+import { getReviewSettings } from "../services/reviewSettingsRepository";
+import type { HomeTop, HomeTrek } from "../types";
 import { TREK_PAGE_WORDS } from "../words/trekPageWords";
 import { ShareButton } from "./ShareButton";
 
 const SMALL_BUTTON = `${outlineButton} min-h-11 px-4 text-[15px]`;
 const FLAGS = ["bg-azure", "bg-[#e6e9ef]", "bg-ember", "bg-whatsapp", "bg-sun"];
 
-type HomeTitleProps = { top: HomeTop; trek: HomeTrek | null; rating: HomeRating | null; hasReviews: boolean };
+type HomeTitleProps = { top: HomeTop; trek: HomeTrek | null; hasReviews: boolean };
 
-/** Across the page: the page's label with the prayer flags, its H1 and intro from Pages › Home (a trek's Google card), then one row with what Google says of the company and where it is on the left and the buttons on the right. */
-export const HomeTitle = async ({ top, trek, rating, hasReviews }: HomeTitleProps) => {
-  const language = await currentLanguage();
+/** Across the page: the page's label with the prayer flags, its H1 and intro from Pages › Home (a trek's Google card), then one row with what Google says of the company (the website's own review page's rating, never another business's) and where it is on the left and the buttons on the right. */
+export const HomeTitle = async ({ top, trek, hasReviews }: HomeTitleProps) => {
+  const [language, settings] = await Promise.all([currentLanguage(), getReviewSettings()]);
+  const rating = ownReviewRating(settings);
   const words = TREK_PAGE_WORDS[language].top;
   return (
     <div className="flex flex-col gap-3">

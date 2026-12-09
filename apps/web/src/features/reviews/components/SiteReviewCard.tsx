@@ -3,6 +3,7 @@ import { Icon } from "@ttn/ui/icon";
 import { GoogleLogo } from "@/components/ui/GoogleLogo";
 
 import { reviewMeta } from "../reviewRows";
+import { REVIEW_WORDS } from "../reviewWords";
 import type { Review } from "../types";
 import { ReadReviewLink } from "./ReadReviewLink";
 import { ReviewerAvatar } from "./ReviewerAvatar";
@@ -14,10 +15,11 @@ const STAR_COUNT = 5;
 const GOOGLE_STAR = "text-[#fbbc04]";
 
 /**
- * One review laid out the way Google shows it: the reviewer (photo or initial) with the review site's mark, the
- * stars and how long ago, then the text (five lines at most), the photos posted with it, and "Read more" on the review site.
+ * One review in the website's own look (admin › Reviews, "the website's own"), modelled on Google's: the reviewer
+ * (photo or initial) with the review site's mark and whose review it is when it is another business's, the stars and
+ * how long ago, then the text (five lines at most), the photos posted with it, and "Read more" on the review site.
  */
-export const GoogleReviewCard = ({ review }: { review: Review }) => {
+export const SiteReviewCard = ({ review }: { review: Review }) => {
   const meta = reviewMeta(review);
 
   return (
@@ -27,6 +29,7 @@ export const GoogleReviewCard = ({ review }: { review: Review }) => {
         <span className="flex min-w-0 flex-1 flex-col leading-tight">
           <span className="truncate font-bold text-ink">{review.name}</span>
           {meta && <span className="truncate text-caption text-muted-foreground">{meta}</span>}
+          {review.business && <span className="text-caption leading-snug text-muted-foreground">{REVIEW_WORDS.reviewOf(review.business)}</span>}
         </span>
         {review.source === "Google" ? (
           <GoogleLogo size={22} className="flex-none" />

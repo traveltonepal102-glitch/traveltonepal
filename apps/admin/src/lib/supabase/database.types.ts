@@ -254,8 +254,10 @@ export type ReviewSourceValue = "google" | "tripadvisor";
 /** A real review copied from a review site (supabase/migrations/20261027130000_reviews.sql). */
 export type ReviewRow = {
   id: string;
-  /** The website the review belongs to ('ttn': Travel To Nepal). */
+  /** The website the review was added on: its photos come from that website's library and its words are edited there. Where it shows: review_websites (20261209100000). */
   site_id: string;
+  /** The website whose Google business it is a review of ("Review of", 20261209120000). */
+  business_site_id: string;
   source: ReviewSourceValue;
   url: string;
   reviewer_name: string;
@@ -265,8 +267,6 @@ export type ReviewRow = {
   quote: string;
   /** "YYYY-MM-DD". */
   reviewed_on: string;
-  trek_id: string | null;
-  is_shown: boolean;
   /** The reviewer's photo (photo library); null: the website shows their initial. */
   photo_id: string | null;
   created_at: string;
@@ -370,8 +370,27 @@ export type PageSchemaRow = {
 /** One "Was this guide helpful?" vote from the website (supabase/migrations/20261028100000_guide_feedback.sql). */
 export type ArticleFeedbackRow = { id: number; article_id: string; is_helpful: boolean; created_at: string };
 
-/** The overall rating on a review site, as typed in. */
-export type ReviewRatingRow = { site_id: string; source: ReviewSourceValue; rating: number; review_count: number; updated_at: string; updated_by: string | null };
+/** A website that shows a review (on its home page; review_website_treks adds trek pages). */
+export type ReviewWebsiteRow = { review_id: string; site_id: string; created_at: string };
+
+/** A trek page of the website that shows the review too (besides its home page), in the admin's order (20261209110000). */
+export type ReviewWebsiteTrekRow = { review_id: string; site_id: string; trek_id: string; position: number; created_at: string };
+
+export type ReviewStyleValue = "site" | "google";
+
+/** How a website shows its reviews: its own profile (its rating; its reviews are "ours") and the cards' look. */
+export type SiteReviewSettingsRow = {
+  site_id: string;
+  style: ReviewStyleValue;
+  /** The website's own business on Google (name and reviews link together, or neither; 20261209120000). */
+  business_name: string | null;
+  business_url: string | null;
+  /** The overall rating and count copied from Google (both or neither; only with a business). */
+  rating: number | null;
+  review_count: number | null;
+  updated_at: string;
+  updated_by: string | null;
+};
 
 export type AuthorKindValue = "office" | "guide" | "guest";
 
@@ -940,7 +959,25 @@ export type Database = {
         Row: ReviewRow;
         Insert: Partial<ReviewRow> & Pick<ReviewRow, "url" | "reviewer_name" | "rating" | "quote" | "reviewed_on">;
         Update: Partial<ReviewRow>;
-        Relationships: [Fk<"reviews_trek_id_fkey", "trek_id", "treks">, Fk<"reviews_photo_id_fkey", "photo_id", "photos">];
+        Relationships: [Fk<"reviews_business_site_id_fkey", "business_site_id", "sites">, Fk<"reviews_photo_id_fkey", "photo_id", "photos">];
+      };
+      review_websites: {
+        Row: ReviewWebsiteRow;
+        Insert: never;
+        Update: never;
+        Relationships: [Fk<"review_websites_review_id_fkey", "review_id", "reviews">, Fk<"review_websites_site_id_fkey", "site_id", "sites">];
+      };
+      review_website_treks: {
+        Row: ReviewWebsiteTrekRow;
+        Insert: never;
+        Update: never;
+        Relationships: [Fk<"review_website_treks_website_fkey", "review_id", "review_websites">, Fk<"review_website_treks_trek_fkey", "trek_id", "treks">];
+      };
+      site_review_settings: {
+        Row: SiteReviewSettingsRow;
+        Insert: Partial<SiteReviewSettingsRow> & Pick<SiteReviewSettingsRow, "site_id">;
+        Update: Partial<SiteReviewSettingsRow>;
+        Relationships: [Fk<"site_review_settings_site_id_fkey", "site_id", "sites">];
       };
       trek_review_videos: {
         Row: TrekReviewVideoRow;
@@ -993,12 +1030,6 @@ export type Database = {
         Insert: never;
         Update: never;
         Relationships: [Fk<"article_feedback_article_id_fkey", "article_id", "articles">];
-      };
-      review_ratings: {
-        Row: ReviewRatingRow;
-        Insert: Partial<ReviewRatingRow> & Pick<ReviewRatingRow, "source" | "rating" | "review_count">;
-        Update: Partial<ReviewRatingRow>;
-        Relationships: [];
       };
       authors: {
         Row: AuthorRow;
@@ -1209,15 +1240,11 @@ export type Database = {
         Returns: undefined;
       };
       save_review: {
-        Args: { p_review_id: string | null; p_review: Json };
+        Args: { p_review_id: string | null; p_review: Json | null; p_websites: Json | null };
         Returns: string;
       };
       save_home_review_videos: {
         Args: { p_site_id: string; p_ids: string[] };
-        Returns: undefined;
-      };
-      save_review_ratings: {
-        Args: { p_ratings: Json; p_site_id: string };
         Returns: undefined;
       };
       save_adventure_section: {

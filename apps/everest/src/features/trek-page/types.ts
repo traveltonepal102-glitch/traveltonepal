@@ -1,5 +1,5 @@
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
-import type { HomeAdventures, HomeCompany, HomeGuide, HomeRating, HomeReview, HomeSeo, HomeTop, HomeTrek, HomeTrekCard } from "@/features/home/types";
+import type { HomeAdventures, HomeCompany, HomeGuide, HomeReview, HomeSeo, HomeTop, HomeTrek, HomeTrekCard } from "@/features/home/types";
 
 /** A trek's own page: the same trek sections as the home page's, under the trek's own top. */
 export type TrekPageData = {
@@ -11,7 +11,6 @@ export type TrekPageData = {
   /** The website's other treks, the main one first. */
   others: HomeTrekCard[];
   reviews: HomeReview[];
-  rating: HomeRating | null;
   company: HomeCompany;
   adventures: HomeAdventures;
   guides: HomeGuide[];

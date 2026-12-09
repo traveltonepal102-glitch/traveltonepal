@@ -8,6 +8,7 @@ import { outlineButton, whatsAppButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { getHomeData } from "@/features/home/services/homeRepository";
+import { getReviewSettings } from "@/features/home/services/reviewSettingsRepository";
 import { trekFacts } from "@/features/home/trekFacts";
 import { offeredLanguages, readyLanguages } from "@/features/page-versions/languageVersions";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
@@ -30,9 +31,11 @@ import type { NavMenu } from "./types";
  * language's (a trek not translated yet links to its main language's page and says so).
  */
 export const SiteHeader = async () => {
-  const [{ language, trekCard, otherTreks, rating }, languages, ready] = await Promise.all([getHomeData(), offeredLanguages(), readyLanguages()]);
+  const [{ language, trekCard, otherTreks }, languages, ready, { profile: reviewPage }] = await Promise.all([getHomeData(), offeredLanguages(), readyLanguages(), getReviewSettings()]);
   const settings = await getSiteSettings(language);
-  const { phoneDisplay, phoneDigits, email, googleProfileUrl, social } = settings;
+  const { phoneDisplay, phoneDigits, email, social } = settings;
+  // The strip says "on Google": only the website's own review page there, and only a Google one.
+  const googlePage = reviewPage?.source === "google" ? { url: reviewPage.url, rating: reviewPage.rating?.value ?? null } : null;
   const routes = routesOf(language);
   const words = NAV_WORDS[language];
   const pageLinks = [
@@ -54,8 +57,7 @@ export const SiteHeader = async () => {
         email={email}
         phoneDisplay={phoneDisplay}
         phoneDigits={phoneDigits}
-        rating={rating}
-        googleProfileUrl={googleProfileUrl}
+        googlePage={googlePage}
         social={social}
         languageSwitch={<LanguageSwitch current={language} languages={languages} ready={ready} tone="dark" />}
       />

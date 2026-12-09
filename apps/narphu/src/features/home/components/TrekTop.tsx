@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { localWords } from "@/lib/i18n/localWords";
 import { SITE_NAME } from "@/lib/site";
 
-import type { HomeRating, HomeTop, HomeTrek } from "../types";
+import type { HomeTop, HomeTrek } from "../types";
 import { TREK_PAGE_WORDS } from "../words/trekPageWords";
 import { BookingCard } from "./BookingCard";
 import { HomeGallery } from "./HomeGallery";
@@ -14,7 +14,6 @@ import { TrekFacts } from "./TrekFacts";
 type TrekTopProps = {
   top: HomeTop;
   trek: HomeTrek | null;
-  rating: HomeRating | null;
   hasReviews: boolean;
   /** The page's chosen photo, shown first. */
   mainPhoto?: SiteImageSource;
@@ -27,7 +26,7 @@ type TrekTopProps = {
  * card beside them, the photos filling the height down to the card's end; then the key facts across the page. Without
  * a trek (a website still being set up), only the words and photos.
  */
-export const TrekTop = async ({ top, trek, rating, hasReviews, mainPhoto, before }: TrekTopProps) => {
+export const TrekTop = async ({ top, trek, hasReviews, mainPhoto, before }: TrekTopProps) => {
   const { label } = (await localWords(TREK_PAGE_WORDS)).top;
   return (
     <section aria-label={label} className="bg-cream">
@@ -35,7 +34,7 @@ export const TrekTop = async ({ top, trek, rating, hasReviews, mainPhoto, before
         {before}
         <div className={`grid gap-8 lg:gap-10 ${trek ? "lg:grid-cols-[minmax(0,1fr)_400px]" : ""}`}>
           <div className="flex min-w-0 flex-col gap-8">
-            <HomeTitle top={top} trek={trek} rating={rating} hasReviews={hasReviews} />
+            <HomeTitle top={top} trek={trek} hasReviews={hasReviews} />
             <HomeGallery main={mainPhoto} photos={trek?.photos ?? []} title={trek?.name ?? SITE_NAME} />
           </div>
           {trek && (

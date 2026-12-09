@@ -82,7 +82,8 @@ export const TREK_PAGE_WORDS = defineWords({
       eyebrow: (isAllGoogle: boolean): string => (isAllGoogle ? "Google reviews" : "Reviews"),
       title: "What trekkers say about our team",
       count: (count: number) => `${count} reviews on `,
-      copied: (isAllGoogle: boolean) => `Copied word for word from ${isAllGoogle ? "our Google profile" : "the review sites"}.`,
+      // Not "our" profile: since 2026-12-09 the reviews may be another business's (each card names it).
+      copied: (isAllGoogle: boolean) => `Copied word for word from ${isAllGoogle ? "Google" : "the review sites"}.`,
       seeAll: "Read all reviews on Google",
       write: "Write a review",
     },
@@ -175,7 +176,7 @@ export const TREK_PAGE_WORDS = defineWords({
       eyebrow: (isAllGoogle: boolean) => (isAllGoogle ? "Google-Bewertungen" : "Bewertungen"),
       title: "Was Trekker über unser Team sagen",
       count: (count: number) => `${count} Bewertungen auf `,
-      copied: (isAllGoogle: boolean) => `Wortgetreu übernommen ${isAllGoogle ? "aus unserem Google-Profil" : "von den Bewertungsportalen"}.`,
+      copied: (isAllGoogle: boolean) => `Wortgetreu übernommen ${isAllGoogle ? "von Google" : "von den Bewertungsportalen"}.`,
       seeAll: "Alle Bewertungen auf Google lesen",
       write: "Bewertung schreiben",
     },

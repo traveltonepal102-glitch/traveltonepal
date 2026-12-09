@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { hasGoogleReviews, reviewsAnchorOf } from "./reviewsPlace";
 import type { HomeReview } from "./types";
 
-const review: HomeReview = { id: "r1", source: "google", name: "Anna", when: "", rating: 5, text: "Great", url: "https://g.co" };
+const review: HomeReview = { id: "r1", source: "google", name: "Anna", when: "", rating: 5, text: "Great", url: "https://g.co", business: null };
 
 describe("reviewsPlace", () => {
   it("shows the Google reviews only when the trek doesn't hide them and there are some", () => {

@@ -1,0 +1,22 @@
+/*
+ * Google's own colours, for reviews shown in Google's look (2026-12-08 on Trek Langtang, every website since
+ * 2026-12-09: site_review_settings.style = 'google'). Used only by @ttn/ui/google-reviews: a website imports this file
+ * and scans that folder (`@source "…/packages/ui/src/google-reviews"`).
+ */
+@theme {
+  --color-google-star: #fbbc04;
+  --color-google-blue: #1a73e8;
+  --color-google-blue-deep: #1765cc;
+  --color-google-ink: #202124;
+  --color-google-grey: #5f6368;
+  --color-google-line: #dadce0;
+  --color-google-surface: #ffffff;
+  --color-google-hover: #f8f9fa;
+  /* Reviewers without a photo get a coloured circle with their initial; white on each is ≥ 4.5:1. */
+  --color-google-avatar-1: #c5221f;
+  --color-google-avatar-2: #137333;
+  --color-google-avatar-3: #1967d2;
+  --color-google-avatar-4: #8430ce;
+  --color-google-avatar-5: #007b83;
+  --shadow-google: 0 1px 2px rgb(60 64 67 / 0.3), 0 2px 6px 2px rgb(60 64 67 / 0.15);
+}

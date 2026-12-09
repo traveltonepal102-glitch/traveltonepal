@@ -18,7 +18,7 @@ import { WhyBookWithUs } from "./WhyBookWithUs";
  * us. Until a main trek is published, only the top and what else exists.
  */
 export const HomePage = ({ data }: { data: HomeData }) => {
-  const { top, trek, trekCard, otherTreks, reviews, rating, guides, company, adventures } = data;
+  const { top, trek, trekCard, otherTreks, reviews, guides, company, adventures } = data;
   const mainPhoto = top.photo ?? trek?.photos[0];
   const followers = (
     <>
@@ -33,7 +33,7 @@ export const HomePage = ({ data }: { data: HomeData }) => {
     <main id="main">
       {trek && <JsonLd data={homeJsonLd(trek, data.seo)} />}
       {trek ? (
-        <TrekPageBody trek={trek} company={company} reviews={reviews} rating={rating} top={top} mainPhoto={mainPhoto}>
+        <TrekPageBody trek={trek} company={company} reviews={reviews} top={top} mainPhoto={mainPhoto}>
           {followers}
         </TrekPageBody>
       ) : (

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { TrekReviewVideos } from "@/features/review-videos/components/TrekReviewVideos";
 
 import type { ColumnSection, TrekBlock, UsefulTopic } from "../trekPageSections";
-import type { HomeCompany, HomeRating, HomeReview, HomeTrek } from "../types";
+import type { HomeCompany, HomeReview, HomeTrek } from "../types";
 import { BestMonths } from "./BestMonths";
 import { FounderStory } from "./FounderStory";
 import { TrekCredentials } from "./TrekCredentials";
@@ -28,7 +28,6 @@ type TrekSectionsProps = {
   trek: HomeTrek;
   company: HomeCompany;
   reviews: readonly HomeReview[];
-  rating: HomeRating | null;
 };
 
 /**
@@ -36,7 +35,7 @@ type TrekSectionsProps = {
  * the one before with its uppercase heading: the overview with the highlights under it, the itinerary, the route map,
  * the cost breakdown, the months, "Useful information" (the first topic open), the guides, the reviews and the FAQ.
  */
-export const TrekSections = ({ blocks, trek, company, reviews, rating }: TrekSectionsProps) => {
+export const TrekSections = ({ blocks, trek, company, reviews }: TrekSectionsProps) => {
   const sections: Record<ColumnSection, () => ReactNode> = {
     founder: () => <FounderStory company={company} />,
     itinerary: () => <TrekItinerary name={trek.name} itinerary={trek.itinerary} highPoint={trek.highPoint} />,
@@ -51,7 +50,7 @@ export const TrekSections = ({ blocks, trek, company, reviews, rating }: TrekSec
     reviews: () => (
       <>
         <TrekReviewVideos trekSlug={trek.mainSlug} />
-        <TrekReviews reviews={reviews} rating={rating} />
+        <TrekReviews reviews={reviews} />
       </>
     ),
     booking_form: () => <TrekRequest name={trek.name} days={trek.days} />,

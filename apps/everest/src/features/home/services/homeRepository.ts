@@ -9,7 +9,7 @@ import { currentLanguage } from "@/lib/i18n/currentLanguage";
 import { pickLanguage, readLanguagesFor } from "@/lib/i18n/inLanguage";
 
 import { toHomeAdventures, toHomeCompany } from "../homeCompanyRows";
-import { toAllGuides, toHomeRating, toHomeReviews, toHomeTop, toLatestGuides, toTrekPageGuides } from "../homeRows";
+import { toAllGuides, toHomeReviews, toHomeTop, toLatestGuides, toTrekPageGuides } from "../homeRows";
 import { toHomeTrek, toTrekCard } from "../homeTrekRows";
 import type { HomeData } from "../types";
 import { check, readTrekRows } from "./trekRowsRepository";
@@ -27,12 +27,11 @@ export const getHomeData = async (): Promise<HomeData> => {
 
   const client = createDatabaseClient();
   const languages = readLanguagesFor(language);
-  const [site, pages, treks, reviews, ratings, guides, adventures, adventureSection] = await Promise.all([
+  const [site, pages, treks, reviews, guides, adventures, adventureSection] = await Promise.all([
     client.from("web_site").select("*").single(),
     client.from("web_site_pages").select("*").in("slug", ["home", "about"]).in("locale", languages),
     client.from("web_treks").select("*").in("locale", languages),
     client.from("web_reviews").select("*"),
-    client.from("web_review_ratings").select("*"),
     client.from("web_travel_guides").select("*").in("locale", languages),
     client.from("web_adventures").select("*"),
     client.from("web_adventure_section").select("*").maybeSingle(),
@@ -63,7 +62,6 @@ export const getHomeData = async (): Promise<HomeData> => {
     trekCard: summary ? toTrekCard(summary, photosPublicBaseUrl, homeSlug, language) : null,
     otherTreks: trekRows.filter((row) => row.main_slug !== homeSlug).map((row) => toTrekCard(row, photosPublicBaseUrl, homeSlug, language)),
     reviews: toHomeReviews(check(reviews, "the reviews"), photosPublicBaseUrl, new Date(), language),
-    rating: toHomeRating(check(ratings, "the rating")),
     // Home is the main trek's page: it shows the posts that trek picked, as on the other treks' pages.
     guides: toTrekPageGuides(allGuides, homeRows?.page?.guide_slugs ?? []),
     allGuides,

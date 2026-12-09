@@ -5,8 +5,10 @@ import { getSiteSettings } from "@/features/site-settings/services/siteSettingsR
 import { currentLanguage } from "@/lib/i18n/currentLanguage";
 
 import { bookingPromisesOf } from "../bookingPromises";
+import { toHomeRating } from "../homeRows";
+import { getReviewSettings } from "../services/reviewSettingsRepository";
 import { columnBlocks } from "../trekPageSections";
-import type { HomeCompany, HomeRating, HomeReview, HomeTop, HomeTrek, PlacedPhoto } from "../types";
+import type { HomeCompany, HomeReview, HomeTop, HomeTrek, PlacedPhoto } from "../types";
 import { BookingCard } from "./BookingCard";
 import { BookingProvider } from "./BookingContext";
 import { MobileBookingBar } from "./MobileBookingBar";
@@ -18,7 +20,6 @@ type TrekPageBodyProps = {
   trek: HomeTrek;
   company: HomeCompany;
   reviews: readonly HomeReview[];
-  rating: HomeRating | null;
   top: HomeTop;
   /** The large photo of the mosaic: the home page's own, or the trek's cover. */
   mainPhoto?: PlacedPhoto;
@@ -36,9 +37,9 @@ const lowestPrice = (trek: HomeTrek) => (trek.pricing.prices.length ? Math.min(.
  * title row), then two columns: the intro line, the facts and the trek's sections in its own order beside the booking
  * card that stays in view (on a phone the card comes first, under the title), then what follows (`children`).
  */
-export const TrekPageBody = async ({ trek, company, reviews, rating, top, mainPhoto, before, children }: TrekPageBodyProps) => {
+export const TrekPageBody = async ({ trek, company, reviews, top, mainPhoto, before, children }: TrekPageBodyProps) => {
   const language = await currentLanguage();
-  const [{ phoneDigits, phoneDisplay }, videos] = await Promise.all([getSiteSettings(language), getTrekReviewVideos(trek.mainSlug)]);
+  const [{ phoneDigits, phoneDisplay }, videos, reviewSettings] = await Promise.all([getSiteSettings(language), getTrekReviewVideos(trek.mainSlug), getReviewSettings()]);
   // A trek that hides "reviews" hides only the Google reviews (and the rating that links to them), never its videos.
   const googleReviews = trek.showsGoogleReviews ? reviews : [];
   // The reviews' slot also holds the trek's video reviews, so it stays while either has something to show.
@@ -47,7 +48,7 @@ export const TrekPageBody = async ({ trek, company, reviews, rating, top, mainPh
 
   return (
     <BookingProvider prices={trek.pricing.prices} currency={trek.currency}>
-      <TrekTop top={top} trek={trek} rating={googleReviews.length > 0 ? rating : null} mainPhoto={mainPhoto} before={before} />
+      <TrekTop top={top} trek={trek} rating={googleReviews.length > 0 ? toHomeRating(reviewSettings) : null} mainPhoto={mainPhoto} before={before} />
       <div className="wrap mt-4.5 grid items-start gap-10 min-[1001px]:grid-cols-[minmax(0,1fr)_360px]">
         {/* First in the page's order, so a phone shows it under the title; beside the column from 1001px. */}
         <BookingCard
@@ -62,7 +63,7 @@ export const TrekPageBody = async ({ trek, company, reviews, rating, top, mainPh
         <div className="min-w-0 [--text-measure:none] min-[1001px]:col-start-1 min-[1001px]:row-start-1">
           {top.intro && <p className="m-0 text-[17px] leading-[1.65] text-text">{top.intro}</p>}
           {trek.facts.length > 0 && <TrekFacts facts={trek.facts} />}
-          <TrekSections blocks={blocks} trek={trek} company={company} reviews={googleReviews} rating={rating} />
+          <TrekSections blocks={blocks} trek={trek} company={company} reviews={googleReviews} />
         </div>
       </div>
       {children}

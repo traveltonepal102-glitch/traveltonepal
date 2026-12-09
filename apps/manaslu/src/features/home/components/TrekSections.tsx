@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { TrekReviewVideos } from "@/features/review-videos/components/TrekReviewVideos";
 
-import type { HomeCompany, HomeRating, HomeReview, HomeSectionKey, HomeTrek } from "../types";
+import type { HomeCompany, HomeReview, HomeSectionKey, HomeTrek } from "../types";
 import { BestMonths } from "./BestMonths";
 import { FounderStory } from "./FounderStory";
 import { TrekConsultation } from "./TrekConsultation";
@@ -30,7 +30,6 @@ type TrekSectionsProps = {
   company: HomeCompany;
   /** The Google reviews to show: none when the trek hides them. */
   reviews: readonly HomeReview[];
-  rating: HomeRating | null;
   videos: readonly ReviewVideo[];
 };
 
@@ -38,7 +37,7 @@ type TrekSectionsProps = {
  * A trek's sections in the order set in its editor, each in this website's design. The altitude chart ("elevation"
  * on a trek page) is part of the itinerary here, and the "Other treks" band stands for the similar treks.
  */
-export const TrekSections = ({ trek, sections, company, reviews, rating, videos }: TrekSectionsProps) => {
+export const TrekSections = ({ trek, sections, company, reviews, videos }: TrekSectionsProps) => {
   const blocks: Record<HomeSectionKey, ReactNode> = {
     intro: <TrekIntro intro={trek.intro} />,
     founder: <FounderStory company={company} />,
@@ -64,7 +63,7 @@ export const TrekSections = ({ trek, sections, company, reviews, rating, videos 
     reviews: (
       <>
         <TrekReviewVideos videos={videos} />
-        <TrekReviews reviews={reviews} rating={rating} />
+        <TrekReviews reviews={reviews} />
       </>
     ),
     booking_form: <TrekRequest name={trek.name} days={trek.days} />,

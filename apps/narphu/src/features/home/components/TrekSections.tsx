@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { TrekReviewVideos } from "@/features/review-videos/components/TrekReviewVideos";
 
-import type { HomeCompany, HomeRating, HomeReview, HomeSectionKey, HomeTrek } from "../types";
+import type { HomeCompany, HomeReview, HomeSectionKey, HomeTrek } from "../types";
 import { BestMonths } from "./BestMonths";
 import { FounderStory } from "./FounderStory";
 import { TrekConsultation } from "./TrekConsultation";
@@ -30,7 +30,6 @@ type TrekSectionsProps = {
   company: HomeCompany;
   /** The Google reviews to show: none when the trek hides them. */
   reviews: readonly HomeReview[];
-  rating: HomeRating | null;
   videos: readonly ReviewVideo[];
 };
 
@@ -58,7 +57,7 @@ const isShown = (section: HomeSectionKey, trek: HomeTrek, company: HomeCompany) 
  * the dark ones keep theirs. The altitude chart is part of the itinerary, and the "Other treks" band stands for the
  * similar treks. The trek's video reviews open the reviews band, above the Google reviews.
  */
-export const TrekSections = ({ trek, sections, company, reviews, rating, videos }: TrekSectionsProps) => {
+export const TrekSections = ({ trek, sections, company, reviews, videos }: TrekSectionsProps) => {
   const blocks: Record<HomeSectionKey, ReactNode> = {
     intro: <TrekIntro intro={trek.intro} photo={trek.intro.photo ?? trek.photos[1] ?? trek.photos[0]} guide={trek.guides.team.find((guide) => guide.quote)} />,
     founder: <FounderStory company={company} />,
@@ -83,7 +82,7 @@ export const TrekSections = ({ trek, sections, company, reviews, rating, videos 
     reviews: (
       <div className="flex flex-col gap-16 max-md:gap-12">
         <TrekReviewVideos videos={videos} />
-        <TrekReviews reviews={reviews} rating={rating} />
+        <TrekReviews reviews={reviews} />
       </div>
     ),
     booking_form: <TrekRequest name={trek.name} days={trek.days} photo={trek.photos[2] ?? trek.photos[0]} />,

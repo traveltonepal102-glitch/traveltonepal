@@ -1,5 +1,6 @@
 import { OfficeMap } from "@/components/shared/OfficeMap";
 import { TrailIcon } from "@/components/ui/TrailIcon";
+import { getReviewSettings } from "@/features/home/services/reviewSettingsRepository";
 import type { SiteSettings } from "@/features/site-settings/types";
 import { localWords } from "@/lib/i18n/localWords";
 import { ROUTES } from "@/lib/routes";
@@ -11,16 +12,22 @@ import { CONTACT_SECTIONS } from "../sections";
 const BUTTON = "inline-flex min-h-12 items-center justify-center gap-2.5 self-start rounded-brand bg-white px-6 font-semibold text-rhodo no-underline hover:bg-rhodo-tint hover:text-rhodo-deep";
 
 type OfficeSectionProps = {
-  settings: Pick<SiteSettings, "officeAddress" | "officeHours" | "officeMap" | "googleWriteUrl">;
+  settings: Pick<SiteSettings, "officeAddress" | "officeHours" | "officeMap" | "googleWriteUrl" | "googleProfileUrl">;
   /** "How to find us", typed in Pages › Contact; "" for the page's own words. */
   directions: string;
 };
 
-/** The office (design: Contact, "Come and see us"): a charcoal card with the address and hours beside the Google map. Left out without an address. */
+/**
+ * The office (design: Contact, "Come and see us"): a charcoal card with the address and hours beside the Google map, and
+ * the invitation to review the company only when it has its own review page (admin › Reviews; reviews are shared since
+ * 2026-12-09, so they may be another business's). Left out without an address.
+ */
 export const OfficeSection = async ({ settings, directions }: OfficeSectionProps) => {
-  const { officeAddress, officeHours, officeMap, googleWriteUrl } = settings;
+  const { officeAddress, officeHours, officeMap, googleWriteUrl, googleProfileUrl } = settings;
   if (!officeAddress) return null;
-  const words = (await localWords(CONTACT_WORDS)).office;
+  const [{ profile }, allWords] = await Promise.all([getReviewSettings(), localWords(CONTACT_WORDS)]);
+  const words = allWords.office;
+  const canReview = Boolean(profile && (googleWriteUrl || googleProfileUrl));
 
   return (
     <section id={CONTACT_SECTIONS.office} aria-labelledby="contact-office-h" className="bg-snow py-14 md:py-15">
@@ -41,7 +48,7 @@ export const OfficeSection = async ({ settings, directions }: OfficeSectionProps
             </p>
           )}
           <p className="text-[15px] leading-6 text-on-charcoal-label">{directions || words.visit}</p>
-          {googleWriteUrl && (
+          {canReview && (
             <p className="text-[15px] leading-6 text-on-charcoal-label">
               {words.reviewLead}{" "}
               <a href={ROUTES.review} target="_blank" rel="nofollow noopener noreferrer" className="font-semibold text-white underline underline-offset-2 hover:text-white">

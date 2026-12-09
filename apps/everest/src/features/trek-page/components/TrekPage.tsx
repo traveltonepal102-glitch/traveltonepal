@@ -16,7 +16,7 @@ import type { TrekPageData } from "../types";
 
 /** One of the website's other treks at full length: the same layout as the home page's main trek, under the trek's own top and its breadcrumbs. */
 export const TrekPage = ({ data }: { data: TrekPageData }) => {
-  const { language, top, trek, card, others, reviews, rating, company, adventures, guides } = data;
+  const { language, top, trek, card, others, reviews, company, adventures, guides } = data;
   const words = TREK_PAGE_WORDS[language];
   const hasReviews = hasGoogleReviews(trek, reviews);
 
@@ -27,8 +27,7 @@ export const TrekPage = ({ data }: { data: TrekPageData }) => {
         trek={trek}
         company={company}
         reviews={reviews}
-        rating={rating}
-        top={<TrekTop top={top} trek={trek} rating={rating} hasReviews={hasReviews} before={<Breadcrumbs items={[{ label: words.home, href: routesOf(language).home }, { label: trek.name }]} />} />}
+        top={<TrekTop top={top} trek={trek} hasReviews={hasReviews} before={<Breadcrumbs items={[{ label: words.home, href: routesOf(language).home }, { label: trek.name }]} />} />}
       >
         <OtherTreks current={card} treks={toSimilarTreks(others, trek.similar.mainSlugs)} language={language} eyebrow={words.othersEyebrow} title={trek.similar.heading || words.othersTitle} intro={trek.similar.intro} />
         <HomeAdventures section={adventures} />

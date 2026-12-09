@@ -53,7 +53,7 @@ export const getTrekPage = async (slug: string): Promise<TrekPageData | null> =>
     client.from("web_treks").select("*").eq("slug", slug).eq("locale", language).single(),
     readTrekRows(slug, language),
     // Reviews name their trek by its main slug.
-    client.from("web_reviews").select("*").eq("trek_slug", card.mainSlug),
+    client.from("web_reviews").select("*").contains("trek_slugs", [card.mainSlug]),
     getPageSeoOverrides(),
     getSiteSettings(),
   ]);
@@ -67,7 +67,6 @@ export const getTrekPage = async (slug: string): Promise<TrekPageData | null> =>
     card,
     others: [...(home.trekCard ? [home.trekCard] : []), ...home.otherTreks.filter((other) => other.slug !== slug)],
     reviews: toHomeReviews(check(reviews, "the trek's reviews"), photosPublicBaseUrl, new Date(), language),
-    rating: home.rating,
     company: home.company,
     adventures: home.adventures,
     guides: toTrekPageGuides(home.allGuides, rows.page.guide_slugs),

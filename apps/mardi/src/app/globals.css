@@ -1,5 +1,8 @@
 @import "tailwindcss";
 @import "../styles/theme.css";
+/* Google's look for reviews (admin › Reviews): its colours, and the shared parts that use them. */
+@import "@ttn/ui/google-reviews.css";
+@source "../../../../packages/ui/src/google-reviews";
 
 @layer base {
   html {

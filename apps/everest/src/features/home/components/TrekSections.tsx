@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { TrekReviewVideos } from "@/features/review-videos/components/TrekReviewVideos";
 
 import { hasGoogleReviews } from "../reviewsPlace";
-import type { HomeCompany, HomeRating, HomeReview, HomeSectionKey, HomeTrek } from "../types";
+import type { HomeCompany, HomeReview, HomeSectionKey, HomeTrek } from "../types";
 import { BestMonths } from "./BestMonths";
 import { FounderStory } from "./FounderStory";
 import { TrekConsultation } from "./TrekConsultation";
@@ -28,7 +28,6 @@ type TrekSectionsProps = {
   trek: HomeTrek;
   company: HomeCompany;
   reviews: readonly HomeReview[];
-  rating: HomeRating | null;
   /** The trek's video reviews (TrekPageBody reads them for the menu too). */
   videos: readonly ReviewVideo[];
 };
@@ -62,7 +61,7 @@ const isShown = (section: HomeSectionKey, trek: HomeTrek, company: HomeCompany, 
  * the dark ones keep theirs. The altitude chart is part of the itinerary, and the "Other treks" band stands for the
  * similar treks.
  */
-export const TrekSections = ({ trek, company, reviews, rating, videos }: TrekSectionsProps) => {
+export const TrekSections = ({ trek, company, reviews, videos }: TrekSectionsProps) => {
   const blocks: Record<Band, ReactNode> = {
     intro: <TrekIntro intro={trek.intro} photo={trek.intro.photo ?? trek.photos[1] ?? trek.photos[0]} guide={trek.guides.team.find((guide) => guide.quote)} />,
     founder: <FounderStory company={company} />,
@@ -85,7 +84,7 @@ export const TrekSections = ({ trek, company, reviews, rating, videos }: TrekSec
     packing: <TrekPacking packing={trek.packing} />,
     field_guide: <TrekFieldGuide fieldGuide={trek.fieldGuide} />,
     review_videos: <TrekReviewVideos videos={videos} />,
-    reviews: <TrekReviews reviews={reviews} rating={rating} />,
+    reviews: <TrekReviews reviews={reviews} />,
     booking_form: <TrekRequest name={trek.name} days={trek.days} photo={trek.photos[2] ?? trek.photos[0]} />,
     faq: <TrekFaq faq={trek.faq} trekName={trek.name} />,
     // As wide as the page: TrekPageBody shows it after these bands.

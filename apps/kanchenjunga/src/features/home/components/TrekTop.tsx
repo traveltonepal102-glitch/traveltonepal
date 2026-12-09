@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { localWords } from "@/lib/i18n/localWords";
 
-import type { HomeRating, HomeTop, HomeTrek } from "../types";
+import type { HomeTop, HomeTrek } from "../types";
 import { TREK_PAGE_WORDS } from "../words/trekPageWords";
 import { HomeTitle } from "./HomeTitle";
 import { RouteRidge } from "./RouteRidge";
@@ -13,7 +13,6 @@ import { TrekFacts } from "./TrekFacts";
 type TrekTopProps = {
   top: HomeTop;
   trek: HomeTrek | null;
-  rating: HomeRating | null;
   hasReviews: boolean;
   /** The page's chosen photo, behind the words; the trek's cover without one. */
   mainPhoto?: SiteImageSource;
@@ -29,7 +28,7 @@ const VEIL = "bg-[linear-gradient(90deg,rgb(25_25_25/0.84)_0%,rgb(25_25_25/0.58)
  * buttons on it, the key facts in a white strip along its bottom; then the route's altitude ridge on snow. Without a
  * trek (a website still being set up), only the photo and the words.
  */
-export const TrekTop = async ({ top, trek, rating, hasReviews, mainPhoto, before }: TrekTopProps) => {
+export const TrekTop = async ({ top, trek, hasReviews, mainPhoto, before }: TrekTopProps) => {
   const { label } = (await localWords(TREK_PAGE_WORDS)).top;
   const photo = mainPhoto ?? trek?.photos[0];
   return (
@@ -40,7 +39,7 @@ export const TrekTop = async ({ top, trek, rating, hasReviews, mainPhoto, before
         <div className="wrap flex flex-col pt-8 md:pt-10">
           {before && <div className="text-white/85 [&_[aria-current]]:text-white [&_a]:text-white/85 [&_a:hover]:text-white">{before}</div>}
           <div className={before ? "pt-9 md:pt-12" : "pt-6 md:pt-10"}>
-            <HomeTitle top={top} trek={trek} rating={rating} hasReviews={hasReviews} />
+            <HomeTitle top={top} trek={trek} hasReviews={hasReviews} />
           </div>
           {trek && trek.topFacts.length > 0 ? <TrekFacts facts={trek.topFacts} /> : <div className="h-12 md:h-16" />}
         </div>

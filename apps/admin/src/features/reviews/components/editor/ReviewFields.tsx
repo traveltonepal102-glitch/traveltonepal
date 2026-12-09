@@ -7,7 +7,6 @@ import { FormGroup } from "@/components/editor/FormGroup";
 import { FieldError } from "@/components/ui/FieldError";
 import { hintClass, inputClass, labelClass } from "@/components/ui/formStyles";
 import { SelectField } from "@/components/ui/SelectField";
-import { Switch } from "@/components/ui/Switch";
 import { TextField } from "@/components/ui/TextField";
 import { PersonPhotoField } from "@/features/photos/components/PersonPhotoField";
 import type { Photo } from "@/features/photos/types";
@@ -15,9 +14,7 @@ import type { FieldErrors } from "@/lib/forms/fieldErrors";
 import { todayInNepal } from "@/utils/formatDateTime";
 
 import { REVIEW_LIMITS as LIMIT, REVIEW_SOURCES, STAR_OPTIONS } from "../../constants";
-import type { ReviewTrekOption, ReviewValues } from "../../types";
-
-type ReviewFieldsProps = { values: ReviewValues; treks: ReviewTrekOption[]; errors: FieldErrors };
+import type { ReviewValues, ReviewWebsite } from "../../types";
 
 const GOOGLE_STEPS = [
   "Open Google Maps (app or maps.google.com), search for the business and open its Reviews.",
@@ -39,14 +36,18 @@ const CopyFromGoogleSteps = ({ isOpen }: { isOpen: boolean }) => (
   </details>
 );
 
-type ReviewTextFieldsProps = Omit<ReviewFieldsProps, "treks"> & {
+type ReviewTextFieldsProps = {
+  values: ReviewValues;
+  /** Every website: whose Google business the review is of ("Review of"). */
+  websites: ReviewWebsite[];
+  errors: FieldErrors;
   /** The saved reviewer photo; null for none. */
   photo: Photo | null;
   onEdit: () => void;
 };
 
 /** "The review, word for word": everything copied from the review site, its link and the reviewer's photo. */
-export const ReviewTextFields = ({ values, photo, errors, onEdit }: ReviewTextFieldsProps) => {
+export const ReviewTextFields = ({ values, websites, photo, errors, onEdit }: ReviewTextFieldsProps) => {
   const id = useId();
 
   return (
@@ -55,15 +56,25 @@ export const ReviewTextFields = ({ values, photo, errors, onEdit }: ReviewTextFi
         Paste the text exactly as the trekker wrote it. Shortening a long review with “…” is fine; changing words is not.
       </p>
       <CopyFromGoogleSteps isOpen={!values.url} />
-      <div className="grid gap-3 tablet:grid-cols-[1fr_2fr]">
-        <SelectField name="source" label="Posted on" options={REVIEW_SOURCES} defaultValue={values.source} error={errors.source} />
+      <div className="grid gap-3 tablet:grid-cols-2">
+        <SelectField
+          name="businessSiteId"
+          label="Review of"
+          options={websites.map((website) => ({ value: website.id, label: website.businessName ? `${website.businessName} (${website.name})` : website.name }))}
+          defaultValue={values.businessSiteId}
+          hint="The website whose Google business was reviewed. Other websites showing it say “Review of …” with that business's name."
+          error={errors.businessSiteId}
+        />
+        <SelectField name="source" label="Review site" options={REVIEW_SOURCES} defaultValue={values.source} error={errors.source} />
+      </div>
+      <div className="grid gap-3">
         <TextField
           name="url"
           label="Link to this review"
           defaultValue={values.url}
           placeholder="https://maps.app.goo.gl/…"
           maxLength={LIMIT.url}
-          hint="Each review has its own link: on the review, ⋮ › Share review › Copy link. A link to the whole Google listing doesn't work here (that one goes in Site settings › Google Business profile)."
+          hint="Each review has its own link: on the review, ⋮ › Share review › Copy link. A link to the whole Google listing doesn't work here (that one goes in “Reviews on this website” above the list)."
           error={errors.url}
         />
       </div>
@@ -127,24 +138,3 @@ export const ReviewTextFields = ({ values, photo, errors, onEdit }: ReviewTextFi
     </FormGroup>
   );
 };
-
-/** "Where it shows": the trek it is about (its page shows it), and whether the website shows it at all. */
-export const ReviewPlacementFields = ({ values, treks, errors }: ReviewFieldsProps) => (
-  <FormGroup title="Where it shows">
-    <SelectField
-      name="trekId"
-      label="About which trek?"
-      options={[{ value: "", label: "About the company (no trek)" }, ...treks.map((trek) => ({ value: trek.id, label: trek.name }))]}
-      defaultValue={values.trekId ?? ""}
-      hint="A trek's review also shows on that trek's page."
-      error={errors.trekId}
-    />
-    <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-solid border-border p-3 hover:border-line-strong">
-      <span className="min-w-0 flex-1">
-        <span className="block font-bold text-ink">Show on the website</span>
-        <span className="block text-xs text-muted-foreground">Off: kept here, but visitors don&apos;t see it.</span>
-      </span>
-      <Switch name="isShown" label="Show on the website" defaultChecked={values.isShown} />
-    </label>
-  </FormGroup>
-);

@@ -8,7 +8,7 @@ import { HomeTitle } from "./HomeTitle";
 type TrekTopProps = {
   top: HomeTop;
   trek: HomeTrek | null;
-  /** Google's rating, for "N reviews on Google" (null while the page shows no reviews). */
+  /** The website's own Google rating, for "N reviews on Google" (null while the page shows no reviews). */
   rating?: HomeRating | null;
   /** The large photo of the mosaic: the page's LCP image. */
   mainPhoto?: PlacedPhoto;

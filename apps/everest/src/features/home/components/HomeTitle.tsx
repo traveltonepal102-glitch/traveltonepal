@@ -1,8 +1,11 @@
+import { ownReviewRating } from "@ttn/site-data/reviewSettings";
+
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { formatDecimal } from "@/lib/format";
 import { currentLanguage } from "@/lib/i18n/currentLanguage";
 
-import type { HomeRating, HomeTop, HomeTrek } from "../types";
+import { getReviewSettings } from "../services/reviewSettingsRepository";
+import type { HomeTop, HomeTrek } from "../types";
 import { TREK_PAGE_WORDS } from "../words/trekPageWords";
 import { ShareButton } from "./ShareButton";
 
@@ -10,15 +13,19 @@ const PILL = "inline-flex min-h-9 items-center gap-2 rounded-full border border-
 const QUIET_ACTION =
   "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-solid border-white/35 bg-transparent px-4 font-[inherit] text-[15px] font-semibold text-snow no-underline hover:bg-white/10 hover:text-snow";
 
-type HomeTitleProps = { top: HomeTop; trek: HomeTrek | null; rating: HomeRating | null; hasReviews: boolean };
+type HomeTitleProps = { top: HomeTop; trek: HomeTrek | null; hasReviews: boolean };
+
+const SITE_NAMES = { google: "Google", tripadvisor: "Tripadvisor" } as const;
 
 /**
  * The hero's words (design: canvas "Everest Trek Website", Home top, white on the navy veil): the page's label and H1
  * from Pages › Home (or the trek's Google card) with the trek's subtitle under it, where the trek is, the intro, then one
- * row of actions: the itinerary, the printable map, sharing and what Google says of the company.
+ * row of actions: the itinerary, the printable map, sharing; then the rating on the website's own review page (admin ›
+ * Reviews; none without one).
  */
-export const HomeTitle = async ({ top, trek, rating, hasReviews }: HomeTitleProps) => {
-  const language = await currentLanguage();
+export const HomeTitle = async ({ top, trek, hasReviews }: HomeTitleProps) => {
+  const [language, settings] = await Promise.all([currentLanguage(), getReviewSettings()]);
+  const rating = ownReviewRating(settings);
   const words = TREK_PAGE_WORDS[language].top;
   return (
     <div className="flex max-w-190 flex-col gap-5">
@@ -57,18 +64,20 @@ export const HomeTitle = async ({ top, trek, rating, hasReviews }: HomeTitleProp
         <ShareButton title={top.heading} className={QUIET_ACTION} />
       </div>
       {rating && (
-        // What Google says, typed in the admin; a link to the reviews when the page shows them.
+        // The rating typed from the website's own review page; a link to the reviews when the page shows them.
         <a href={hasReviews ? "#reviews" : undefined} className="rise rise-3 inline-flex min-h-11 items-center gap-2.5 self-start text-[15px] text-on-ocean-muted no-underline hover:text-snow">
-          <span aria-hidden="true" className="inline-flex size-7 items-center justify-center rounded-full bg-snow font-[Arial,sans-serif] text-base font-bold text-google">
-            G
-          </span>
+          {rating.source === "google" && (
+            <span aria-hidden="true" className="inline-flex size-7 items-center justify-center rounded-full bg-snow font-[Arial,sans-serif] text-base font-bold text-google">
+              G
+            </span>
+          )}
           <span role="img" aria-label={words.stars(formatDecimal(rating.rating, language))} className="flex text-glacier">
             {Array.from({ length: 5 }, (_, star) => (
               <TrailIcon key={star} name="star" size={15} className="fill-glacier" />
             ))}
           </span>
           <span>
-            <strong className="font-semibold text-snow">{formatDecimal(rating.rating, language)}</strong> · {words.googleReviews(rating.count)}
+            <strong className="font-semibold text-snow">{formatDecimal(rating.rating, language)}</strong> · {words.reviewsOn(rating.count, SITE_NAMES[rating.source])}
           </span>
         </a>
       )}

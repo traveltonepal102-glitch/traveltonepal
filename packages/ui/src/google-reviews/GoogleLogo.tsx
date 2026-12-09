@@ -1,7 +1,6 @@
-/** Google's "G", drawn inline so nothing loads from Google; marks reviews and ratings that come from Google. */
 type GoogleLogoProps = { size?: number; className?: string };
 
-/** Decorative: the text beside it (or its label) says "Google". */
+/** Google's "G", drawn inline so nothing loads from Google. Decorative: the text beside it (or its label) says "Google". */
 export const GoogleLogo = ({ size = 20, className }: GoogleLogoProps) => (
   <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true" focusable="false" className={className}>
     <path

@@ -29,9 +29,19 @@ describe("reviews", () => {
     expect(shown.map((item) => item.id)).not.toContain("2026-01-01");
   });
 
-  it("takes the rating from Google only", () => {
-    expect(toHomeRating([{ source: "tripadvisor", rating: 4.2, review_count: 3, profile_url: "" }])).toBeNull();
-    expect(toHomeRating([{ source: "google", rating: 4.9, review_count: 37, profile_url: "https://g" }])).toEqual({ rating: 4.9, count: 37, profileUrl: "https://g" });
+  it("names the business of a review that isn't the website's own (reviews are shared)", () => {
+    const own = { ...review("Anna", "2026-10-01"), profile_name: "Trek Kanchenjunga", is_own_profile: true } as WebReviewRow;
+    const other = { ...review("Ben", "2026-09-01"), profile_name: "Trek Langtang Private Limited", is_own_profile: false } as WebReviewRow;
+    const shown = toHomeReviews([own, other, review("Old view", "2026-08-01")], "https://photos", new Date("2026-11-01T00:00:00Z"), "en");
+    expect(shown.map((item) => item.business)).toEqual([null, "Trek Langtang Private Limited", null]);
+  });
+
+  it("takes the rating from the website's own Google review page only", () => {
+    const page = { source: "google", name: "Trek Kanchenjunga", url: "https://g", rating: { value: 4.9, count: 37 } } as const;
+    expect(toHomeRating({ style: "site", profile: page })).toEqual({ rating: 4.9, count: 37, profileUrl: "https://g" });
+    expect(toHomeRating({ style: "google", profile: { ...page, source: "tripadvisor" } })).toBeNull();
+    expect(toHomeRating({ style: "google", profile: { ...page, rating: null } })).toBeNull();
+    expect(toHomeRating({ style: "site", profile: null })).toBeNull();
   });
 });
 

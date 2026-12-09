@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { NewsletterBand } from "@/features/newsletter/components/NewsletterBand";
 import { TrekReviewVideos } from "@/features/review-videos/components/TrekReviewVideos";
-import type { RatingSummary, Review } from "@/features/reviews/types";
+import type { Review } from "@/features/reviews/types";
 
 import { isTrekSectionHidden, reviewSlotAnchors } from "../sections";
 import type { SharedSection, TrekDetail } from "../types";
@@ -35,13 +35,12 @@ type SectionBlocksOptions = {
   trek: TrekDetail;
   /** This trek's published written reviews (empty when the trek hides its shared reviews section, or none). */
   reviews: readonly Review[];
-  rating: RatingSummary | null;
   /** This trek's video reviews, shown in the reviews' slot even when the trek hides the written reviews. */
   videos: readonly ReviewVideo[];
 };
 
 /** Every section of the trek page with a heading, by key, so the page can show them in the trek's order. */
-export const trekSectionBlocks = ({ trek, reviews, rating, videos }: SectionBlocksOptions): Record<TrekPageSection, ReactNode> => {
+export const trekSectionBlocks = ({ trek, reviews, videos }: SectionBlocksOptions): Record<TrekPageSection, ReactNode> => {
   const shows = (section: SharedSection) => !trek.hiddenSections.includes(section);
   const reviewAnchors = reviewSlotAnchors({ hasVideos: videos.length > 0 });
   const requestProps = { name: trek.name, days: trek.days, groupPrices: trek.groupPrices };
@@ -66,7 +65,7 @@ export const trekSectionBlocks = ({ trek, reviews, rating, videos }: SectionBloc
     reviews: (
       <>
         {videos.length > 0 && <TrekReviewVideos videos={videos} id={reviewAnchors.videos} />}
-        {reviews.length > 0 && <TrekReviews reviews={reviews} rating={rating} id={reviewAnchors.written} />}
+        {reviews.length > 0 && <TrekReviews reviews={reviews} id={reviewAnchors.written} />}
       </>
     ),
     booking_form: shows("booking_form") && <TrekRequestSection {...requestProps} />,

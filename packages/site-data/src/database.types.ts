@@ -487,7 +487,7 @@ export type WebReviewRow = {
   quote: string;
   /** "YYYY-MM-DD". */
   reviewed_on: string;
-  /** Set while the trek it is about is published: its main slug, and its name in the main language. */
+  /** The first trek page that shows it, while published: its main slug, and its name in the main language (every one: trek_slugs). */
   trek_slug: string | null;
   trek_name: string | null;
   /** The trek's name in each language it is published in ({} without a trek). */
@@ -499,6 +499,25 @@ export type WebReviewRow = {
   photo_placeholder: string | null;
   /** The photos the reviewer posted, in order: [{ cover_id, cover_variant_widths, … }] (readCoverPhoto); [] for none. Missing before 2026-11-28. */
   photos?: unknown;
+  /** The review page it comes from (e.g. "Trek Langtang Private Limited"), and whether that is the website's own. Missing before 2026-12-09. */
+  profile_name?: string;
+  profile_url?: string;
+  is_own_profile?: boolean;
+  /** Every published trek of the website whose page shows it, by main slug, in the admin's order ([] for none). Missing before 2026-12-09. */
+  trek_slugs?: string[];
+};
+
+/**
+ * How the website shows its reviews (web_review_settings, one row, 2026-12-09): the cards' look ('site' or 'google')
+ * and its own review page with the rating typed from it (nulls without one).
+ */
+export type WebReviewSettingsRow = {
+  style: "site" | "google";
+  profile_source: "google" | "tripadvisor" | null;
+  profile_name: string | null;
+  profile_url: string | null;
+  profile_rating: number | null;
+  profile_review_count: number | null;
 };
 
 /**
@@ -522,7 +541,7 @@ export type WebTrekReviewVideoRow = CoverColumns & {
   home_position: number | null;
 };
 
-/** The overall rating on a review site, as typed in the admin, with the profile from Site settings. */
+/** The overall rating of the website's own review page (2026-12-09; before, typed per website with the profile from Site settings). Read web_review_settings instead. */
 export type WebReviewRatingRow = { source: "google" | "tripadvisor"; rating: number; review_count: number; profile_url: string };
 
 /** The custom adventures section's words (web_adventure_section, one row). `steps`: 3 of { title, text }, read leniently. */
@@ -587,6 +606,7 @@ export type Database = {
       web_about_team: View<WebAboutTeamRow>;
       web_reviews: View<WebReviewRow>;
       web_review_ratings: View<WebReviewRatingRow>;
+      web_review_settings: View<WebReviewSettingsRow>;
       web_trek_review_videos: View<WebTrekReviewVideoRow>;
       web_adventure_section: View<WebAdventureSectionRow>;
       web_adventures: View<WebAdventureRow>;

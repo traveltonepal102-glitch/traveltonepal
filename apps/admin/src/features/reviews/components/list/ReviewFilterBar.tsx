@@ -19,9 +19,9 @@ type ReviewFilterBarProps = {
 
 const selectClass = cn(inputClass, "w-auto min-w-40 cursor-pointer pr-8");
 
-const visibilityOf = (value: string): ReviewFilters["visibility"] => (value === "shown" || value === "hidden" ? value : "");
+const websiteOf = (value: string): ReviewFilters["website"] => (value === "here" || value === "elsewhere" ? value : "");
 
-/** Search by name or text, and filter by shown or hidden and by trek (or about the company). */
+/** Search by name or text, and filter by whether this website shows it and by this website's trek (or about the company). */
 export const ReviewFilterBar = ({ filters, onChange, treks, countLabel }: ReviewFilterBarProps) => (
   <div className="flex flex-wrap items-center gap-2.5 max-tablet:flex-col max-tablet:items-stretch">
     <label className="relative block min-w-55 flex-1 tablet:max-w-90">
@@ -37,17 +37,17 @@ export const ReviewFilterBar = ({ filters, onChange, treks, countLabel }: Review
     </label>
     <select
       aria-label="Filter by website"
-      value={filters.visibility}
-      onChange={(event) => onChange({ ...filters, visibility: visibilityOf(event.target.value) })}
+      value={filters.website}
+      onChange={(event) => onChange({ ...filters, website: websiteOf(event.target.value) })}
       className={selectClass}
     >
-      <option value="">Shown and hidden</option>
-      <option value="shown">On the website</option>
-      <option value="hidden">Hidden</option>
+      <option value="here">On this website</option>
+      <option value="elsewhere">Not on this website</option>
+      <option value="">All reviews (every website)</option>
     </select>
     <select aria-label="Filter by trek" value={filters.trek} onChange={(event) => onChange({ ...filters, trek: event.target.value })} className={selectClass}>
       <option value="">Every trek</option>
-      <option value={COMPANY_FILTER}>About the company</option>
+      <option value={COMPANY_FILTER}>About the company only (no trek)</option>
       {treks.map((trek) => (
         <option key={trek.id} value={trek.id}>
           {trek.name}

@@ -8,18 +8,21 @@ import { currentLanguage } from "@/lib/i18n/currentLanguage";
 import { localWords } from "@/lib/i18n/localWords";
 
 import { BOOK_ANCHOR } from "../bookAnchor";
-import type { HomeRating, HomeTop, HomeTrek } from "../types";
+import { toHomeRating } from "../homeRows";
+import { getReviewSettings } from "../services/reviewSettingsRepository";
+import type { HomeTop, HomeTrek } from "../types";
 import { TREK_PAGE_WORDS } from "../words/trekPageWords";
 
-type HomeTitleProps = { top: HomeTop; trek: HomeTrek | null; rating: HomeRating | null; hasReviews: boolean };
+type HomeTitleProps = { top: HomeTop; trek: HomeTrek | null; hasReviews: boolean };
 
 /**
  * The hero's words (design: Home, hero): where the trek is, the label and H1 from Pages › Home (or the trek's Google card),
  * the intro, the photo badges, then "Check dates & prices" (to the booking card), "Ask on WhatsApp", the lowest price per
- * person, and what Google says of the company when it is typed in the admin.
+ * person, and what Google says of the company when its own review page and rating are typed in admin › Reviews.
  */
-export const HomeTitle = async ({ top, trek, rating, hasReviews }: HomeTitleProps) => {
-  const [language, allWords] = await Promise.all([currentLanguage(), localWords(TREK_PAGE_WORDS)]);
+export const HomeTitle = async ({ top, trek, hasReviews }: HomeTitleProps) => {
+  const [language, allWords, reviewSettings] = await Promise.all([currentLanguage(), localWords(TREK_PAGE_WORDS), getReviewSettings()]);
+  const rating = toHomeRating(reviewSettings);
   const words = allWords.top;
   const lowest = trek?.pricing.prices.length ? Math.min(...trek.pricing.prices.map((price) => price.priceUsd)) : null;
   return (

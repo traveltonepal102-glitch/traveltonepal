@@ -2,7 +2,7 @@ import { defineWords } from "@/lib/i18n/words";
 
 /**
  * The words of the cards and parts other pages use too (the other treks and their cards, the comparison table, "Read
- * before you go", the adventures, the month tiles, a review). German addresses the visitor as "Sie".
+ * before you go", the adventures, the month tiles). German addresses the visitor as "Sie".
  */
 export const CARD_WORDS = defineWords({
   en: {
@@ -41,7 +41,6 @@ export const CARD_WORDS = defineWords({
     guides: { eyebrow: "Blogs", title: "Read before you go", all: "View all blogs", topics: "Blog topics", allTopics: "All" },
     adventures: { whatsAppMessage: "Hello! I have an idea for something to do in Nepal.", ask: "Ask on WhatsApp" },
     monthTiles: { best: "Best", possible: "Possible", avoid: "Avoid" },
-    review: { stars: (rating: number) => `${rating} out of 5 stars` },
   },
   de: {
     otherTreks: {
@@ -78,6 +77,5 @@ export const CARD_WORDS = defineWords({
     guides: { eyebrow: "Blog", title: "Vor der Reise lesen", all: "Alle Blogbeiträge", topics: "Blog-Themen", allTopics: "Alle" },
     adventures: { whatsAppMessage: "Hallo! Ich habe eine Idee für ein Erlebnis in Nepal.", ask: "Auf WhatsApp anfragen" },
     monthTiles: { best: "Beste Zeit", possible: "Möglich", avoid: "Meiden" },
-    review: { stars: (rating: number) => `${rating} von 5 Sternen` },
   },
 });
