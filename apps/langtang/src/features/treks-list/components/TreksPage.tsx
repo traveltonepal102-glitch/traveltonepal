@@ -1,10 +1,10 @@
-import { getEmailUrl, getWhatsAppUrl } from "@ttn/config/contact";
 
 import { JsonLd } from "@/components/shared/JsonLd";
 import { outlineButton, primaryButton } from "@/components/ui/buttonStyles";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { TrekCard } from "@/features/home/components/TrekCard";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
+import { emailUrl, whatsAppUrl } from "@/lib/contactLinks";
 
 import { getTreksPage } from "../services/treksPageRepository";
 import { treksFacts } from "../treksFacts";
@@ -39,13 +39,13 @@ export const TreksPage = async () => {
             <p className="text-muted">{words.emptyText}</p>
             <div className="actions">
               {phoneDisplay && (
-                <a href={getWhatsAppUrl(words.whatsAppMessage)} target="_blank" rel="nofollow noopener" className={primaryButton}>
+                <a href={whatsAppUrl(words.whatsAppMessage)} target="_blank" rel="nofollow noopener" className={primaryButton}>
                   <WhatsAppLogo />
                   {words.askOnWhatsApp}
                 </a>
               )}
               {email && (
-                <a href={getEmailUrl({ subject: words.emailSubject })} rel="nofollow" className={outlineButton}>
+                <a href={emailUrl({ subject: words.emailSubject })} rel="nofollow" className={outlineButton}>
                   {words.sendEmail}
                 </a>
               )}

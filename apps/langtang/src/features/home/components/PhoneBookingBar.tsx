@@ -1,11 +1,11 @@
 "use client";
 
-import { getWhatsAppUrl } from "@ttn/config/contact";
 import Link from "next/link";
 
 import { bookButton } from "@/components/ui/buttonStyles";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { useConsent } from "@/features/consent/useConsent";
+import { whatsAppUrl } from "@/lib/contactLinks";
 import { formatUsdCode } from "@/lib/format";
 import { useLanguage } from "@/lib/i18n/useLanguage";
 
@@ -39,7 +39,7 @@ export const PhoneBookingBar = ({ trekSlug, trekName, days }: PhoneBookingBarPro
           <span className="text-xs text-muted">{words.fromPerPerson}</span>
           <strong className="font-display text-xl leading-[1.1] font-extrabold">{formatUsdCode(lowest, language, currency)}</strong>
         </p>
-        <a href={getWhatsAppUrl(message)} target="_blank" rel="nofollow noopener" aria-label={words.bookOnWhatsApp} className="inline-flex size-12 flex-none items-center justify-center rounded-md bg-whatsapp text-ink hover:bg-whatsapp-deep">
+        <a href={whatsAppUrl(message)} target="_blank" rel="nofollow noopener" aria-label={words.bookOnWhatsApp} className="inline-flex size-12 flex-none items-center justify-center rounded-md bg-whatsapp text-ink hover:bg-whatsapp-deep">
           <WhatsAppLogo size={20} />
         </a>
         <Link href={bookingHref({ trekSlug, groupIndex: chosenIndex, startDate, language })} className={`${bookButton} min-h-12 flex-none px-4.5`}>

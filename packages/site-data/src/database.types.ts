@@ -427,6 +427,12 @@ export type WebSiteSettingsRow = {
 /** In the old address's language: the new one is in the same language. */
 export type WebRedirectRow = { kind: "trek" | "region" | "guide"; from_slug: string; to_slug: string; locale: Locale };
 
+/**
+ * A redirect typed in admin › Redirects (web_site_redirects, 2026-12-10): the website's old address (a path, lower
+ * case, no trailing slash) and where it leads (a path on the website or an https:// address), followed where no page answers.
+ */
+export type WebSiteRedirectRow = { from_path: string; to_path: string; is_permanent: boolean };
+
 export type SitePageSlug = "about" | "contact" | "home" | "treks" | "regions" | "travel-guides" | "terms" | "privacy" | "impressum" | "cookies";
 
 /** A fixed page from the admin's Pages: its top, Google result and `content` (what only that page has, read with zod). */
@@ -600,6 +606,7 @@ export type Database = {
       web_travel_guides: View<WebTravelGuideRow>;
       web_travel_guide_pages: View<WebTravelGuidePageRow>;
       web_redirects: View<WebRedirectRow>;
+      web_site_redirects: View<WebSiteRedirectRow>;
       web_site: View<WebSiteRow>;
       web_site_settings: View<WebSiteSettingsRow>;
       web_site_pages: View<WebSitePageRow>;

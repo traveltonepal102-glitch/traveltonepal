@@ -8,12 +8,13 @@ import { listBlogPages } from "@/features/blogs/services/blogsRepository";
 import { getHomeData } from "@/features/home/services/homeRepository";
 import { withLanguageVersions } from "@/features/page-versions/languageVersions";
 import { PageSchemasJsonLd } from "@/features/site-pages/components/PageSchemasJsonLd";
+import { followSiteRedirect } from "@/features/site-redirects/services/siteRedirectsRepository";
 import { TrekPage } from "@/features/trek-page/components/TrekPage";
 import { trekPageMetadata } from "@/features/trek-page/seo";
 import { findMovedPath, getTrekPage } from "@/features/trek-page/services/trekPageRepository";
 import { listTrekPages } from "@/features/trek-page/services/trekPagesList";
-import { localRoutes } from "@/lib/i18n/currentLanguage";
-import { pagePath } from "@/lib/routes";
+import { currentLanguage, localRoutes } from "@/lib/i18n/currentLanguage";
+import { languagePrefix, pagePath } from "@/lib/routes";
 
 type SlugPageProps = PageProps<"/[lang]/[slug]">;
 
@@ -64,13 +65,15 @@ const SlugPage = async ({ params }: SlugPageProps) => {
     );
   }
 
-  // The main trek's page is the home page; a renamed trek's or blog's old address moves on to today's; anything else is a 404.
+  // The main trek's page is the home page; a renamed trek's or blog's old address moves on to today's.
   // Addresses are this language's: the main trek's German address moves to the German home page.
   const [{ trekCard, language }, routes] = await Promise.all([getHomeData(), localRoutes()]);
   const isMainTrek = trekCard?.language === language;
   if (isMainTrek && trekCard?.slug === slug) permanentRedirect(routes.home);
   const moved = await findMovedPath(slug);
   if (moved) permanentRedirect(isMainTrek && trekCard && moved === pagePath(trekCard.slug, language) ? routes.home : moved);
+  // A redirect typed in admin › Redirects leads on; anything else is a 404.
+  await followSiteRedirect(`${languagePrefix(await currentLanguage())}/${slug}`);
   notFound();
 };
 

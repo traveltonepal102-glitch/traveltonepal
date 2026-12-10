@@ -392,6 +392,19 @@ export type SiteReviewSettingsRow = {
   updated_by: string | null;
 };
 
+/** A website's redirect typed in admin › Redirects (20261210100000): followed where no page answers. */
+export type SiteRedirectRow = {
+  id: string;
+  site_id: string;
+  /** A path, lower case, no trailing slash, never "/". */
+  from_path: string;
+  /** A path on the same website or an https:// address. */
+  to_path: string;
+  is_permanent: boolean;
+  updated_at: string;
+  updated_by: string | null;
+};
+
 export type AuthorKindValue = "office" | "guide" | "guest";
 
 /** The one row of Site settings (supabase/migrations/20261026120000_site_settings.sql). */
@@ -973,6 +986,12 @@ export type Database = {
         Update: never;
         Relationships: [Fk<"review_website_treks_website_fkey", "review_id", "review_websites">, Fk<"review_website_treks_trek_fkey", "trek_id", "treks">];
       };
+      site_redirects: {
+        Row: SiteRedirectRow;
+        Insert: never;
+        Update: never;
+        Relationships: [Fk<"site_redirects_site_id_fkey", "site_id", "sites">];
+      };
       site_review_settings: {
         Row: SiteReviewSettingsRow;
         Insert: Partial<SiteReviewSettingsRow> & Pick<SiteReviewSettingsRow, "site_id">;
@@ -1267,6 +1286,8 @@ export type Database = {
         Args: { p_site_id: string };
         Returns: undefined;
       };
+      /** Replaces a website's redirects ([{ from_path, to_path, is_permanent }]) in one transaction; Super admins only (RLS). */
+      save_site_redirects: { Args: { p_site_id: string; p_redirects: Json }; Returns: undefined };
       save_page_schemas: {
         Args: { p_page_kind: "page" | "trek" | "region" | "guide"; p_page_key: string; p_schemas: Json; p_site_id: string };
         Returns: undefined;

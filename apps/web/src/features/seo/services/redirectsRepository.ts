@@ -7,6 +7,8 @@ import type { WebRedirectRow } from "@/lib/supabase/database.types";
 import { createWebsiteClient } from "@/lib/supabase/server";
 import { guidePath, regionPath, trekPath } from "@/lib/routes";
 
+import { followSiteRedirect } from "./siteRedirectsRepository";
+
 /** Old addresses of treks, regions and travel guides; a save that changes a slug adds one (slug_redirects). */
 const readRedirects = async () => {
   "use cache";
@@ -22,9 +24,10 @@ const PATHS: Record<WebRedirectRow["kind"], (slug: string) => string> = { trek: 
 
 /**
  * For a page whose address wasn't found: when it is an old address, answer with a permanent redirect (308) to
- * today's; otherwise return, and the page answers 404.
+ * today's; else when admin › Redirects lists the address, with that redirect; otherwise return, and the page answers 404.
  */
 export const redirectIfMoved = async (kind: WebRedirectRow["kind"], slug: string) => {
   const redirect = (await readRedirects()).find((row) => row.kind === kind && row.from_slug === slug);
   if (redirect) permanentRedirect(PATHS[kind](redirect.to_slug));
+  await followSiteRedirect(PATHS[kind](slug));
 };

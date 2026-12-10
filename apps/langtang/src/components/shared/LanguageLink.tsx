@@ -3,6 +3,8 @@
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import type { MouseEvent, ReactNode } from "react";
 
+import { sitePath } from "@/lib/routes";
+
 type LanguageLinkProps = { language: SiteLanguage; className: string; children: ReactNode };
 
 /**
@@ -11,7 +13,7 @@ type LanguageLinkProps = { language: SiteLanguage; className: string; children: 
  * ahead under its route path ("/en/about"), not the address the browser shows. Without script the Referer is used.
  */
 export const LanguageLink = ({ language, className, children }: LanguageLinkProps) => {
-  const href = `/language?to=${language}`;
+  const href = sitePath(`/language?to=${language}`);
   // The browser then follows the link as usual (a new tab too), with the page added to its address.
   const addPage = (event: MouseEvent<HTMLAnchorElement>) => {
     event.currentTarget.href = `${href}&from=${encodeURIComponent(window.location.pathname)}`;

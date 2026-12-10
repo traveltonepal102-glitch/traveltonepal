@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
-import { env } from "@/env";
 import { requireAdmin } from "@/features/auth/lib/currentAdmin";
 import { ADMIN_SECTIONS } from "@/features/shell/navigation";
 import { getCurrentSite } from "@/features/sites/lib/currentSite";
-import type { Site } from "@/features/sites/types";
+import { websiteUrlOf } from "@/features/sites/lib/websiteUrl";
 import { savePageSchemas } from "@/features/structured-data/actions/savePageSchemas";
 import { PageSchemasEditor } from "@/features/structured-data/components/PageSchemasEditor";
 import { STRUCTURED_DATA_PATH, automaticSchemas } from "@/features/structured-data/constants";
@@ -14,9 +13,6 @@ import { getPageSchemas, listSchemaPages } from "@/features/structured-data/serv
 import { formatDateTime } from "@/utils/formatDateTime";
 
 export const metadata: Metadata = { title: ADMIN_SECTIONS.structuredData.label };
-
-/** Where Google's test opens the live page: the main website at WEBSITE_URL, a region website at its address in Sites. */
-const websiteUrlOf = (site: Site) => (site.kind === "main" ? env.WEBSITE_URL : site.url)?.replace(/\/+$/, "") ?? null;
 
 /**
  * One page's structured data on the website "Working on" shows: /structured-data/<page | trek | region | guide>/<slug or

@@ -21,7 +21,7 @@ describe("blogMetadata", () => {
   it("shows the typed title exactly, with its own address and dates", () => {
     const metadata = blogMetadata(blog);
     expect(metadata.title).toEqual({ absolute: "Permits for 2026" });
-    expect(metadata.alternates?.canonical).toBe("/permits");
+    expect(metadata.alternates?.canonical).toBe("/permits/");
     expect(metadata.openGraph).toMatchObject({ type: "article", publishedTime: dates.published, modifiedTime: dates.modified });
     expect(metadata.robots).toBeUndefined();
   });
@@ -31,9 +31,9 @@ describe("blogMetadata", () => {
   });
 
   it("names the page the Google card points to", () => {
-    const metadata = blogMetadata({ ...blog, canonicalPath: "/other" });
-    expect(metadata.alternates?.canonical).toBe("/other");
-    expect(metadata.openGraph?.url).toBe("/other");
+    const metadata = blogMetadata({ ...blog, canonicalPath: "/other/" });
+    expect(metadata.alternates?.canonical).toBe("/other/");
+    expect(metadata.openGraph?.url).toBe("/other/");
   });
 
   it("lists nothing until the website is live", () => {
@@ -49,15 +49,15 @@ describe("blogJsonLd", () => {
     expect(types(data)).toEqual(["BlogPosting", "BreadcrumbList", "FAQPage"]);
     expect(data["@graph"][0]).toMatchObject({ headline: "Permits", datePublished: dates.published, dateModified: dates.modified, author: { name: "Rajan", jobTitle: "Permits manager" } });
     expect(JSON.stringify(data["@graph"][1])).toContain('"position":3,"name":"Permits"');
-    expect(data["@graph"][0]).toMatchObject({ inLanguage: "en", mainEntityOfPage: expect.stringMatching(/[^e]\/permits$/) });
+    expect(data["@graph"][0]).toMatchObject({ inLanguage: "en", mainEntityOfPage: expect.stringMatching(/[^e]\/permits\/$/) });
   });
 
   it("is at the German address with a German breadcrumb for a German blog", () => {
     const data = blogJsonLd({ ...blog, language: "de", slug: "genehmigungen" });
-    expect(data["@graph"][0]).toMatchObject({ inLanguage: "de", mainEntityOfPage: expect.stringMatching(/\/de\/genehmigungen$/) });
+    expect(data["@graph"][0]).toMatchObject({ inLanguage: "de", mainEntityOfPage: expect.stringMatching(/\/de\/genehmigungen\/$/) });
     const crumbs = JSON.stringify(data["@graph"][1]);
-    expect(crumbs).toMatch(/"name":"Startseite","item":"[^"]*\/de"/);
-    expect(crumbs).toMatch(/"name":"Reiseratgeber","item":"[^"]*\/de\/blog"/);
+    expect(crumbs).toMatch(/"name":"Startseite","item":"[^"]*\/de\/"/);
+    expect(crumbs).toMatch(/"name":"Reiseratgeber","item":"[^"]*\/de\/blog\/"/);
   });
 
   it("gives the author's profile links: the main one as the address, all of them as the same person", () => {

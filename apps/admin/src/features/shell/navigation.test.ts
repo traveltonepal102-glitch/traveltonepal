@@ -56,7 +56,7 @@ describe("the menu per site", () => {
     expect(navGroupsFor("main")).toBe(NAV_GROUPS);
   });
 
-  it("gives a region site only its own sections, its own people and structured data, and Sites", () => {
+  it("gives a region site only its own sections, its own people, structured data and redirects, and Sites", () => {
     expect(labels("region")).toEqual([
       "Pages",
       "Treks",
@@ -67,6 +67,7 @@ describe("the menu per site", () => {
       "Authors",
       "Reviews",
       "Structured data",
+      "Redirects",
       "Sites",
     ]);
   });
@@ -76,6 +77,7 @@ describe("the menu per site", () => {
     expect(isInSiteMenu("/settings", "region")).toBe(true);
     expect(isInSiteMenu("/authors", "region")).toBe(true);
     expect(isInSiteMenu("/structured-data/page/about", "region")).toBe(true);
+    expect(isInSiteMenu("/redirects", "region")).toBe(true);
     expect(isInSiteMenu("/regions", "region")).toBe(false);
     expect(isInSiteMenu("/", "region")).toBe(false);
     expect(isInSiteMenu("/regions", "main")).toBe(true);

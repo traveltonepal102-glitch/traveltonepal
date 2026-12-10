@@ -4,18 +4,19 @@ import { describe, expect, it } from "vitest";
 import { toPageSeoOverrides } from "./pageSeoOverrides";
 
 const row = (page_slug: string, canonical_path: string, hide_from_google = false, page_kind: WebPageSeoOverrideRow["page_kind"] = "trek"): WebPageSeoOverrideRow => ({ page_kind, page_slug, locale: "en", canonical_path, hide_from_google });
-const LISTED = new Set(["/", "/a", "/b", "/c", "/d", "/e"]);
+// The website's own addresses end with "/"; a canonical address is typed in the admin with or without it.
+const LISTED = new Set(["/", "/a/", "/b/", "/c/", "/d/", "/e/"]);
 
 describe("toPageSeoOverrides", () => {
   it("follows an address that names a listed page, for treks and blogs", () => {
-    const { canonicals } = toPageSeoOverrides([row("a", "/b"), row("c", "/e", false, "guide")], LISTED);
-    expect(canonicals.get("/a")).toBe("/b");
-    expect(canonicals.get("/c")).toBe("/e");
+    const { canonicals } = toPageSeoOverrides([row("a", "/b"), row("c", "/e/", false, "guide")], LISTED);
+    expect(canonicals.get("/a/")).toBe("/b/");
+    expect(canonicals.get("/c/")).toBe("/e/");
   });
 
   it("only hides a hidden page, ignoring its address", () => {
     const { hidden, canonicals } = toPageSeoOverrides([row("a", "/b", true)], LISTED);
-    expect(hidden.has("/a")).toBe(true);
+    expect(hidden.has("/a/")).toBe(true);
     expect(canonicals.size).toBe(0);
   });
 

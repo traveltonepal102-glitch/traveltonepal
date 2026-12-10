@@ -1,4 +1,3 @@
-import { getWhatsAppUrl } from "@ttn/config/contact";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -8,6 +7,7 @@ import { SiteImage } from "@/components/ui/SiteImage";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { getHomeData } from "@/features/home/services/homeRepository";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
+import { whatsAppUrl } from "@/lib/contactLinks";
 import { routesOf } from "@/lib/routes";
 
 import { NOT_FOUND_WORDS } from "../notFoundWords";
@@ -39,7 +39,7 @@ export const NotFoundPage = async () => {
               {words.backToTrek}
             </Link>
             {phoneDisplay && (
-              <a href={getWhatsAppUrl(words.whatsAppMessage)} target="_blank" rel="nofollow noopener" className={`${outlineButton} min-h-13`}>
+              <a href={whatsAppUrl(words.whatsAppMessage)} target="_blank" rel="nofollow noopener" className={`${outlineButton} min-h-13`}>
                 <WhatsAppLogo />
                 {words.askOnWhatsApp}
               </a>

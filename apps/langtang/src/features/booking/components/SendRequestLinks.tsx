@@ -1,9 +1,9 @@
-import { getEmailUrl, getWhatsAppUrl } from "@ttn/config/contact";
 import type { MouseEvent } from "react";
 
 import { outlineButton, whatsAppButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
+import { emailUrl, whatsAppUrl } from "@/lib/contactLinks";
 import { useWords } from "@/lib/i18n/useWords";
 
 import { BOOKING_SEND_WORDS } from "../bookingSendWords";
@@ -30,13 +30,13 @@ export const SendRequestLinks = ({ message, subject, hasWhatsApp, hasEmail, onSe
   return (
     <div className="actions">
       {hasWhatsApp && (
-        <a href={getWhatsAppUrl(message)} target="_blank" rel="nofollow noopener" onClick={guard} className={`${whatsAppButton} min-h-13.5`}>
+        <a href={whatsAppUrl(message)} target="_blank" rel="nofollow noopener" onClick={guard} className={`${whatsAppButton} min-h-13.5`}>
           <WhatsAppLogo />
           {whatsAppLabel ?? words.sendWhatsApp}
         </a>
       )}
       {hasEmail && (
-        <a href={getEmailUrl({ subject, body: message })} rel="nofollow" onClick={guard} className={`${outlineButton} min-h-13.5`}>
+        <a href={emailUrl({ subject, body: message })} rel="nofollow" onClick={guard} className={`${outlineButton} min-h-13.5`}>
           <TrailIcon name="mail" />
           {emailLabel ?? words.sendEmail}
         </a>

@@ -14,28 +14,43 @@ export type SiteRoutesConfig<Extra extends string> = {
   extraPaths: Readonly<Record<Extra, Readonly<Record<SiteLanguage, string>>>>;
   /** The language whose words name the route folders (default "en": /de/ueber-uns is served by /de/about). */
   routeLanguage?: SiteLanguage;
+  /**
+   * Every address ends with "/" ("/about/"), with `trailingSlash: true` in the website's next.config (Trek Langtang,
+   * 2026-12-10: the WordPress website it replaces had them, so the addresses Google knows stay the same).
+   */
+  trailingSlash?: boolean;
 };
 
-export const createSiteRoutes = <Extra extends string>({ main, languages, extraPaths, routeLanguage = "en" }: SiteRoutesConfig<Extra>) => {
+/** "/about" → "/about/", keeping a query or anchor after it ("/book/?trek=…"); "/", a path ending in "/" and a file ("/sitemap.xml") stay as they are. */
+export const withTrailingSlash = (path: string) => {
+  const end = path.search(/[?#]/);
+  const pathname = end === -1 ? path : path.slice(0, end);
+  if (!pathname.startsWith("/") || pathname.endsWith("/") || /\.[^/]+$/.test(pathname)) return path;
+  return `${pathname}/${path.slice(pathname.length)}`;
+};
+
+export const createSiteRoutes = <Extra extends string>({ main, languages, extraPaths, routeLanguage = "en", trailingSlash = false }: SiteRoutesConfig<Extra>) => {
   /** The folder of a language's pages: "" for the main language (no prefix), "/de" for German. */
   const languagePrefix = (language: SiteLanguage) => (language === main ? "" : `/${language}`);
   const extraKeys = Object.keys(extraPaths) as Extra[];
+  /** An address as this website writes it: with its "/" at the end when it has them. */
+  const sitePath = (path: string) => (trailingSlash ? withTrailingSlash(path) : path);
 
   /** This website's addresses in `language`. */
   const routesOf = (language: SiteLanguage) => {
     const prefix = languagePrefix(language);
     const pages = sitePagePaths(language);
-    const fixed = Object.fromEntries((Object.keys(pages) as SitePageKey[]).map((key) => [key, `${prefix}${pages[key]}`])) as Record<SitePageKey, string>;
-    const extras = Object.fromEntries(extraKeys.map((key) => [key, `${prefix}${extraPaths[key][language]}`])) as Record<Extra, string>;
+    const fixed = Object.fromEntries((Object.keys(pages) as SitePageKey[]).map((key) => [key, sitePath(`${prefix}${pages[key]}`)])) as Record<SitePageKey, string>;
+    const extras = Object.fromEntries(extraKeys.map((key) => [key, sitePath(`${prefix}${extraPaths[key][language]}`)])) as Record<Extra, string>;
     /** "/review" redirects to the "write a review" link in Site settings: the same in every language. */
-    return { home: prefix || "/", ...fixed, ...extras, review: "/review" } as const;
+    return { home: sitePath(prefix || "/"), ...fixed, ...extras, review: sitePath("/review") } as const;
   };
 
   /** A page of the blog list: the first is the list's own address, the rest have an address of their own. */
-  const blogsPagePath = (page: number, language: SiteLanguage = main) => `${languagePrefix(language)}${blogListPagePath(language, page)}`;
+  const blogsPagePath = (page: number, language: SiteLanguage = main) => sitePath(`${languagePrefix(language)}${blogListPagePath(language, page)}`);
 
   /** A trek's or a travel guide's address in `language` (its slug in that language). */
-  const pagePath = (slug: string, language: SiteLanguage = main) => `${languagePrefix(language)}/${slug}`;
+  const pagePath = (slug: string, language: SiteLanguage = main) => sitePath(`${languagePrefix(language)}/${slug}`);
 
   /** Each other language's fixed-page addresses and the route folders that serve them: "/de/ueber-uns" → "/de/about". */
   const languageRouteAliases = (language: SiteLanguage) => {
@@ -55,7 +70,7 @@ export const createSiteRoutes = <Extra extends string>({ main, languages, extraP
     return [...fixed, ...extras, ...(listPages.address === listPages.route ? [] : [{ address: `${listPages.address}/:page`, route: `${listPages.route}/:page` }])];
   };
 
-  return { languagePrefix, routesOf, blogsPagePath, pagePath, languageRouteAliases, extraKeys, languages, main };
+  return { languagePrefix, routesOf, blogsPagePath, pagePath, sitePath, languageRouteAliases, extraKeys, languages, main, trailingSlash };
 };
 
 export type SiteRoutes = ReturnType<typeof createSiteRoutes<string>>;
@@ -70,15 +85,22 @@ export const languageNextConfig = (routes: SiteRoutes) => {
   const others = routes.languages.filter((language) => language !== routes.main);
   const notPrefixed = others.map((language) => `${language}$|${language}/`).join("|");
   const aliases = others.flatMap((language) => routes.languageRouteAliases(language));
+  // With addresses ending in "/", Next first moves "/about" to "/about/", so every rule below sees (and gives) that form.
+  const end = (path: string) => (routes.trailingSlash ? `${path}/` : path);
+  const mainFolder = routes.trailingSlash
+    ? [
+        { source: `/${routes.main}/`, destination: "/", permanent: true },
+        { source: `/${routes.main}/:path+/`, destination: "/:path+/", permanent: true },
+      ]
+    : [
+        { source: `/${routes.main}`, destination: "/", permanent: true },
+        { source: `/${routes.main}/:path*`, destination: "/:path*", permanent: true },
+      ];
   return {
-    redirects: [
-      { source: `/${routes.main}`, destination: "/", permanent: true },
-      { source: `/${routes.main}/:path*`, destination: "/:path*", permanent: true },
-      ...aliases.map(({ address, route }) => ({ source: route, destination: address, permanent: true })),
-    ],
+    redirects: [...mainFolder, ...aliases.map(({ address, route }) => ({ source: end(route), destination: end(address), permanent: true }))],
     rewrites: [
       { source: "/", destination: `/${routes.main}` },
-      ...aliases.map(({ address, route }) => ({ source: address, destination: route })),
+      ...aliases.map(({ address, route }) => ({ source: end(address), destination: end(route) })),
       { source: notPrefixed ? `/:path((?!${notPrefixed}).+)` : "/:path(.+)", destination: `/${routes.main}/:path` },
     ],
   };

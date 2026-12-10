@@ -1,10 +1,10 @@
-import { getEmailUrl, getWhatsAppUrl } from "@ttn/config/contact";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { outlineButton, primaryButton, whatsAppButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
+import { emailUrl, whatsAppUrl } from "@/lib/contactLinks";
 import { localRoutes } from "@/lib/i18n/currentLanguage";
 import { localWords } from "@/lib/i18n/localWords";
 
@@ -24,13 +24,13 @@ const NothingToBook = async ({ hasWhatsApp, hasEmail }: { hasWhatsApp: boolean; 
       <p className="max-w-[60ch] text-lead">{words.text}</p>
       <div className="actions">
         {hasWhatsApp && (
-          <a href={getWhatsAppUrl(words.whatsAppMessage)} target="_blank" rel="nofollow noopener" className={whatsAppButton}>
+          <a href={whatsAppUrl(words.whatsAppMessage)} target="_blank" rel="nofollow noopener" className={whatsAppButton}>
             <WhatsAppLogo />
             {words.askWhatsApp}
           </a>
         )}
         {hasEmail && (
-          <a href={getEmailUrl({ subject: words.emailSubject })} rel="nofollow" className={outlineButton}>
+          <a href={emailUrl({ subject: words.emailSubject })} rel="nofollow" className={outlineButton}>
             <TrailIcon name="mail" />
             {words.email}
           </a>

@@ -28,17 +28,18 @@ export const withLanguageAlternates = (entries: readonly LanguageEntry[]) => {
 
 /**
  * The page the language switch was clicked on: "from" (the menu's link adds the page's path when clicked), else the
- * Referer's path when it is this website's. Only ever looked up among the website's own addresses.
+ * Referer's path when it is this website's. Only ever looked up among the website's own addresses (`switchTarget`,
+ * which takes "/about" and "/about/" as the same page), so it is kept as the browser had it.
  */
 export const switchFromPath = (request: Request) => {
   const url = new URL(request.url);
   const from = url.searchParams.get("from");
-  if (from) return from.replace(/\/$/, "") || "/";
+  if (from) return from;
   const referer = request.headers.get("referer");
   if (!referer) return "/";
   try {
     const page = new URL(referer);
-    return page.origin === url.origin ? page.pathname.replace(/\/$/, "") || "/" : "/";
+    return page.origin === url.origin ? page.pathname : "/";
   } catch {
     return "/";
   }

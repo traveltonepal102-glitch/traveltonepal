@@ -1,10 +1,11 @@
-import { getEmailUrl, getWhatsAppUrl, officeDaysLabel, officeHoursLabel } from "@ttn/config/contact";
+import { officeDaysLabel, officeHoursLabel } from "@ttn/config/contact";
 import type { ContactContent } from "@ttn/site-data/contactContent";
 import type { ReactNode } from "react";
 
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
+import { emailUrl, whatsAppUrl } from "@/lib/contactLinks";
 import { currentLanguage } from "@/lib/i18n/currentLanguage";
 import { SITE_NAME } from "@/lib/site";
 
@@ -42,7 +43,7 @@ export const ContactWays = async ({ replyTimes }: { replyTimes: ContactContent["
             <p className="font-display text-2xl font-extrabold">{phoneDisplay}</p>
             {replyTimes.whatsApp && <p className="text-[15px]">{replyTimes.whatsApp}</p>}
             <a
-              href={getWhatsAppUrl(words.whatsAppMessage)}
+              href={whatsAppUrl(words.whatsAppMessage)}
               target="_blank"
               rel="nofollow noopener"
               className="inline-flex min-h-12 items-center gap-2.5 self-start rounded-md bg-ink px-5 font-bold text-snow no-underline hover:bg-night hover:text-snow"
@@ -54,7 +55,7 @@ export const ContactWays = async ({ replyTimes }: { replyTimes: ContactContent["
         )}
         {email && (
           <Way title={words.email} icon={<TrailIcon name="mail" size={24} />} iconClassName="bg-mist text-glacier-deep" className="border border-solid border-line bg-snow">
-            <a href={getEmailUrl({ subject: words.emailSubject(SITE_NAME) })} rel="nofollow" className="text-lg font-bold text-ink [overflow-wrap:anywhere] hover:text-rust">
+            <a href={emailUrl({ subject: words.emailSubject(SITE_NAME) })} rel="nofollow" className="text-lg font-bold text-ink [overflow-wrap:anywhere] hover:text-rust">
               {email}
             </a>
             <p className="text-[15px] text-muted">{replyTimes.email || words.emailNote}</p>

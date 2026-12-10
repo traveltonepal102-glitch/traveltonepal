@@ -1,10 +1,10 @@
-import { getWhatsAppUrl } from "@ttn/config/contact";
 
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { whatsAppButton } from "@/components/ui/buttonStyles";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
+import { whatsAppUrl } from "@/lib/contactLinks";
 import { localWords } from "@/lib/i18n/localWords";
 
 import type { HomeAdventures as HomeAdventuresSection } from "../types";
@@ -37,7 +37,7 @@ export const HomeAdventures = async ({ section }: { section: HomeAdventuresSecti
           </span>
           <h3 className="text-2xl leading-7.5">{section.askTitle}</h3>
           <p className="text-base leading-6.25">{section.askText}</p>
-          <a href={getWhatsAppUrl(words.whatsAppMessage)} target="_blank" rel="nofollow noopener" className={whatsAppButton}>
+          <a href={whatsAppUrl(words.whatsAppMessage)} target="_blank" rel="nofollow noopener" className={whatsAppButton}>
             <WhatsAppLogo />
             {words.ask}
           </a>

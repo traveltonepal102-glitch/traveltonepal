@@ -17,6 +17,8 @@ export const WEBSITE_CACHE_TAGS = {
   adventures: "adventures",
   /** Structured data: the SEO person's own JSON-LD blocks on any page. */
   structuredData: "structured-data",
+  /** Redirects: the old addresses typed in admin › Redirects (followed where no page answers). */
+  redirects: "redirects",
 } as const;
 
 export type WebsiteCacheTag = (typeof WEBSITE_CACHE_TAGS)[keyof typeof WEBSITE_CACHE_TAGS];

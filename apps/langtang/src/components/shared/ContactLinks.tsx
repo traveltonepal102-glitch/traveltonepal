@@ -1,9 +1,9 @@
-import { getEmailUrl, getWhatsAppUrl } from "@ttn/config/contact";
 import type { ReactNode } from "react";
 
 import { emailButton, viberButton, waButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
+import { emailUrl, whatsAppUrl } from "@/lib/contactLinks";
 import { viberUrl } from "@/lib/viber";
 
 /**
@@ -22,7 +22,7 @@ type WhatsAppLinkProps = ContactLinkProps & { phoneDigits: string; message?: str
 /** WhatsApp, in a new tab without "noreferrer": the /whatsapp count reads the page from the Referer. */
 export const WhatsAppLink = ({ phoneDigits, message, children, className = "", ariaLabel }: WhatsAppLinkProps) =>
   phoneDigits ? (
-    <a href={getWhatsAppUrl(message)} target="_blank" rel="nofollow noopener" aria-label={ariaLabel} className={`${waButton} ${className}`}>
+    <a href={whatsAppUrl(message)} target="_blank" rel="nofollow noopener" aria-label={ariaLabel} className={`${waButton} ${className}`}>
       <WhatsAppLogo />
       {children}
     </a>
@@ -46,7 +46,7 @@ type EmailLinkProps = ContactLinkProps & { email: string; subject?: string };
 /** The email app, in the same tab. */
 export const EmailLink = ({ email, subject, children, className = "", ariaLabel }: EmailLinkProps) =>
   email ? (
-    <a href={getEmailUrl(subject ? { subject } : undefined)} rel="nofollow" aria-label={ariaLabel} className={`${emailButton} ${className}`}>
+    <a href={emailUrl(subject ? { subject } : undefined)} rel="nofollow" aria-label={ariaLabel} className={`${emailButton} ${className}`}>
       <TrailIcon name="mail" size={18} />
       {children}
     </a>

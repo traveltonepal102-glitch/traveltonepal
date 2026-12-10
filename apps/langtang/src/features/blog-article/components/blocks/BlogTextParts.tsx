@@ -1,4 +1,3 @@
-import { getEmailUrl, getWhatsAppUrl } from "@ttn/config/contact";
 import type { RichTextDoc } from "@ttn/ui/lib/richText";
 
 import { RichText } from "@/components/shared/RichText";
@@ -6,6 +5,7 @@ import { outlineOnDarkButton, whatsAppButton } from "@/components/ui/buttonStyle
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
+import { emailUrl, whatsAppUrl } from "@/lib/contactLinks";
 import { localWords } from "@/lib/i18n/localWords";
 
 import { BLOG_BLOCK_WORDS } from "./blogBlockWords";
@@ -60,13 +60,13 @@ export const BlogCta = async ({ heading, buttonText, message }: { heading: strin
       <p className="max-w-[40ch] font-display text-[22px] leading-7.5 font-semibold text-snow">{heading}</p>
       <div className="actions max-sm:w-full">
         {phoneDisplay && (
-          <a href={getWhatsAppUrl(message)} target="_blank" rel="nofollow noopener" className={whatsAppButton}>
+          <a href={whatsAppUrl(message)} target="_blank" rel="nofollow noopener" className={whatsAppButton}>
             <WhatsAppLogo />
             {buttonText}
           </a>
         )}
         {email && (
-          <a href={getEmailUrl({ subject: heading, body: message })} rel="nofollow" className={outlineOnDarkButton}>
+          <a href={emailUrl({ subject: heading, body: message })} rel="nofollow" className={outlineOnDarkButton}>
             <TrailIcon name="mail" />
             {words.emailUs}
           </a>

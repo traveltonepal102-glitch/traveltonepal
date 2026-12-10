@@ -48,6 +48,12 @@ export const ADMIN_SECTIONS = {
     icon: "code_blocks",
     summary: "Your own schema.org JSON-LD for any page, added to what the website writes by itself.",
   },
+  redirects: {
+    label: "Redirects",
+    href: "/redirects",
+    icon: "redo",
+    summary: "Old addresses and where they lead now, so links and Google results to a moved or removed page still work.",
+  },
   photos: {
     label: "Photos and videos",
     href: "/photos",
@@ -88,7 +94,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   { title: "People", items: [ADMIN_SECTIONS.trekkingGuides, ADMIN_SECTIONS.authors, ADMIN_SECTIONS.reviews] },
-  { title: "Growth", items: [ADMIN_SECTIONS.searchPerformance, ADMIN_SECTIONS.structuredData] },
+  { title: "Growth", items: [ADMIN_SECTIONS.searchPerformance, ADMIN_SECTIONS.structuredData, ADMIN_SECTIONS.redirects] },
   { title: "All websites", items: [ADMIN_SECTIONS.sites] },
 ];
 
@@ -99,7 +105,7 @@ export const isActivePath = (pathname: string, href: string) =>
 /**
  * A region site's menu (decided 2026-11-02): only what belongs to that website, plus Sites. Site settings sit at the
  * bottom of the sidebar for every site. Regions and search performance belong to the main site; people, adventures
- * and structured data are each website's own (decided 2026-11-11).
+ * and structured data are each website's own (decided 2026-11-11), and so are redirects (2026-12-10).
  */
 export const REGION_NAV_GROUPS: NavGroup[] = [
   {
@@ -107,7 +113,7 @@ export const REGION_NAV_GROUPS: NavGroup[] = [
     items: [ADMIN_SECTIONS.pages, ADMIN_SECTIONS.treks, ADMIN_SECTIONS.travelGuides, ADMIN_SECTIONS.adventures, ADMIN_SECTIONS.photos],
   },
   { title: "People", items: [ADMIN_SECTIONS.trekkingGuides, ADMIN_SECTIONS.authors, ADMIN_SECTIONS.reviews] },
-  { title: "Growth", items: [ADMIN_SECTIONS.structuredData] },
+  { title: "Growth", items: [ADMIN_SECTIONS.structuredData, ADMIN_SECTIONS.redirects] },
   { title: "All websites", items: [ADMIN_SECTIONS.sites] },
 ];
 

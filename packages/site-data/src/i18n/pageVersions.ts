@@ -79,10 +79,12 @@ export const createPageVersions = (routes: SiteRoutes) => {
    */
   const switchTarget = (versions: PageVersions, fromPath: string, language: SiteLanguage): string => {
     // A later page of the blog list ("/blogs/page/2", "/de/blog/seite/2") is found by its number.
-    const listPage = Number(/\/(\d+)$/.exec(fromPath)?.[1]);
+    const listPage = Number(/\/(\d+)\/?$/.exec(fromPath)?.[1]);
     const refs = [...allPageRefs(versions), ...(listPage > 1 ? [{ kind: "blogs", page: listPage } as const] : [])];
     const visit = { forGoogle: false };
-    const ref = refs.find((item) => Object.values(versionPaths(versions, item, visit)).includes(fromPath));
+    // "/about" and "/about/" are the same page here (a website's addresses may end with "/").
+    const samePath = (path: string) => (path.replace(/\/$/, "") || "/") === (fromPath.replace(/\/$/, "") || "/");
+    const ref = refs.find((item) => Object.values(versionPaths(versions, item, visit)).some(samePath));
     const target = ref && versionPaths(versions, ref, visit)[language];
     if (target) return target;
     return versionPaths(versions, { kind: "home" }, visit)[language] ?? ownPath(fromPath);

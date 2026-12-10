@@ -33,8 +33,8 @@ describe("toBlogListItems", () => {
 
   it("writes the topic and the date line in the page's language, and links a guide not translated yet to its English page", () => {
     const [german, english] = toBlogListItems([row("permits-de", { locale: "de", main_slug: "permits", published_on: "2026-08-14" }), row("gear", { topic: "gear" })], "", "de");
-    expect(german).toMatchObject({ href: "/de/permits-de", language: "de", tag: "Planung", meta: "14. Aug. 2026 · 7 Min. Lesezeit" });
-    expect(english).toMatchObject({ href: "/gear", language: "en", tag: "Ausrüstung und Packliste" });
+    expect(german).toMatchObject({ href: "/de/permits-de/", language: "de", tag: "Planung", meta: "14. Aug. 2026 · 7 Min. Lesezeit" });
+    expect(english).toMatchObject({ href: "/gear/", language: "en", tag: "Ausrüstung und Packliste" });
   });
 });
 

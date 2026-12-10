@@ -1,6 +1,5 @@
 "use client";
 
-import { getEmailUrl, getWhatsAppUrl } from "@ttn/config/contact";
 import { groupOptions } from "@ttn/site-data/tripMessage";
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -9,6 +8,7 @@ import { outlineButton, primaryButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { todayInNepal } from "@/features/home/startDate";
+import { emailUrl, whatsAppUrl } from "@/lib/contactLinks";
 import { useLanguage } from "@/lib/i18n/useLanguage";
 
 import { CONTACT_FORM_WORDS } from "../contactFormWords";
@@ -53,11 +53,11 @@ export const ContactForm = ({ topics }: { topics: readonly string[] }) => {
     const message = buildContactMessage(checked.values, language);
     const { name, email } = checked.values;
     if ((event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "email") {
-      window.location.href = getEmailUrl({ subject: contactEmailSubject(checked.values, language), body: message });
+      window.location.href = emailUrl({ subject: contactEmailSubject(checked.values, language), body: message });
       setSent({ name, email, channel: "email" });
       return;
     }
-    openWhatsApp(getWhatsAppUrl(message));
+    openWhatsApp(whatsAppUrl(message));
     setSent({ name, email, channel: "whatsapp" });
   };
 
