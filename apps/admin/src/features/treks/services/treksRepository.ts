@@ -555,7 +555,7 @@ export const saveTrek = async (values: TrekFormValues, trekId: string | null, si
       short_label: price.shortLabel,
       team: price.team,
     })),
-    // No fixed departure dates any more: null leaves the dates saved before as they are (unused).
+    // Fixed departures are retired (tables dropped 2026-12-10); save_trek keeps the parameter and ignores it.
     p_departures: null,
   });
 

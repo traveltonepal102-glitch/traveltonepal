@@ -649,20 +649,6 @@ type TrekDayRow = {
 
 type TrekGroupPriceRow = { id: string; trek_id: string; position: number; price_usd: number; is_default: boolean };
 type TrekGroupPriceTranslationRow = { price_id: string; locale: "en" | "de"; label: string; short_label: string; team: string };
-/** start_date is "YYYY-MM-DD". */
-export type DepartureStatusValue = "guaranteed" | "open" | "almost_full" | "full";
-
-type TrekDepartureRow = {
-  id: string;
-  trek_id: string;
-  start_date: string;
-  status: DepartureStatusValue;
-  special_price_usd: number | null;
-  /** Never shown on the website. */
-  team_note: string;
-};
-type TrekDepartureTranslationRow = { departure_id: string; locale: "en" | "de"; note: string };
-
 type TrekDayTranslationRow = {
   day_id: string;
   locale: "en" | "de";
@@ -888,18 +874,6 @@ export type Database = {
         Insert: TrekGroupPriceTranslationRow;
         Update: Partial<TrekGroupPriceTranslationRow>;
         Relationships: [Fk<"trek_group_price_translations_price_id_fkey", "price_id", "trek_group_prices">];
-      };
-      trek_departures: {
-        Row: TrekDepartureRow;
-        Insert: Partial<TrekDepartureRow> & Pick<TrekDepartureRow, "trek_id" | "start_date">;
-        Update: Partial<TrekDepartureRow>;
-        Relationships: [Fk<"trek_departures_trek_id_fkey", "trek_id", "treks">];
-      };
-      trek_departure_translations: {
-        Row: TrekDepartureTranslationRow;
-        Insert: TrekDepartureTranslationRow;
-        Update: Partial<TrekDepartureTranslationRow>;
-        Relationships: [Fk<"trek_departure_translations_departure_id_fkey", "departure_id", "trek_departures">];
       };
       trek_guides: {
         Row: TrekGuideRow;
@@ -1218,17 +1192,10 @@ export type Database = {
           p_photos: Json;
           p_days: Json;
           p_prices: Json;
+          /** Retired (2026-12-10): ignored by the database; send null. */
           p_departures: Json;
         };
         Returns: string;
-      };
-      save_departure: {
-        Args: { p_departure_id: string | null; p_locale: string; p_departure: Json };
-        Returns: string;
-      };
-      add_departures: {
-        Args: { p_trek_id: string; p_locale: string; p_departures: Json };
-        Returns: number;
       };
       save_article: {
         Args: { p_article_id: string | null; p_locale: string; p_article: Json; p_text: Json; p_region_ids: Json; p_related_ids: Json; p_sections: Json };
@@ -1381,7 +1348,6 @@ export type Database = {
       article_topic: ArticleTopicValue;
       article_status: ArticleStatusValue;
       article_section_type: ArticleSectionTypeValue;
-      departure_status: DepartureStatusValue;
       region_difficulty: RegionDifficultyValue;
     };
     CompositeTypes: { [_ in never]: never };

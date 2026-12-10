@@ -26,8 +26,10 @@ const savedNote = (choices: ConsentChoices, isStored: boolean, words: BannerWord
 
 /**
  * The first-visit cookie banner (design: Home, "Cookies, briefly": a card at the bottom left). Not modal: the page stays usable, and nothing optional loads until the visitor allows
- * it. Hidden until the browser's stored choice is read, so it never flashes for visitors who already decided. Single
- * choices are made on the Cookie settings page.
+ * it. It is in the server HTML, so it paints with the page (drawn only after the JavaScript, it was a phone's Largest
+ * Contentful Paint at 6 s); until React reads the stored choice it carries `data-consent-pending`, which `globals.css`
+ * hides when `CONSENT_CHECK_SCRIPT` (SiteDocument) found a choice, so it never flashes for visitors who already decided.
+ * Single choices are made on the Cookie settings page.
  */
 export const CookieBanner = () => {
   const consent = useConsent();
@@ -56,9 +58,10 @@ export const CookieBanner = () => {
         {note}
       </p>
 
-      {consent === null && (
+      {!consent && (
         <section
           aria-labelledby="cookie-banner-h"
+          data-consent-pending={consent === undefined || undefined}
           className="fixed bottom-4 left-4 z-50 flex w-[min(420px,calc(100%-2rem))] flex-col gap-3 rounded-lg border border-solid border-line bg-snow p-5 shadow-float"
         >
           <div className="flex items-center gap-3">

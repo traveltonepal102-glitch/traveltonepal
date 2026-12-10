@@ -1,4 +1,5 @@
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
+import { CONSENT_CHECK_SCRIPT } from "@ttn/site-data/consentCheck";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
@@ -28,9 +29,11 @@ type SiteDocumentProps = { language: SiteLanguage; children: ReactNode };
 export const SiteDocument = async ({ language, children }: SiteDocumentProps) => {
   const settings = await getSiteSettings();
   return (
-    <html lang={language} className={`${bricolage.variable} ${dmSans.variable}`}>
-      {/* Browser extensions add attributes to <body> before React loads. */}
+    // The consent check marks <html> before React loads; browser extensions add attributes to <body>.
+    <html lang={language} className={`${bricolage.variable} ${dmSans.variable}`} suppressHydrationWarning>
       <body suppressHydrationWarning>
+        {/* First in the page, before anything paints: hides the cookie banner for visitors who already chose. */}
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_CHECK_SCRIPT }} />
         <JsonLd data={organizationJsonLd(settings)} />
         <a href="#main" className="sr-only rounded-md bg-snow px-4 py-2 font-semibold focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50">
           {SKIP_LINK[language]}
