@@ -319,6 +319,8 @@ export type Trek = TrekValues & {
   routeRegionNames: string[];
   /** Until group prices are in the editor, the "From" price stored with the trek. */
   priceFromUsd: number | null;
+  /** "Order on the website": 0, 1, 2… when pinned first in the website's lists, else null (not edited in the editor). */
+  listPosition: number | null;
   updatedAt: string;
   photos: TrekPhotos;
 };

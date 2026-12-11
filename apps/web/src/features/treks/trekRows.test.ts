@@ -11,6 +11,7 @@ const row = (slug: string, overrides: Partial<WebTrekRow> = {}): WebTrekRow => (
   id: `id-${slug}`,
   slug,
   main_slug: slug,
+  list_position: null,
   locale: "en",
   name: slug,
   summary: "A trek",
@@ -90,5 +91,18 @@ describe("toTrekSummaries", () => {
       BASE,
     );
     expect(treks.map((trek) => trek.slug)).toEqual(["a", "z", "c", "b"]);
+  });
+
+  it("puts the treks pinned in the admin's order first, in that order, before the popular ones", () => {
+    const treks = toTrekSummaries(
+      [row("popular", { name: "Annapurna" }), row("second", { name: "Everest", is_popular: false, list_position: 1 }), row("first", { name: "Mardi", list_position: 0 }), row("other", { name: "Abc", is_popular: false })],
+      BASE,
+    );
+    expect(treks.map((trek) => [trek.slug, trek.listPosition])).toEqual([
+      ["first", 0],
+      ["second", 1],
+      ["popular", undefined],
+      ["other", undefined],
+    ]);
   });
 });

@@ -31,6 +31,15 @@ describe("toBlogListItems", () => {
     expect(items[0].image).toBeUndefined();
   });
 
+  it("lists the guides pinned in the admin's order first, in that order, then the newest", () => {
+    const items = toBlogListItems(
+      [row("new", { published_on: "2026-08-14" }), row("second", { list_position: 1 }), row("old", { published_on: "2025-01-01" }), row("first", { published_on: "2024-05-01", list_position: 0 })],
+      "https://photos",
+      "en",
+    );
+    expect(items.map((item) => item.slug)).toEqual(["first", "second", "new", "old"]);
+  });
+
   it("writes the topic and the date line in the page's language, and links a guide not translated yet to its English page", () => {
     const [german, english] = toBlogListItems([row("permits-de", { locale: "de", main_slug: "permits", published_on: "2026-08-14" }), row("gear", { topic: "gear" })], "", "de");
     expect(german).toMatchObject({ href: "/de/permits-de/", language: "de", tag: "Planung", meta: "14. Aug. 2026 · 7 Min. Lesezeit" });

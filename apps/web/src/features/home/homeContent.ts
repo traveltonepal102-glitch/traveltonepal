@@ -1,3 +1,5 @@
+import { byListPosition } from "@ttn/site-data/listOrder";
+
 import type { GuideSummary } from "@/features/guides/types";
 import type { TrekSummary } from "@/features/treks/types";
 import { formatCount } from "@/lib/format";
@@ -15,15 +17,15 @@ export const homeGuides = (guides: readonly GuideSummary[]) => guides.slice(0, H
 const HOME_TREK_COUNT = 6;
 
 /**
- * "Popular Nepal treks": six treks with a page, the popular ones first, then others (in the website's order) to
- * fill the places left. A trek without a page has no card here (it would open a 404).
+ * "Popular Nepal treks": six treks with a page, the ones pinned in the admin's "Order on the website" first, then the
+ * popular ones, then others (in the website's order) to fill the places left. A trek without a page has no card here
+ * (it would open a 404).
  */
-export const homeTreks = (treks: readonly TrekSummary[]) => {
-  const withPage = treks.filter((trek) => trek.hasPage);
-  const popular = withPage.filter((trek) => trek.isPopular);
-  const others = withPage.filter((trek) => !trek.isPopular);
-  return [...popular, ...others].slice(0, HOME_TREK_COUNT);
-};
+export const homeTreks = (treks: readonly TrekSummary[]) =>
+  treks
+    .filter((trek) => trek.hasPage)
+    .toSorted((a, b) => byListPosition(a.listPosition, b.listPosition) || Number(b.isPopular) - Number(a.isPopular))
+    .slice(0, HOME_TREK_COUNT);
 
 /** The big tile and seven more fill the home grid; the "See more regions" card takes the last place. */
 const HOME_REGION_COUNT = 8;

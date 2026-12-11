@@ -1,3 +1,5 @@
+import { byListPosition } from "@ttn/site-data/listOrder";
+
 import { coverImage } from "@/lib/images";
 import { firstText } from "@/lib/rowText";
 import type { WebTravelGuideRow } from "@/lib/supabase/database.types";
@@ -8,8 +10,12 @@ import type { GuideSummary, TravelGuide } from "./types";
 /** The main site shows its own guides and the region sites' guides marked "also on the main site". */
 const isOnMainSite = (row: WebTravelGuideRow) => row.site_region_slug === null || row.also_on_main_site;
 
-/** Featured first, then the newest (ISO dates sort as text), then by address so the order never flips. */
-const byFeaturedThenNewest = (a: WebTravelGuideRow, b: WebTravelGuideRow) =>
+/**
+ * The guides pinned in the admin's "Order on the website" first, in that order, then the featured one, then the newest
+ * (ISO dates sort as text), then by address so the order never flips.
+ */
+const byListOrder = (a: WebTravelGuideRow, b: WebTravelGuideRow) =>
+  byListPosition(a.list_position, b.list_position) ||
   Number(b.is_featured) - Number(a.is_featured) || b.published_on.localeCompare(a.published_on) || a.slug.localeCompare(b.slug);
 
 /**
@@ -19,7 +25,7 @@ const byFeaturedThenNewest = (a: WebTravelGuideRow, b: WebTravelGuideRow) =>
 export const toMainSiteGuideCards = (rows: readonly WebTravelGuideRow[], photosBaseUrl: string): GuideSummary[] =>
   rows
     .filter(isOnMainSite)
-    .toSorted(byFeaturedThenNewest)
+    .toSorted(byListOrder)
     .flatMap((row): GuideSummary[] => {
       const title = firstText(row.title);
       const image = title && coverImage(row, photosBaseUrl, title, row.cover_alt);
@@ -29,13 +35,13 @@ export const toMainSiteGuideCards = (rows: readonly WebTravelGuideRow[], photosB
     });
 
 /**
- * The web_travel_guides rows as the Travel guides page's guides, in the same order as the cards (featured first,
+ * The web_travel_guides rows as the Travel guides page's guides, in the same order as the cards (pinned, featured,
  * then the newest). A guide without a title or cover photo isn't shown.
  */
 export const toTravelGuides = (rows: readonly WebTravelGuideRow[], photosBaseUrl: string): TravelGuide[] =>
   rows
     .filter(isOnMainSite)
-    .toSorted(byFeaturedThenNewest)
+    .toSorted(byListOrder)
     .flatMap((row): TravelGuide[] => {
       const title = firstText(row.title);
       const image = title && coverImage(row, photosBaseUrl, title, row.cover_alt);
@@ -54,6 +60,7 @@ export const toTravelGuides = (rows: readonly WebTravelGuideRow[], photosBaseUrl
           author: row.author_name.trim(),
           isFeatured: row.is_featured,
           startHerePosition: row.start_here_position ?? undefined,
+          listPosition: row.list_position ?? undefined,
         },
       ];
     });

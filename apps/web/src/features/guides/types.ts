@@ -30,4 +30,6 @@ export type TravelGuide = Omit<GuideSummary, "tag" | "tagIcon"> & {
   isFeatured?: boolean;
   /** 1–6 in "Start here" (a first trek's reading order), or none. */
   startHerePosition?: number;
+  /** Its place among the guides the admin pinned first ("Order on the website"), 0 first; none when not pinned. */
+  listPosition?: number;
 };

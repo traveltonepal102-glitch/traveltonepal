@@ -1,6 +1,8 @@
 import { Icon } from "@ttn/ui/icon";
 import Link from "next/link";
 
+import type { ListOrderProps } from "@/components/list-order/ListOrderButton";
+import { ListOrderButton } from "@/components/list-order/ListOrderButton";
 import { primaryButton } from "@/components/ui/buttonStyles";
 
 import { NEW_TREK_PATH } from "../../constants";
@@ -17,10 +19,15 @@ type TreksOverviewProps = {
   regions: RegionOption[];
   /** On a region website: "Copy a trek from Travel To Nepal". */
   copy: CopyTrekProps | null;
+  /** "Order on the website", once the website has a published trek to order. */
+  order: ListOrderProps | null;
 };
 
-/** The Treks screen (design: Admin-treks): heading, "Add trek" (and "Copy a trek" on a region website), filters and the list. */
-export const TreksOverview = ({ siteName, treks, regions, copy }: TreksOverviewProps) => (
+/**
+ * The Treks screen (design: Admin-treks): heading, "Order on the website", "Add trek" (and "Copy a trek" on a region
+ * website), filters and the list.
+ */
+export const TreksOverview = ({ siteName, treks, regions, copy, order }: TreksOverviewProps) => (
   <>
     <div className="flex flex-wrap items-start gap-3.5">
       <span className="inline-flex size-12 flex-none items-center justify-center rounded-lg bg-brand-tint text-brand">
@@ -36,6 +43,7 @@ export const TreksOverview = ({ siteName, treks, regions, copy }: TreksOverviewP
         </p>
       </div>
       <div className="flex flex-wrap gap-2.5">
+        {order && <ListOrderButton {...order} />}
         {copy && <CopyTrekButton {...copy} />}
         <Link href={NEW_TREK_PATH} className={primaryButton}>
           <Icon name="add" />

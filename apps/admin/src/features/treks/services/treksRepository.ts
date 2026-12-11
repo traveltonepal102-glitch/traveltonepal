@@ -186,6 +186,7 @@ const toTrek = (row: TrekQueryRow, regionNames: Map<string, string>, videoTitles
     seasons: row.seasons,
     tags: row.tags,
     isPopular: row.is_popular,
+    listPosition: row.list_position,
     summary: text.summary,
     cardBadge: text.card_badge,
     photoBadges: photoBadgesSchema.parse(text.photo_badges),

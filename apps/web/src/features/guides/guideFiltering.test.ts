@@ -45,6 +45,16 @@ describe("filterGuides", () => {
     expect(shown[0]?.publishedOn >= (shown[1]?.publishedOn ?? "")).toBe(true);
   });
 
+  it("lists the guides pinned in the admin's order first, in that order, then the newest", () => {
+    const [oldest, ...others] = TRAVEL_GUIDES.toSorted((a, b) => a.publishedOn.localeCompare(b.publishedOn));
+    const [second, ...rest] = others;
+    if (!oldest || !second) throw new Error("Test data needs two guides");
+    const guides = [...rest, { ...second, listPosition: 1 }, { ...oldest, listPosition: 0 }];
+    const shown = filterGuides(guides, { q: "", topic: null, region: null });
+    expect(shown.slice(0, 2).map((guide) => guide.slug)).toEqual([oldest.slug, second.slug]);
+    expect(shown[2]?.publishedOn >= (shown[3]?.publishedOn ?? "")).toBe(true);
+  });
+
   it("keeps one topic", () => {
     expect(filterGuides(TRAVEL_GUIDES, { q: "", topic: "gear", region: null }).every((guide) => guide.topic === "gear")).toBe(true);
   });

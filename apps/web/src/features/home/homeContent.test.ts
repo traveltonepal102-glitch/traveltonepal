@@ -48,6 +48,11 @@ describe("homeTreks", () => {
     ]);
   });
 
+  it("puts the treks pinned in the admin's order first, then the popular ones", () => {
+    const treks = [trek("langtang-valley", { isPopular: true }), trek("poon-hill", { isPopular: false, listPosition: 1 }), trek("mardi-himal", { isPopular: false, listPosition: 0 })];
+    expect(homeTreks(treks).map((item) => item.slug)).toEqual(["mardi-himal", "poon-hill", "langtang-valley"]);
+  });
+
   it("shows fewer than six when fewer treks have a page", () => {
     expect(homeTreks([trek("langtang-valley", { isPopular: false }), trek("poon-hill", { hasPage: false })]).map((item) => item.slug)).toEqual([
       "langtang-valley",

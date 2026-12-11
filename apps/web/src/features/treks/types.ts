@@ -35,6 +35,8 @@ export type TrekSummary = {
   /** Short highlight on the card photo, e.g. "Best value". */
   badge?: string;
   isPopular: boolean;
+  /** Its place among the treks the admin pinned first ("Order on the website"), 0 first; none when not pinned. */
+  listPosition?: number;
   /** It has its own page (a day-by-day plan); cards for the others offer a WhatsApp inquiry. */
   hasPage: boolean;
   /** When it was first published and last saved, for its page and the sitemap; demo treks have none. */

@@ -150,6 +150,8 @@ export type WebTrekRow = CoverColumns & {
   route_regions: { slug: string; name: string }[];
   /** Its address in the website's main language (= slug on a main-language row): references between pages use it. */
   main_slug: string;
+  /** "Order on the website": 0, 1, 2… for the treks the admin pinned first in the lists, null for the others (sort with byListPosition). */
+  list_position: number | null;
 };
 
 /**
@@ -311,6 +313,8 @@ export type WebTravelGuideRow = CoverColumns & {
   read_minutes: number;
   /** Its address in the website's main language (= slug on a main-language row): references between pages use it. */
   main_slug: string;
+  /** "Order on the website": 0, 1, 2… for the guides the admin pinned first in the lists, null for the others (sort with byListPosition). */
+  list_position: number | null;
 };
 
 /**

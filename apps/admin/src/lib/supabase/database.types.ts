@@ -85,6 +85,8 @@ type TrekRow = {
   seasons: TrekSeasonValue[];
   tags: TrekTagValue[];
   is_popular: boolean;
+  /** "Order on the website": 0, 1, 2… for the treks pinned first in the website's lists, null for the others (save_trek_list_order). */
+  list_position: number | null;
   price_from_usd: number | null;
   cover_photo_id: string | null;
   /** The photo beside the introduction on websites that show one there (Nar Phu, Everest); null = the page's default. */
@@ -527,6 +529,8 @@ type ArticleRow = {
   updated_on: string | null;
   is_featured: boolean;
   start_here_position: number | null;
+  /** "Order on the website": 0, 1, 2… for the guides pinned first in the website's lists, null for the others (save_guide_list_order). */
+  list_position: number | null;
   author_id: string | null;
   checker_guide_id: string | null;
   main_trek_id: string | null;
@@ -1231,6 +1235,14 @@ export type Database = {
       };
       save_home_review_videos: {
         Args: { p_site_id: string; p_ids: string[] };
+        Returns: undefined;
+      };
+      save_trek_list_order: {
+        Args: { p_site_id: string; p_trek_ids: string[] };
+        Returns: undefined;
+      };
+      save_guide_list_order: {
+        Args: { p_site_id: string; p_article_ids: string[] };
         Returns: undefined;
       };
       save_adventure_section: {

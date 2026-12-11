@@ -127,7 +127,7 @@ const doNothing = () => {};
 
 /**
  * Pre-rendered version (no URL yet): page 1 of every guide. It is the Suspense fallback, so the
- * page's static HTML has the newest guides and real pager links for search engines and first paint.
+ * page's static HTML has the first guides in list order and real pager links for search engines and first paint.
  */
 export const GuideListStatic = (data: GuideListData) => (
   <GuideListView

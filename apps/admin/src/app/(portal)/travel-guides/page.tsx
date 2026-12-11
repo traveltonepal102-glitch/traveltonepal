@@ -6,7 +6,9 @@ import { ADMIN_SECTIONS } from "@/features/shell/navigation";
 import { getCurrentSite } from "@/features/sites/lib/currentSite";
 import { translationStatuses } from "@/features/sites/lib/translationStatus";
 import { listArticleTranslations } from "@/features/sites/services/translationsRepository";
+import { saveGuideListOrder } from "@/features/travel-guides/actions/saveGuideListOrder";
 import { ArticlesOverview } from "@/features/travel-guides/components/list/ArticlesOverview";
+import { GUIDE_USUAL_ORDER, toGuideOrderItems } from "@/features/travel-guides/lib/guideListOrder";
 import { listArticles, listAuthorOptions } from "@/features/travel-guides/services/articleOptions";
 import { todayInNepal } from "@/utils/formatDateTime";
 
@@ -22,7 +24,17 @@ const TravelGuidesPage = async () => {
   const translations = site.extraLanguages.length > 0 ? await listArticleTranslations(articles.map((article) => article.id)) : null;
   const items = articles.map((article) => ({ ...article, languages: translations ? translationStatuses(site, translations.get(article.id) ?? []) : undefined }));
 
-  return <ArticlesOverview siteName={site.name} articles={items} authors={authors} today={todayInNepal()} />;
+  const orderItems = toGuideOrderItems(articles);
+  const order = orderItems.length > 0 && {
+    kicker: "Travel guides",
+    noun: "travel guide",
+    usualOrder: GUIDE_USUAL_ORDER,
+    note: "The featured guide keeps its large place where a page has one.",
+    items: orderItems,
+    action: saveGuideListOrder.bind(null, site.id),
+  };
+
+  return <ArticlesOverview siteName={site.name} articles={items} authors={authors} today={todayInNepal()} order={order || null} />;
 };
 
 export default TravelGuidesPage;

@@ -1,3 +1,5 @@
+import { byListPosition } from "@ttn/site-data/listOrder";
+
 import type { GuideTopicId } from "./topics";
 import type { TravelGuide } from "./types";
 
@@ -11,6 +13,10 @@ const LATEST_COUNT = 2;
 
 export const sortNewestFirst = (guides: readonly TravelGuide[]) =>
   [...guides].sort((a, b) => b.publishedOn.localeCompare(a.publishedOn));
+
+/** The "All guides" order: the guides pinned in the admin's "Order on the website" first, in that order, then the newest. */
+export const sortInListOrder = (guides: readonly TravelGuide[]) =>
+  guides.toSorted((a, b) => byListPosition(a.listPosition, b.listPosition) || b.publishedOn.localeCompare(a.publishedOn));
 
 /** The featured guide (the flagged one, else the newest) and the newest others. Null when there are no guides. */
 export const pickGuideHighlights = (guides: readonly TravelGuide[]): GuideHighlights | null => {

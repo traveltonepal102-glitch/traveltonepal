@@ -1,6 +1,6 @@
 import { ROUTES } from "@/lib/routes";
 
-import { sortNewestFirst } from "./guideLists";
+import { sortInListOrder } from "./guideLists";
 import { GUIDE_TOPICS, getGuideTopic } from "./topics";
 import type { GuideTopicId } from "./topics";
 import type { TravelGuide } from "./types";
@@ -66,13 +66,13 @@ const searchableText = (guide: TravelGuide) =>
     .join(" ")
     .toLowerCase();
 
-/** Guides in the topic and region whose text has every word of the search, newest first. */
+/** Guides in the topic and region whose text has every word of the search: the pinned ones first, then the newest. */
 export const filterGuides = (
   guides: readonly TravelGuide[],
   { q, topic, region }: Omit<GuideFilters, "page">,
 ) => {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  return sortNewestFirst(
+  return sortInListOrder(
     guides.filter(
       (guide) =>
         (!topic || guide.topic === topic) &&

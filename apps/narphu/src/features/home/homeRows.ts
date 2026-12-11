@@ -1,5 +1,6 @@
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { coverImage } from "@ttn/site-data/images";
+import { byGuideListOrder, byListPosition } from "@ttn/site-data/listOrder";
 import type { WebReviewRow, WebSitePageRow, WebTravelGuideRow } from "@ttn/site-data/database.types";
 import { reviewAge } from "@ttn/site-data/reviewAge";
 import { reviewBusinessOf } from "@ttn/site-data/reviewSettings";
@@ -69,13 +70,13 @@ const toGuide = (row: WebTravelGuideRow, photosBaseUrl: string, language: SiteLa
   regionSlugs: row.region_slugs,
 });
 
-/** Every guide, the featured one first, then the newest. */
+/** Every guide: the ones pinned in the admin's "Order on the website" first, in that order, then the featured one, then the newest. */
 export const toAllGuides = (rows: readonly WebTravelGuideRow[], photosBaseUrl: string, language: SiteLanguage): HomeGuide[] =>
-  rows.toSorted((a, b) => Number(b.is_featured) - Number(a.is_featured) || b.published_on.localeCompare(a.published_on)).map((row) => toGuide(row, photosBaseUrl, language));
+  rows.toSorted((a, b) => byListPosition(a.list_position, b.list_position) || Number(b.is_featured) - Number(a.is_featured) || b.published_on.localeCompare(a.published_on)).map((row) => toGuide(row, photosBaseUrl, language));
 
-/** The newest guides, whichever is featured: the menu's ten, or every one for the Blogs page. */
+/** The guides pinned in the admin's "Order on the website", then the newest, whichever is featured: the menu's ten, or every one for the Blogs page. */
 export const toLatestGuides = (rows: readonly WebTravelGuideRow[], photosBaseUrl: string, language: SiteLanguage, count = 10): HomeGuide[] =>
-  rows.toSorted((a, b) => b.published_on.localeCompare(a.published_on)).slice(0, count).map((row) => toGuide(row, photosBaseUrl, language));
+  rows.toSorted(byGuideListOrder).slice(0, count).map((row) => toGuide(row, photosBaseUrl, language));
 
 /** How many guides "Read before you go" shows: one large and four beside and under it. */
 const SHOWN_GUIDES = 5;

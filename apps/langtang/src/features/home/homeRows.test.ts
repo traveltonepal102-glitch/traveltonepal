@@ -1,7 +1,7 @@
 import type { WebReviewRow, WebSitePageRow, WebTravelGuideRow } from "@ttn/site-data/database.types";
 import { describe, expect, it } from "vitest";
 
-import { toAllGuides, toHomeReviews, toHomeTop, toTrekPageGuides } from "./homeRows";
+import { toAllGuides, toHomeReviews, toHomeTop, toLatestGuides, toTrekPageGuides } from "./homeRows";
 
 const pageRow = (content: unknown) =>
   ({ eyebrow: " Season ", heading: "Manaslu Circuit", intro: "Intro", content, cover_id: "p1", cover_variant_widths: [400], cover_file_name: "manaslu", cover_placeholder: "", cover_place: "" }) as unknown as WebSitePageRow;
@@ -54,6 +54,13 @@ describe("guides", () => {
     const shown = toAllGuides([guide("old", "2026-01-01"), guide("new", "2026-09-01"), guide("featured", "2025-01-01", true)], "https://photos", "en");
     expect(shown.map((item) => item.slug)).toEqual(["featured", "new", "old"]);
     expect(shown[1].meta).toBe("Sep 1, 2026 · 4 min read");
+  });
+
+  it("puts the guides pinned in the admin's order first, in that order, before the featured one", () => {
+    const pinned = (slug: string, published_on: string, list_position: number) => ({ ...guide(slug, published_on), list_position }) as WebTravelGuideRow;
+    const rows = [guide("featured", "2026-10-01", true), pinned("second", "2024-01-01", 1), guide("new", "2026-11-01"), pinned("first", "2025-01-01", 0)];
+    expect(toAllGuides(rows, "https://photos", "en").map((item) => item.slug)).toEqual(["first", "second", "featured", "new"]);
+    expect(toLatestGuides(rows, "https://photos", "en").map((item) => item.slug)).toEqual(["first", "second", "new", "featured"]);
   });
 
   it("writes a guide's topic, date and reading time in German on a German page", () => {

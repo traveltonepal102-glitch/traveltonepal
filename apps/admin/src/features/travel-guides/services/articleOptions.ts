@@ -106,7 +106,7 @@ export const listArticles = async (siteId: string): Promise<ArticleListItem[]> =
     supabase
       .from("articles")
       .select(
-        `id, topic, status, author_id, published_on, is_featured, start_here_position, updated_at,
+        `id, topic, status, author_id, published_on, is_featured, start_here_position, list_position, updated_at,
         cover:photos!articles_cover_photo_id_fkey(${PHOTO_COLUMNS}), article_translations!inner(title)`,
       )
       .eq("site_id", siteId)
@@ -125,6 +125,7 @@ export const listArticles = async (siteId: string): Promise<ArticleListItem[]> =
     publishedOn: row.published_on,
     isFeatured: row.is_featured,
     startHerePosition: row.start_here_position,
+    listPosition: row.list_position,
     updatedAt: row.updated_at,
     cover: row.cover ? toPhoto(row.cover) : null,
     feedback: feedback.get(row.id) ?? null,

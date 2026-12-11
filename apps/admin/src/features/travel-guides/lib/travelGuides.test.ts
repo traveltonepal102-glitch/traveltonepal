@@ -19,6 +19,7 @@ const item = (id: string, overrides: Partial<ArticleListItem> = {}): ArticleList
   publishedOn: null,
   isFeatured: false,
   startHerePosition: null,
+  listPosition: null,
   updatedAt: "2026-10-24T00:00:00Z",
   cover: null,
   feedback: null,

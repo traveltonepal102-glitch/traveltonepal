@@ -17,6 +17,8 @@ export type ArticleListItem = {
   publishedOn: string | null;
   isFeatured: boolean;
   startHerePosition: number | null;
+  /** "Order on the website": 0, 1, 2… when pinned first in the website's lists, else null. */
+  listPosition: number | null;
   updatedAt: string;
   cover: Photo | null;
   /** "Was this guide helpful?" on the website; null without votes. */

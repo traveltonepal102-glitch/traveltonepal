@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { PageLoadingScreen } from "./PageLoadingScreen";
 import { startsPageChange } from "./pageChange";
 
 /** The bar goes away after this even if no new page came (a link that led back here): it never stays for good. */
@@ -18,10 +19,10 @@ const toLinkClick = (event: MouseEvent, link: HTMLAnchorElement) => ({
 });
 
 /**
- * A thin bar along the top of the window from the click on a link until the next page is on screen. The pages have no
- * `loading.tsx` skeleton (it hid the page from crawlers, see CLAUDE.md), so without it a slow page looked as if the click
- * did nothing. Only an empty `<div>` is in the HTML; the bar shows after 150 ms (globals.css), so a prefetched page,
- * which comes at once, never flashes it.
+ * From the click on a link until the next page is on screen: a thin bar along the top of the window after 150 ms, and
+ * the loading screen over the old page after 350 ms (globals.css), so a prefetched page, which comes at once, flashes
+ * neither. The pages have no `loading.tsx` skeleton (it hid the page from crawlers, see CLAUDE.md), so without them a
+ * slow page looked as if the click did nothing. Only an empty `<div>` is in the HTML.
  */
 export const NavigationProgress = () => {
   const pathname = usePathname();
@@ -56,5 +57,10 @@ export const NavigationProgress = () => {
     return () => window.clearTimeout(timer);
   }, [isLoading]);
 
-  return <div aria-hidden className="nav-progress" data-loading={isLoading || undefined} />;
+  return (
+    <>
+      <div aria-hidden className="nav-progress" data-loading={isLoading || undefined} />
+      {isLoading && <PageLoadingScreen />}
+    </>
+  );
 };

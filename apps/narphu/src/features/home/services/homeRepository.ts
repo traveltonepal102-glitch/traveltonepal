@@ -1,4 +1,5 @@
 import "server-only";
+import { byTrekListOrder } from "@ttn/site-data/listOrder";
 import { latestOf, toPageDates } from "@ttn/site-data/pageDates";
 import { photoShareUrl } from "@ttn/ui/lib/photos";
 import { cacheLife, cacheTag } from "next/cache";
@@ -60,7 +61,8 @@ export const getHomeData = async (): Promise<HomeData> => {
     top,
     trek: summary && homeRows?.page ? toHomeTrek({ summary, page: homeRows.page, photos: homeRows.photos, guides: homeRows.guides }, photosPublicBaseUrl, trekFilesPublicBaseUrl, language) : null,
     trekCard: summary ? toTrekCard(summary, photosPublicBaseUrl, homeSlug, language) : null,
-    otherTreks: trekRows.filter((row) => row.main_slug !== homeSlug).map((row) => toTrekCard(row, photosPublicBaseUrl, homeSlug, language)),
+    // The admin's "Order on the website": the pinned treks first, then popular, then A–Z.
+    otherTreks: trekRows.filter((row) => row.main_slug !== homeSlug).toSorted(byTrekListOrder).map((row) => toTrekCard(row, photosPublicBaseUrl, homeSlug, language)),
     reviews: toHomeReviews(check(reviews, "the reviews"), photosPublicBaseUrl, new Date(), language),
     // Home is the main trek's page: it shows the posts that trek picked, as on the other treks' pages.
     guides: toTrekPageGuides(allGuides, homeRows?.page?.guide_slugs ?? []),

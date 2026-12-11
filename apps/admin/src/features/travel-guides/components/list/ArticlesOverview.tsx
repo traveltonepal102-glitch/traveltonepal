@@ -5,6 +5,8 @@ import { cn } from "@ttn/ui/lib/utils";
 import Link from "next/link";
 import { useState } from "react";
 
+import type { ListOrderProps } from "@/components/list-order/ListOrderButton";
+import { ListOrderButton } from "@/components/list-order/ListOrderButton";
 import { primaryButton } from "@/components/ui/buttonStyles";
 import { inputClass } from "@/components/ui/formStyles";
 
@@ -21,14 +23,16 @@ type ArticlesOverviewProps = {
   authors: ArticleOptions["authors"];
   /** "YYYY-MM-DD" in Nepal. */
   today: string;
+  /** "Order on the website", once the website has a published guide to order. */
+  order: ListOrderProps | null;
 };
 
 const selectClass = cn(inputClass, "w-auto min-w-40 cursor-pointer pr-8");
 const topicOf = (value: string) => ARTICLE_TOPICS.find((topic) => topic.value === value)?.value ?? "";
 const statusOf = (value: string) => ARTICLE_STATUSES.find((status) => status.value === value)?.value ?? "";
 
-/** The Travel guides screen: heading, "Add travel guide", filters and the list (most recently edited first). */
-export const ArticlesOverview = ({ siteName, articles, authors, today }: ArticlesOverviewProps) => {
+/** The Travel guides screen: heading, "Order on the website", "Add travel guide", filters and the list (most recently edited first). */
+export const ArticlesOverview = ({ siteName, articles, authors, today, order }: ArticlesOverviewProps) => {
   const [filters, setFilters] = useState(NO_ARTICLE_FILTERS);
   const shown = filterArticles(articles, filters);
   const authorName = (id: string | null) => authors.find((author) => author.id === id)?.name ?? "";
@@ -46,10 +50,13 @@ export const ArticlesOverview = ({ siteName, articles, authors, today }: Article
           </h1>
           <p className="m-0 mt-1 max-w-195 text-muted-foreground">Practical guides for planning a trek: seasons, permits, health and gear. These are {siteName}’s; each website has its own.</p>
         </div>
-        <Link href={NEW_ARTICLE_PATH} className={primaryButton}>
-          <Icon name="add" />
-          Add travel guide
-        </Link>
+        <div className="flex flex-wrap gap-2.5">
+          {order && <ListOrderButton {...order} />}
+          <Link href={NEW_ARTICLE_PATH} className={primaryButton}>
+            <Icon name="add" />
+            Add travel guide
+          </Link>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5 max-tablet:flex-col max-tablet:items-stretch">

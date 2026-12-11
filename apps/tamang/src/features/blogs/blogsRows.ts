@@ -1,6 +1,7 @@
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import type { WebTravelGuideRow } from "@ttn/site-data/database.types";
 import { coverImage } from "@ttn/site-data/images";
+import { byGuideListOrder } from "@ttn/site-data/listOrder";
 import { firstText } from "@ttn/site-data/rowText";
 
 import { formatDay } from "@/lib/format";
@@ -31,10 +32,13 @@ const toBlogListItem = (row: WebTravelGuideRow, photosBaseUrl: string, language:
   startHerePosition: row.start_here_position,
 });
 
-/** Every guide, newest first (the same day: A–Z, so the order never changes between builds), for a page in `language`. */
+/**
+ * Every guide, for a page in `language`: the ones pinned in the admin's "Order on the website" first, in that order,
+ * then the newest (the same day: A–Z, so the order never changes between builds).
+ */
 export const toBlogListItems = (rows: readonly WebTravelGuideRow[], photosBaseUrl: string, language: SiteLanguage): BlogListItem[] =>
   rows
-    .toSorted((a, b) => b.published_on.localeCompare(a.published_on) || a.title.localeCompare(b.title))
+    .toSorted(byGuideListOrder)
     .map((row) => toBlogListItem(row, photosBaseUrl, language));
 
 /**

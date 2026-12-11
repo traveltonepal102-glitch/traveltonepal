@@ -10,6 +10,7 @@ const row = (slug: string, overrides: Partial<WebTravelGuideRow> = {}): WebTrave
   id: `id-${slug}`,
   slug,
   main_slug: slug,
+  list_position: null,
   locale: "en",
   title: slug,
   card_text: "Card text",
@@ -60,6 +61,16 @@ describe("toMainSiteGuideCards", () => {
   it("puts the featured guide first, then the newest", () => {
     const rows = [row("old", { published_on: "2026-01-01" }), row("new", { published_on: "2026-09-01" }), row("featured", { published_on: "2025-05-01", is_featured: true })];
     expect(slugsOf(rows)).toEqual(["featured", "new", "old"]);
+  });
+
+  it("puts the guides pinned in the admin's order first, in that order, before the featured one", () => {
+    const rows = [
+      row("featured", { is_featured: true }),
+      row("second", { published_on: "2024-01-01", list_position: 1 }),
+      row("new", { published_on: "2026-11-01" }),
+      row("first", { published_on: "2025-01-01", list_position: 0 }),
+    ];
+    expect(slugsOf(rows)).toEqual(["first", "second", "featured", "new"]);
   });
 
   it("keeps the same order for guides published on the same day", () => {
