@@ -42,33 +42,51 @@ describe("blogMetadata", () => {
 });
 
 describe("blogJsonLd", () => {
-  const types = (data: ReturnType<typeof blogJsonLd>) => data["@graph"].map((node) => node["@type"]);
+  type Node = Record<string, unknown> & { "@type": string };
+  const graphOf = (data: ReturnType<typeof blogJsonLd>) => data["@graph"] as Node[];
+  const types = (data: ReturnType<typeof blogJsonLd>) => graphOf(data).map((node) => node["@type"]);
+  const node = (data: ReturnType<typeof blogJsonLd>, type: string) => graphOf(data).find((item) => item["@type"] === type);
 
-  it("is a BlogPosting with its dates, author and breadcrumb ending at the blog", () => {
+  it("is a page about a BlogPosting with its dates, author and breadcrumb ending at the blog", () => {
     const data = blogJsonLd(blog);
-    expect(types(data)).toEqual(["BlogPosting", "BreadcrumbList", "FAQPage"]);
-    expect(data["@graph"][0]).toMatchObject({ headline: "Permits", datePublished: dates.published, dateModified: dates.modified, author: { name: "Rajan", jobTitle: "Permits manager" } });
-    expect(JSON.stringify(data["@graph"][1])).toContain('"position":3,"name":"Permits"');
-    expect(data["@graph"][0]).toMatchObject({ inLanguage: "en", mainEntityOfPage: expect.stringMatching(/[^e]\/permits\/$/) });
+    expect(types(data)).toEqual(["WebPage", "BlogPosting", "BreadcrumbList", "FAQPage"]);
+    expect(node(data, "BlogPosting")).toMatchObject({ headline: "Permits", datePublished: dates.published, dateModified: dates.modified, author: { name: "Rajan", jobTitle: "Permits manager" } });
+    expect(JSON.stringify(node(data, "BreadcrumbList"))).toContain('"position":3,"name":"Permits"');
+    expect(node(data, "BlogPosting")).toMatchObject({ inLanguage: "en" });
+  });
+
+  it("links its nodes by their ids at the page's address", () => {
+    const data = blogJsonLd(blog);
+    const page = expect.stringMatching(/[^e]\/permits\/#webpage$/);
+    expect(node(data, "WebPage")).toMatchObject({
+      "@id": page,
+      inLanguage: "en",
+      isPartOf: { "@id": expect.stringMatching(/\/#website$/) },
+      breadcrumb: { "@id": expect.stringMatching(/\/permits\/#breadcrumb$/) },
+      mainEntity: { "@id": expect.stringMatching(/\/permits\/#article$/) },
+    });
+    expect(node(data, "BlogPosting")).toMatchObject({ "@id": expect.stringMatching(/\/permits\/#article$/), isPartOf: { "@id": page }, mainEntityOfPage: { "@id": page } });
+    expect(node(data, "BreadcrumbList")).toMatchObject({ "@id": expect.stringMatching(/\/permits\/#breadcrumb$/) });
   });
 
   it("is at the German address with a German breadcrumb for a German blog", () => {
     const data = blogJsonLd({ ...blog, language: "de", slug: "genehmigungen" });
-    expect(data["@graph"][0]).toMatchObject({ inLanguage: "de", mainEntityOfPage: expect.stringMatching(/\/de\/genehmigungen\/$/) });
-    const crumbs = JSON.stringify(data["@graph"][1]);
+    expect(node(data, "BlogPosting")).toMatchObject({ inLanguage: "de", "@id": expect.stringMatching(/\/de\/genehmigungen\/#article$/) });
+    expect(node(data, "WebPage")).toMatchObject({ inLanguage: "de", url: expect.stringMatching(/\/de\/genehmigungen\/$/) });
+    const crumbs = JSON.stringify(node(data, "BreadcrumbList"));
     expect(crumbs).toMatch(/"name":"Startseite","item":"[^"]*\/de\/"/);
     expect(crumbs).toMatch(/"name":"Reiseratgeber","item":"[^"]*\/de\/blog\/"/);
   });
 
   it("gives the author's profile links: the main one as the address, all of them as the same person", () => {
     const links = ["https://www.linkedin.com/in/rajan", "https://www.facebook.com/rajan"];
-    const withLinks = blogJsonLd({ ...blog, author: { ...blog.author, profileLinks: links } })["@graph"][0];
+    const withLinks = node(blogJsonLd({ ...blog, author: { ...blog.author, profileLinks: links } }), "BlogPosting");
     expect(withLinks).toMatchObject({ author: { "@type": "Person", name: "Rajan", url: links[0], sameAs: links } });
-    expect(JSON.stringify(blogJsonLd(blog)["@graph"][0])).not.toContain("sameAs");
+    expect(JSON.stringify(node(blogJsonLd(blog), "BlogPosting"))).not.toContain("sameAs");
   });
 
   it("answers each question in plain text, and leaves the questions out without any", () => {
     expect(JSON.stringify(blogJsonLd(blog))).toContain('"text":"An answer"');
-    expect(types(blogJsonLd({ ...blog, faqs: [] }))).toEqual(["BlogPosting", "BreadcrumbList"]);
+    expect(types(blogJsonLd({ ...blog, faqs: [] }))).toEqual(["WebPage", "BlogPosting", "BreadcrumbList"]);
   });
 });

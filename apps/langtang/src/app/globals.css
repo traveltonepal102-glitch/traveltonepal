@@ -114,3 +114,60 @@ html:has([data-section-tabs]) {
 dialog:modal {
   overscroll-behavior: contain;
 }
+
+/* NavigationProgress: a thin bar along the top of the window while the next page loads. It appears 150 ms after the
+   click (a prefetched page comes sooner and never shows it), creeps towards the end, then fills and fades once the page
+   is there (the transition starts from where the animation was). With reduced motion it just shows, full width. */
+.nav-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 3px;
+  background: var(--color-rust);
+  transform: scaleX(1);
+  transform-origin: left;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 200ms ease-out,
+    opacity 300ms ease 150ms;
+}
+
+.nav-progress[data-loading] {
+  opacity: 1;
+  transition: none;
+  animation: nav-progress 20s cubic-bezier(0.08, 0.7, 0.2, 1) 150ms both;
+}
+
+@keyframes nav-progress {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  to {
+    transform: scaleX(0.92);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress {
+    transition: none;
+  }
+
+  .nav-progress[data-loading] {
+    animation: nav-progress-still 0s 150ms both;
+  }
+}
+
+@keyframes nav-progress-still {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

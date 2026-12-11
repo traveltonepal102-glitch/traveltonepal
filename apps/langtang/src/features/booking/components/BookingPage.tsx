@@ -2,13 +2,15 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { outlineButton, primaryButton, whatsAppButton } from "@/components/ui/buttonStyles";
+import { JsonLd } from "@/components/shared/JsonLd";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { emailUrl, whatsAppUrl } from "@/lib/contactLinks";
-import { localRoutes } from "@/lib/i18n/currentLanguage";
+import { currentLanguage, localRoutes } from "@/lib/i18n/currentLanguage";
 import { localWords } from "@/lib/i18n/localWords";
 
 import { BOOKING_PAGE_WORDS } from "../bookingPageWords";
+import { bookingJsonLd } from "../bookingJsonLd";
 import { getBookingPage } from "../services/bookingRepository";
 import { BookingFlow } from "./BookingFlow";
 import { BookingFlowSkeleton } from "./BookingFlowSkeleton";
@@ -50,10 +52,11 @@ const NothingToBook = async ({ hasWhatsApp, hasEmail }: { hasWhatsApp: boolean; 
  * browser, so the page itself is prebuilt and shows the steps' outline until then.
  */
 export const BookingPage = async () => {
-  const { treks, hasWhatsApp, hasEmail, founderName } = await getBookingPage();
+  const [{ treks, hasWhatsApp, hasEmail, founderName }, language] = await Promise.all([getBookingPage(), currentLanguage()]);
   const canSend = hasWhatsApp || hasEmail;
   return (
     <main id="main" className="wrap max-w-[1180px]! pt-7 pb-18">
+      <JsonLd data={bookingJsonLd(language)} />
       {treks.length > 0 && canSend ? (
         <Suspense fallback={<BookingFlowSkeleton />}>
           <BookingFlow treks={treks} hasWhatsApp={hasWhatsApp} hasEmail={hasEmail} founderName={founderName} />

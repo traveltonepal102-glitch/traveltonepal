@@ -24,7 +24,7 @@ type FooterColumn = { title: string; links: { label: string; href: string; langu
  * blank) in five columns; the legal line and links at the bottom. In the page's language.
  */
 export const SiteFooter = async () => {
-  const [{ officeAddress, officeHours, social, legalName, year }, { language, trekCard, otherTreks, latestGuides }] = await Promise.all([getSiteSettings(), getHomeData()]);
+  const [{ officeAddress, officeHours, social, year }, { language, trekCard, otherTreks, latestGuides }] = await Promise.all([getSiteSettings(), getHomeData()]);
   const routes = routesOf(language);
   const nav = NAV_WORDS[language];
   const words = FOOTER_WORDS[language];
@@ -83,7 +83,7 @@ export const SiteFooter = async () => {
       </div>
       <div className="wrap flex flex-wrap justify-between gap-3 pb-6.5 text-[13px]">
         <p>
-          © {year} {legalName || SITE_NAME} · {words.sister}
+          © {year} {SITE_NAME}
         </p>
         <nav aria-label={words.legal} className="flex flex-wrap gap-x-4 gap-y-1">
           {legalPagesIn(language).map((page) => (

@@ -6,8 +6,8 @@ import { formatUsd } from "@/lib/format";
 import { BOOKING_WORDS } from "./bookingWords";
 import type { BookingCost, BookingTrek } from "./types";
 
-/** The share paid to hold a date (the booking terms: 20% deposit, the rest on arrival in Kathmandu). */
-export const DEPOSIT_SHARE = 0.2;
+/** The share paid to hold a date (the booking terms in Pages › Terms: a 10% deposit, the rest on arrival in Kathmandu). */
+export const DEPOSIT_SHARE = 0.1;
 
 /** One porter carries for two trekkers (treklangtang.com's packages: 20–24 kg for two). */
 export const PEOPLE_PER_PORTER = 2;

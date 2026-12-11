@@ -13,9 +13,15 @@ type SiteImageProps = {
   isPriority?: boolean;
 };
 
-/** A library photo filling its box, at the prepared size that fits (a client component: the size picker is a function). */
+/**
+ * A library photo filling its box, at the prepared size that fits (a client component: the size picker is a function).
+ * Only the page's main photo shows its blurred preview while loading: next/image writes each preview as about 1 KB of
+ * inline style, which on a long page (56 photos on Home) was 55 KB of HTML; the others show the mist ground instead.
+ */
 export const SiteImage = ({ image, sizes, className, isPriority }: SiteImageProps) => {
   const { variantWidths, fileName } = image;
+  const placeholder = isPriority ? image.placeholder : undefined;
+  const ground = !isPriority && variantWidths?.length ? "bg-mist" : undefined;
   return (
     <Image
       src={image.src}
@@ -25,9 +31,9 @@ export const SiteImage = ({ image, sizes, className, isPriority }: SiteImageProp
       preload={isPriority}
       fetchPriority={isPriority ? "high" : undefined}
       loader={variantWidths?.length ? ({ width }) => photoUrl({ baseUrl: image.src, variantWidths, fileName }, width) : undefined}
-      placeholder={image.placeholder ? "blur" : "empty"}
-      blurDataURL={image.placeholder}
-      className={className}
+      placeholder={placeholder ? "blur" : "empty"}
+      blurDataURL={placeholder}
+      className={[ground, className].filter(Boolean).join(" ") || undefined}
     />
   );
 };

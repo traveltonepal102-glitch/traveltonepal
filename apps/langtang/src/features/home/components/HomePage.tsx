@@ -31,7 +31,7 @@ export const HomePage = ({ data }: { data: HomeData }) => {
 
   return (
     <main id="main">
-      <JsonLd data={homeJsonLd(trek, data.seo, routesOf(data.language).home)} />
+      <JsonLd data={homeJsonLd(trek, data.seo, data.language, routesOf(data.language).home)} />
       <TrekPageBody heading={top.heading} photos={photos} trek={trek} company={company} reviews={reviews} guides={guides} otherTreks={otherTreks} />
       <HomeAdventures section={adventures} />
     </main>

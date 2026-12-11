@@ -34,7 +34,7 @@ export const SECTION_WORDS = defineWords({
       eyebrow: "Our guides and porters",
       support: [
         { title: "Licensed guide", text: "Ministry of Tourism licence, English-speaking, from the region" },
-        { title: "Optional porter", text: "One porter for two trekkers, 15 kg each" },
+        { title: "Optional porter", text: "One porter for two trekkers, 20 kg total" },
         { title: "24/7 support", text: "Our Kathmandu office on WhatsApp, Viber and phone every day" },
       ],
       ask: "Female guide or another language? Ask us",
@@ -109,7 +109,7 @@ export const SECTION_WORDS = defineWords({
       eyebrow: "Unsere Guides und Träger",
       support: [
         { title: "Lizenzierter Guide", text: "Lizenz des Tourismusministeriums, spricht Englisch, aus der Region" },
-        { title: "Träger auf Wunsch", text: "Ein Träger für zwei Trekker, je 15 kg" },
+        { title: "Träger auf Wunsch", text: "Ein Träger für zwei Trekker, insgesamt 20 kg" },
         { title: "Rund um die Uhr erreichbar", text: "Unser Büro in Kathmandu, jeden Tag per WhatsApp, Viber und Telefon" },
       ],
       ask: "Eine Guidin oder eine andere Sprache? Fragen Sie uns",

@@ -3,6 +3,7 @@ import type { SiteLanguage } from "@ttn/config/siteLanguage";
 
 import { MAIN_LANGUAGE } from "@/lib/languages";
 import { blogsPagePath, routesOf } from "@/lib/routes";
+import { breadcrumbJsonLd, webPageJsonLd } from "@/lib/pageJsonLd";
 import { absoluteUrl } from "@/lib/site";
 
 import { BLOGS_PER_PAGE } from "./blogFiltering";
@@ -20,28 +21,25 @@ export const blogsJsonLd = ({ language, top, guides }: BlogsPageData, page = 1, 
   const first = (page - 1) * perPage;
   const routes = routesOf(language);
   const words = BLOGS_WORDS[language];
+  const path = blogsPagePath(page, language);
   return {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "CollectionPage",
-        url: absoluteUrl(blogsPagePath(page, language)),
-        name: blogsPageTitle(top.seo.title, page, language),
-        description: top.seo.description,
-        inLanguage: language,
-        ...datesJsonLd(top.dates),
+      webPageJsonLd({
+        type: "CollectionPage",
+        path,
+        language,
+        hasBreadcrumb: true,
+        details: { name: blogsPageTitle(top.seo.title, page, language), description: top.seo.description, ...datesJsonLd(top.dates) },
         mainEntity: {
           "@type": "ItemList",
           itemListElement: guides.slice(first, first + perPage).map((guide, index) => ({ "@type": "ListItem", position: first + index + 1, name: guide.title, url: absoluteUrl(guide.href) })),
         },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: words.home, item: absoluteUrl(routes.home) },
-          { "@type": "ListItem", position: 2, name: words.travelGuides, item: absoluteUrl(routes.blogs) },
-        ],
-      },
+      }),
+      breadcrumbJsonLd(path, [
+        { name: words.home, path: routes.home },
+        { name: words.travelGuides, path: routes.blogs },
+      ]),
     ],
   };
 };

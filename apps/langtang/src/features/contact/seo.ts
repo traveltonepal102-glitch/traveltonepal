@@ -4,7 +4,7 @@ import { richTextToPlainText } from "@ttn/ui/lib/richText";
 
 import { organizationId } from "@/features/site-settings/organizationJsonLd";
 import { routesOf } from "@/lib/routes";
-import { absoluteUrl } from "@/lib/site";
+import { breadcrumbJsonLd, webPageJsonLd } from "@/lib/pageJsonLd";
 
 import { CONTACT_WORDS } from "./contactWords";
 import type { ContactPageContent } from "./types";
@@ -19,14 +19,18 @@ export const contactJsonLd = ({ top, faqs }: ContactPageContent, language: SiteL
   return {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "ContactPage", url: absoluteUrl(routes.contact), name: top.seo.title, inLanguage: language, ...datesJsonLd(top.dates), mainEntity: { "@id": organizationId() } },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: breadcrumb.home, item: absoluteUrl(routes.home) },
-          { "@type": "ListItem", position: 2, name: breadcrumb.page, item: absoluteUrl(routes.contact) },
-        ],
-      },
+      webPageJsonLd({
+        type: "ContactPage",
+        path: routes.contact,
+        language,
+        hasBreadcrumb: true,
+        details: { name: top.seo.title, ...datesJsonLd(top.dates) },
+        mainEntity: { "@id": organizationId() },
+      }),
+      breadcrumbJsonLd(routes.contact, [
+        { name: breadcrumb.home, path: routes.home },
+        { name: breadcrumb.page, path: routes.contact },
+      ]),
       ...(faqs.length
         ? [{ "@type": "FAQPage", mainEntity: faqs.map((faq) => ({ "@type": "Question", name: faq.question, acceptedAnswer: { "@type": "Answer", text: richTextToPlainText(faq.answer) } })) }]
         : []),

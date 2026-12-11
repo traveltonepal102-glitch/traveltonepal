@@ -6,7 +6,7 @@ import { getHomeData } from "@/features/home/services/homeRepository";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
 import { currentLanguage } from "@/lib/i18n/currentLanguage";
 import { pageMetadata } from "@/lib/pageMetadata";
-import { absoluteUrl } from "@/lib/site";
+import { webPageJsonLd } from "@/lib/pageJsonLd";
 
 import { legalPage } from "./legalPages";
 import { getLegalDoc } from "./services/legalRepository";
@@ -22,9 +22,5 @@ export const legalMetadata = async (slug: LegalSlug): Promise<Metadata> => {
 /** The page at its address in the page's language, the language of its text, and its dates. */
 export const legalJsonLd = (doc: LegalDoc, language: SiteLanguage) => ({
   "@context": "https://schema.org",
-  "@type": "WebPage",
-  url: absoluteUrl(legalPage(doc.slug, language).path),
-  name: doc.seo.title,
-  inLanguage: doc.language,
-  ...datesJsonLd(doc.dates),
+  ...webPageJsonLd({ path: legalPage(doc.slug, language).path, language: doc.language, details: { name: doc.seo.title, ...datesJsonLd(doc.dates) } }),
 });

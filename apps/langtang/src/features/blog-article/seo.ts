@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import { organizationId } from "@/features/site-settings/organizationJsonLd";
 import { pageMetadata } from "@/lib/pageMetadata";
 import { pagePath, routesOf } from "@/lib/routes";
+import { breadcrumbJsonLd, nodeRef, pageNodeIds, webPageJsonLd } from "@/lib/pageJsonLd";
 import { absoluteUrl } from "@/lib/site";
 
 import { BLOG_ARTICLE_WORDS } from "./blogArticleWords";
@@ -24,16 +25,23 @@ export const blogMetadata = ({ language, slug, seo, isHidden, canonicalPath }: B
   };
 };
 
-/** BlogPosting (with its dates, author and language), the breadcrumb in the page's language and its questions. */
+/**
+ * The page ("#webpage") about its BlogPosting ("#article", with its dates, author and language), the breadcrumb in the
+ * page's language and its questions.
+ */
 export const blogJsonLd = ({ language, slug, title, seo, image, author, faqs }: BlogArticle) => {
   const routes = routesOf(language);
   const words = BLOG_ARTICLE_WORDS[language];
-  const url = absoluteUrl(pagePath(slug, language));
+  const path = pagePath(slug, language);
+  const ids = pageNodeIds(path);
   return {
     "@context": "https://schema.org",
     "@graph": [
+      webPageJsonLd({ path, language, hasBreadcrumb: true, mainEntity: nodeRef(ids.article), details: { name: seo.title } }),
       {
         "@type": "BlogPosting",
+        "@id": ids.article,
+        isPartOf: nodeRef(ids.webpage),
         headline: title,
         description: seo.description,
         inLanguage: language,
@@ -41,16 +49,13 @@ export const blogJsonLd = ({ language, slug, title, seo, image, author, faqs }: 
         ...datesJsonLd(seo.dates),
         author: authorJsonLd(author),
         publisher: { "@id": organizationId() },
-        mainEntityOfPage: url,
+        mainEntityOfPage: nodeRef(ids.webpage),
       },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: words.home, item: absoluteUrl(routes.home) },
-          { "@type": "ListItem", position: 2, name: words.travelGuides, item: absoluteUrl(routes.blogs) },
-          { "@type": "ListItem", position: 3, name: title, item: url },
-        ],
-      },
+      breadcrumbJsonLd(path, [
+        { name: words.home, path: routes.home },
+        { name: words.travelGuides, path: routes.blogs },
+        { name: title, path },
+      ]),
       ...(faqs.length
         ? [{ "@type": "FAQPage", mainEntity: faqs.map((faq) => ({ "@type": "Question", name: faq.question, acceptedAnswer: { "@type": "Answer", text: richTextToPlainText(faq.body) } })) }]
         : []),

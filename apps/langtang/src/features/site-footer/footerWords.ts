@@ -11,7 +11,6 @@ export const FOOTER_WORDS = defineWords({
     team: "Meet our team",
     reviews: "Trek reviews",
     visitUs: "Visit us",
-    sister: "A sister company of Travel To Nepal",
     legal: "Legal",
   },
   de: {
@@ -23,7 +22,6 @@ export const FOOTER_WORDS = defineWords({
     team: "Unser Team",
     reviews: "Trek-Bewertungen",
     visitUs: "Besuchen Sie uns",
-    sister: "Ein Schwesterunternehmen von Travel To Nepal",
     legal: "Rechtliches",
   },
 });

@@ -3,7 +3,7 @@ import { datesJsonLd } from "@ttn/site-data/pageDates";
 
 import { organizationId } from "@/features/site-settings/organizationJsonLd";
 import { routesOf } from "@/lib/routes";
-import { absoluteUrl } from "@/lib/site";
+import { breadcrumbJsonLd, webPageJsonLd } from "@/lib/pageJsonLd";
 
 import { ABOUT_WORDS } from "./aboutWords";
 import type { AboutContent } from "./types";
@@ -15,24 +15,21 @@ export const aboutJsonLd = ({ top, founder }: AboutContent, language: SiteLangua
   return {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "AboutPage",
-        url: absoluteUrl(routes.about),
-        name: top.seo.title,
-        inLanguage: language,
-        ...datesJsonLd(top.dates),
+      webPageJsonLd({
+        type: "AboutPage",
+        path: routes.about,
+        language,
+        hasBreadcrumb: true,
+        details: { name: top.seo.title, ...datesJsonLd(top.dates) },
         mainEntity: {
           "@id": organizationId(),
           ...(founder ? { founder: { "@type": "Person", name: founder.name, ...(founder.role ? { jobTitle: founder.role } : {}) } } : {}),
         },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: breadcrumb.home, item: absoluteUrl(routes.home) },
-          { "@type": "ListItem", position: 2, name: breadcrumb.page, item: absoluteUrl(routes.about) },
-        ],
-      },
+      }),
+      breadcrumbJsonLd(routes.about, [
+        { name: breadcrumb.home, path: routes.home },
+        { name: breadcrumb.page, path: routes.about },
+      ]),
     ],
   };
 };

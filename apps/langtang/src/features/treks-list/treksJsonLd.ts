@@ -2,6 +2,7 @@ import type { SiteLanguage } from "@ttn/config/siteLanguage";
 
 import type { HomeTrekCard } from "@/features/home/types";
 import { routesOf } from "@/lib/routes";
+import { breadcrumbJsonLd, webPageJsonLd } from "@/lib/pageJsonLd";
 import { absoluteUrl } from "@/lib/site";
 
 import { TREKS_PAGE } from "./treksPageWords";
@@ -13,24 +14,21 @@ export const treksJsonLd = (treks: readonly HomeTrekCard[], language: SiteLangua
   return {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "CollectionPage",
-        url: absoluteUrl(routes.treks),
-        name: words.seoTitle,
-        description: words.seoDescription,
-        inLanguage: language,
+      webPageJsonLd({
+        type: "CollectionPage",
+        path: routes.treks,
+        language,
+        hasBreadcrumb: true,
+        details: { name: words.seoTitle, description: words.seoDescription },
         mainEntity: {
           "@type": "ItemList",
           itemListElement: treks.map((trek, index) => ({ "@type": "ListItem", position: index + 1, name: trek.name, url: absoluteUrl(trek.href) })),
         },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: words.home, item: absoluteUrl(routes.home) },
-          { "@type": "ListItem", position: 2, name: words.treks, item: absoluteUrl(routes.treks) },
-        ],
-      },
+      }),
+      breadcrumbJsonLd(routes.treks, [
+        { name: words.home, path: routes.home },
+        { name: words.treks, path: routes.treks },
+      ]),
     ],
   };
 };

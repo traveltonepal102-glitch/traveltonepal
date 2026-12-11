@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { homeJsonLd } from "@/features/home/homeJsonLd";
+import { trekPageNodes } from "@/features/home/homeJsonLd";
 import { pageMetadata } from "@/lib/pageMetadata";
 import { pagePath, routesOf } from "@/lib/routes";
-import { absoluteUrl } from "@/lib/site";
+import { breadcrumbJsonLd } from "@/lib/pageJsonLd";
 
 import { TREK_PAGE_WORDS } from "./trekPageWords";
 import type { TrekPageData } from "./types";
@@ -22,19 +22,15 @@ export const trekPageJsonLd = ({ language, trek, seo }: TrekPageData) => {
   const routes = routesOf(language);
   const words = TREK_PAGE_WORDS[language];
   const path = pagePath(trek.slug, language);
-  const { "@context": context, "@graph": graph } = homeJsonLd(trek, seo, path);
   return {
-    "@context": context,
+    "@context": "https://schema.org",
     "@graph": [
-      ...graph,
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: words.home, item: absoluteUrl(routes.home) },
-          { "@type": "ListItem", position: 2, name: words.treks, item: absoluteUrl(routes.treks) },
-          { "@type": "ListItem", position: 3, name: trek.name, item: absoluteUrl(path) },
-        ],
-      },
+      ...trekPageNodes({ trek, seo, language, path, hasBreadcrumb: true }),
+      breadcrumbJsonLd(path, [
+        { name: words.home, path: routes.home },
+        { name: words.treks, path: routes.treks },
+        { name: trek.name, path },
+      ]),
     ],
   };
 };

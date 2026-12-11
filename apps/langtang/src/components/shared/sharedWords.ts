@@ -1,13 +1,12 @@
 import { defineWords } from "@/lib/i18n/words";
 
 /**
- * The shared components' own words (screen-reader labels, buttons): Breadcrumbs, PageLoading, RichText's tables,
+ * The shared components' own words (screen-reader labels, buttons): Breadcrumbs, RichText's tables,
  * PageSectionLinks, OfficeMap and ClampedText. German addresses the visitor as "Sie".
  */
 export const SHARED_COMPONENT_WORDS = defineWords({
   en: {
     breadcrumb: "Breadcrumb",
-    loading: "Loading the page…",
     table: "Table, scrolls sideways",
     onThisPage: "On this page",
     map: {
@@ -21,7 +20,6 @@ export const SHARED_COMPONENT_WORDS = defineWords({
   },
   de: {
     breadcrumb: "Brotkrümelnavigation",
-    loading: "Seite wird geladen …",
     table: "Tabelle, seitlich scrollbar",
     onThisPage: "Auf dieser Seite",
     map: {

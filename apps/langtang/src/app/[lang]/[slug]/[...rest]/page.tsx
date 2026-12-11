@@ -13,7 +13,7 @@ const NO_PAGE = "no-page-yet";
 // this one), followed when admin › Redirects lists it, else a 404 (the language's not-found page).
 export const generateStaticParams = () => [{ slug: NO_PAGE, rest: [NO_PAGE] }];
 
-// A direct visit waits for the answer instead of streaming the skeleton, so it is a real 308/307 or 404 (as [slug]).
+// A visit waits for the answer instead of streaming, so it is a real 308/307 or 404 (as [slug]).
 export const ensureStatic = "navigation";
 export const instant = false;
 

@@ -37,7 +37,7 @@ describe("blogsJsonLd in German", () => {
     const [page, breadcrumb] = blogsJsonLd(german, 2, 1)["@graph"];
     expect(page).toMatchObject({ url: expect.stringMatching(/\/de\/blog\/seite\/2\/$/), name: "Blogs (Seite 2)", inLanguage: "de" });
     expect(JSON.stringify(page)).toMatch(/"name":"Second","url":"[^"]*\/second\/"/);
-    expect(breadcrumb.itemListElement?.map((item: { name: string }) => item.name)).toEqual(["Startseite", "Reiseratgeber"]);
+    expect(breadcrumb).toMatchObject({ "@type": "BreadcrumbList", itemListElement: [{ name: "Startseite" }, { name: "Reiseratgeber" }] });
     expect(JSON.stringify(breadcrumb)).toMatch(/\/de\/blog\/"/);
   });
 });

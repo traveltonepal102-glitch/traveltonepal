@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
 import { ExternalIcon } from "./ExternalIcon";
-import { GoogleLogo } from "./GoogleLogo";
 import { GoogleStars } from "./GoogleStars";
 import type { GoogleReviewWords } from "../lib/googleReviewWords";
 
@@ -70,7 +69,7 @@ export const GoogleReviewCard = ({ name, url, rating, when, source, avatar, chil
           </p>
           {business && <p className="m-0 mt-1 text-xs leading-snug text-google-grey">{words.reviewOf(business)}</p>}
         </div>
-        {source === "google" ? <GoogleLogo size={22} className="flex-none" /> : <span className="flex-none text-xs font-semibold text-google-grey">{site}</span>}
+        {source === "google" ? <span aria-hidden="true" className="google-g size-[22px]" /> :<span className="flex-none text-xs font-semibold text-google-grey">{site}</span>}
       </div>
       {children}
       {photos}

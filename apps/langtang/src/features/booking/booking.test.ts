@@ -24,8 +24,8 @@ const TREK: BookingTrek = {
 };
 
 describe("bookingCost", () => {
-  it("prices the group, the porters (one for two) and the 20% deposit", () => {
-    expect(bookingCost(TREK, 3, true)).toEqual({ perPerson: 340, groupLabel: "3–5 people", porters: 2, porterTotal: 340, total: 1360, deposit: 272, balance: 1088 });
+  it("prices the group, the porters (one for two) and the 10% deposit", () => {
+    expect(bookingCost(TREK, 3, true)).toEqual({ perPerson: 340, groupLabel: "3–5 people", porters: 2, porterTotal: 340, total: 1360, deposit: 136, balance: 1224 });
   });
 
   it("leaves porters out unless asked for, and the biggest group the price allows wins an overlap", () => {
@@ -104,7 +104,7 @@ describe("buildBookingRequest", () => {
         "",
         "Start date: 12 Apr 2027",
         "Group: 2 people + 1 porter",
-        "Price: $375 per person, $920 in all (20% deposit: $184)",
+        "Price: $375 per person, $920 in all (10% deposit: $92)",
         "Deposit by: bank transfer",
         "",
         "Name: Anna",
@@ -122,7 +122,7 @@ describe("buildBookingRequest", () => {
         "",
         "Startdatum: 12. Apr. 2027",
         "Gruppe: 2 Personen + 1 Träger",
-        "Preis: 375 $ pro Person, 920 $ insgesamt (20 % Anzahlung: 184 $)",
+        "Preis: 375 $ pro Person, 920 $ insgesamt (10 % Anzahlung: 92 $)",
         "Anzahlung: per Karte",
         "",
         "Name: Anna",

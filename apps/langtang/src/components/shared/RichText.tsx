@@ -12,6 +12,16 @@ import { SHARED_COMPONENT_WORDS } from "./sharedWords";
 
 const LINK = "font-semibold underline underline-offset-2";
 
+/**
+ * A table's look, set once on the table for every row and cell (a class on each cell repeated it 168 times on Home,
+ * in the HTML and again in React's payload). Rows after the first have a line above, also the first under a head.
+ */
+const TABLE = [
+  "w-full border-collapse text-[15px] leading-[22px]",
+  "[&_:is(th,td)]:p-3 [&_:is(th,td)]:text-left [&_:is(th,td)]:align-top [&_thead_th]:font-semibold [&_thead_th]:text-ink",
+  "[&_tbody_tr]:border-t [&_tbody_tr]:border-solid [&_tbody_tr]:border-line [&_tbody_tr:first-child]:border-t-0 [&_thead+tbody_tr:first-child]:border-t",
+].join(" ");
+
 /** Bold and italic as marked; a link only when its address is safe (checked again here, not only on save). */
 const InlineText = ({ inline }: { inline: RichTextInline }) => {
   if (inline.type === "hardBreak") return <br />;
@@ -91,12 +101,12 @@ const Block = ({ block, options }: { block: RichTextBlock; options: BlockOptions
     const hasHead = Boolean(first?.content.every((cell) => cell.type === "tableHeader"));
     return (
       <div role="group" aria-label={tableLabel} tabIndex={0} className="table-scroll rounded-xl border border-solid border-line text-text">
-        <table className="w-full border-collapse text-[15px] leading-[22px]">
+        <table className={TABLE}>
           {hasHead && first && (
             <thead className="bg-sand">
               <tr>
                 {first.content.map((cell, cellIndex) => (
-                  <th key={cellIndex} scope="col" className="p-3 text-left align-top font-semibold text-ink">
+                  <th key={cellIndex} scope="col">
                     {cell.content.map((child, childIndex) => (
                       <Block key={childIndex} block={child} options={options} />
                     ))}
@@ -107,11 +117,11 @@ const Block = ({ block, options }: { block: RichTextBlock; options: BlockOptions
           )}
           <tbody>
             {(hasHead ? others : block.content).map((row, rowIndex) => (
-              <tr key={rowIndex} className="border-t border-solid border-line first:border-t-0 [thead+tbody_&]:first:border-t">
+              <tr key={rowIndex}>
                 {row.content.map((cell, cellIndex) => {
                   const Cell = cell.type === "tableHeader" ? "th" : "td";
                   return (
-                    <Cell key={cellIndex} className="p-3 text-left align-top">
+                    <Cell key={cellIndex}>
                       {cell.content.map((child, childIndex) => (
                         <Block key={childIndex} block={child} options={options} />
                       ))}

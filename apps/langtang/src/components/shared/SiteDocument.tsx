@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
 import { JsonLd } from "@/components/shared/JsonLd";
+import { NavigationProgress } from "@/components/shared/navigation-progress/NavigationProgress";
 import { AnalyticsScripts } from "@/features/analytics/AnalyticsScripts";
 import { CookieBanner } from "@/features/consent/components/CookieBanner";
 import { SiteFooter } from "@/features/site-footer/SiteFooter";
@@ -35,6 +36,7 @@ export const SiteDocument = async ({ language, children }: SiteDocumentProps) =>
         {/* First in the page, before anything paints: hides the cookie banner for visitors who already chose. */}
         <script dangerouslySetInnerHTML={{ __html: CONSENT_CHECK_SCRIPT }} />
         <JsonLd data={organizationJsonLd(settings)} />
+        <NavigationProgress />
         <a href="#main" className="sr-only rounded-md bg-snow px-4 py-2 font-semibold focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50">
           {SKIP_LINK[language]}
         </a>
