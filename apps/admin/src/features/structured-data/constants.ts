@@ -80,10 +80,16 @@ const REGION_FIXED_PAGE_SCHEMAS: Partial<Record<SitePageSlug, AutomaticSchema[]>
 const fixedPageSchemas = (schemas: Partial<Record<SitePageSlug, AutomaticSchema[]>>, key: string) =>
   Object.entries(schemas).find(([slug]) => slug === key)?.[1] ?? [];
 
+/** Region websites whose blog posts sit under a WebPage node of their own (Trek Langtang's "#webpage", 2026-12-11). */
+const BLOG_WEBPAGE_SITE_IDS: readonly string[] = ["langtang"];
+
 /** A region website's: its treks and blogs are pages of their own (its main trek is Home). */
-const regionAutomaticSchemas = ({ kind, key }: PageRef): AutomaticSchema[] => {
+const regionAutomaticSchemas = ({ kind, key }: PageRef, siteId?: string): AutomaticSchema[] => {
   if (kind === "trek") return [{ type: "WebPage" }, BREADCRUMBS, { type: "TouristTrip", when: "with the prices" }, faq("the trek"), ...EVERY_PAGE];
-  if (kind === "guide") return [{ type: "BlogPosting" }, BREADCRUMBS, faq("the blog"), ...EVERY_PAGE];
+  if (kind === "guide") {
+    const page: AutomaticSchema[] = siteId && BLOG_WEBPAGE_SITE_IDS.includes(siteId) ? [{ type: "WebPage" }] : [];
+    return [...page, { type: "BlogPosting" }, BREADCRUMBS, faq("the blog"), ...EVERY_PAGE];
+  }
   return [...fixedPageSchemas(REGION_FIXED_PAGE_SCHEMAS, key), ...EVERY_PAGE];
 };
 
@@ -92,8 +98,8 @@ const regionAutomaticSchemas = ({ kind, key }: PageRef): AutomaticSchema[] => {
  * apps/manaslu/src/features/<page>/seo.ts): a second block of the same type would compete with it, so the editor warns
  * about one.
  */
-export const automaticSchemas = (ref: PageRef, siteKind: SiteKind): AutomaticSchema[] => {
-  if (siteKind !== "main") return regionAutomaticSchemas(ref);
+export const automaticSchemas = (ref: PageRef, siteKind: SiteKind, siteId?: string): AutomaticSchema[] => {
+  if (siteKind !== "main") return regionAutomaticSchemas(ref, siteId);
   const { kind, key } = ref;
   if (kind === "trek") return [BREADCRUMBS, { type: "TouristTrip", when: "with the prices" }, faq("the trek"), ...EVERY_PAGE];
   if (kind === "region") return [BREADCRUMBS, { type: "TouristDestination" }, faq("the region"), ...EVERY_PAGE];

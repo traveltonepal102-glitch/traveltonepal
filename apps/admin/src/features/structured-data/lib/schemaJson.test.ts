@@ -95,6 +95,11 @@ describe("automaticSchemas", () => {
     expect(types("guide", "id")).toEqual(["BlogPosting", "BreadcrumbList", "FAQPage", "TravelAgency"]);
     expect(types("page", "privacy")).toEqual(["WebPage", "TravelAgency"]);
   });
+
+  it("adds the WebPage Trek Langtang writes around each blog post", () => {
+    expect(automaticSchemas({ kind: "guide", key: "id" }, "region", "langtang").map((schema) => schema.type)).toEqual(["WebPage", "BlogPosting", "BreadcrumbList", "FAQPage", "TravelAgency"]);
+    expect(automaticSchemas({ kind: "guide", key: "id" }, "region", "manaslu")[0]?.type).toBe("BlogPosting");
+  });
 });
 
 describe("fixedPagesFor", () => {

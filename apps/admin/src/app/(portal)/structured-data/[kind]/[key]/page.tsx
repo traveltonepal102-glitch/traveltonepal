@@ -36,7 +36,7 @@ const PageSchemasPage = async ({ params }: PageProps<"/structured-data/[kind]/[k
       action={savePageSchemas.bind(null, site.id, ref.kind, ref.key)}
       page={page}
       blocks={blocks}
-      automaticSchemas={automaticSchemas(ref, site.kind)}
+      automaticSchemas={automaticSchemas(ref, site.kind, site.id)}
       pageUrl={websiteUrl ? `${websiteUrl}${page.websitePath}` : null}
       canEdit={admin.role === "super_admin"}
       lastSaved={updatedAt ? `Saved ${formatDateTime(updatedAt)} Nepal time` : "No schemas saved yet"}
