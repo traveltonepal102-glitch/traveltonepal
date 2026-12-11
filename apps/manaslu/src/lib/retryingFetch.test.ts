@@ -1,4 +1,4 @@
-import { createRetryingFetch, isBusyResponse } from "@ttn/site-data/retryingFetch";
+import { createRetryingFetch, isBuilding, isBusyResponse, RETRY_DELAYS_MS, retryDelays } from "@ttn/site-data/retryingFetch";
 import { describe, expect, it, vi } from "vitest";
 
 const timeout = () => new Response(JSON.stringify({ code: "57014", message: "canceling statement due to statement timeout" }), { status: 500 });
@@ -67,5 +67,32 @@ describe("createRetryingFetch", () => {
     const { fetchImpl, retryingFetch } = setup(() => new DOMException("aborted", "AbortError"));
     await expect(retryingFetch("https://db.test/a", { signal: controller.signal })).rejects.toThrow("aborted");
     expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("when reads are tried again", () => {
+  it("knows a build from a visitor's page", () => {
+    expect(isBuilding({ NEXT_PHASE: "phase-production-build" })).toBe(true);
+    expect(isBuilding({ NEXT_PHASE: "phase-production-server" })).toBe(false);
+    expect(isBuilding({ NEXT_PHASE: "phase-development-server" })).toBe(false);
+    expect(isBuilding({})).toBe(false);
+  });
+
+  it("waits between tries during a build only", () => {
+    expect(retryDelays(true)).toEqual(RETRY_DELAYS_MS);
+    expect(retryDelays(false)).toEqual([]);
+  });
+
+  it("reads once for a visitor, even when the database is busy", async () => {
+    const fetchImpl = vi.fn(async () => timeout());
+    const wait = vi.fn(async () => {});
+    const response = await createRetryingFetch({ fetchImpl, wait, delays: retryDelays(false) })("https://db.test/rest/v1/web_treks");
+    expect(response.status).toBe(500);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(wait).not.toHaveBeenCalled();
+
+    const failing = vi.fn(async () => Promise.reject(new TypeError("fetch failed")));
+    await expect(createRetryingFetch({ fetchImpl: failing, wait, delays: retryDelays(false) })("https://db.test/a")).rejects.toThrow("fetch failed");
+    expect(failing).toHaveBeenCalledTimes(1);
   });
 });
