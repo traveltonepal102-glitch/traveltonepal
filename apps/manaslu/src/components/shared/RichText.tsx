@@ -1,11 +1,11 @@
 import { isContactRedirect } from "@ttn/config/contact";
-import { isSafeHref } from "@ttn/ui/lib/richText";
+import { isSafeHref, toOwnSitePath } from "@ttn/ui/lib/richText";
 import type { RichTextBlock, RichTextDoc, RichTextImage, RichTextInline } from "@ttn/ui/lib/richText";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { SiteImage } from "@/components/ui/SiteImage";
-import { photosPublicBaseUrl } from "@/env";
+import { env, photosPublicBaseUrl } from "@/env";
 import { localWords } from "@/lib/i18n/localWords";
 
 import { SHARED_COMPONENT_WORDS } from "./sharedWords";
@@ -22,7 +22,8 @@ const InlineText = ({ inline }: { inline: RichTextInline }) => {
 
   const link = marks.find((mark) => mark.type === "link");
   if (!link || !isSafeHref(link.attrs.href)) return node;
-  const { href } = link.attrs;
+  // A typed link to this website's own whole address opens inside it, as a typed "/…" does.
+  const href = toOwnSitePath(link.attrs.href, env.SITE_URL);
   return href.startsWith("/") && !isContactRedirect(href) ? (
     <Link href={href} className={LINK}>
       {node}

@@ -12,6 +12,10 @@ export const POST = async (request: Request) => {
   if (!tags) return Response.json({ error: "Send { tags: [...] } with known tags." }, { status: 400 });
 
   // robots.txt and sitemap.xml need nothing: they read the database on each request (features/sitemap).
-  for (const tag of tags) revalidateTag(tag, { expire: 0 });
+  // "max" (decided 2026-12-11, as Trek Langtang's): the saved pages are marked stale, the next visitor still gets the
+  // page at once and the fresh one is built behind it; the visit after that shows the change. `{ expire: 0 }` made that
+  // first visitor wait for the whole page to be read from the database: after a save, a click took up to 40 s while
+  // the database was busy (each read waits up to 8 s, and is tried four times).
+  for (const tag of tags) revalidateTag(tag, "max");
   return Response.json({ refreshed: tags });
 };

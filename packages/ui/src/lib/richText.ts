@@ -37,6 +37,25 @@ export const EMPTY_RICH_TEXT: RichTextDoc = { type: "doc", content: [{ type: "pa
 /** Links may go to web pages, email, or a page on our own site ("/treks/…", not "//other-site"). */
 export const isSafeHref = (href: string) => /^(https?:\/\/[^\s]+|mailto:[^\s]+|\/(?!\/)[^\s]*)$/i.test(href);
 
+const hostOf = (url: URL) => url.hostname.toLowerCase().replace(/^www\./, "");
+
+/**
+ * A link typed with the website's own whole address ("https://manaslu-trek.com/about", http or https, with or without
+ * www) as its path, query and fragment ("/about"), so it opens inside the website like a typed "/about" (a client-side
+ * page change, not a whole new page load); any other address unchanged. `siteUrl` is the website's SITE_URL (none in
+ * development: then nothing changes).
+ */
+export const toOwnSitePath = (href: string, siteUrl: string | undefined): string => {
+  if (!siteUrl || !/^https?:\/\//i.test(href)) return href;
+  try {
+    const link = new URL(href);
+    if (hostOf(link) !== hostOf(new URL(siteUrl)) || link.port) return href;
+    return `${link.pathname}${link.search}${link.hash}`;
+  } catch {
+    return href;
+  }
+};
+
 const MAX_HREF_LENGTH = 2000;
 
 const markSchema = z.discriminatedUnion("type", [
