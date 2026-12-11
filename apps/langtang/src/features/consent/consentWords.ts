@@ -5,7 +5,7 @@ export const CONSENT_WORDS = defineWords({
   en: {
     banner: {
       heading: "Cookies, briefly",
-      text: "We use necessary cookies to run this site and, with your OK, analytics (Google Analytics through Google Tag Manager) to make it better. Videos and maps from other services ask before they load.",
+      text: "We use necessary cookies to run this site and, with your OK, analytics (Google Analytics) to make it better. Videos and maps from other services ask before they load.",
       link: "How we use cookies",
       acceptAll: "Accept all",
       onlyNecessary: "Only necessary",
@@ -21,7 +21,7 @@ export const CONSENT_WORDS = defineWords({
       necessary: { name: "Necessary", text: "Keeps the site working and remembers this choice. Always on." },
       analytics: {
         name: "Analytics",
-        text: "Google Analytics, loaded through Google Tag Manager, counts page visits so we can see which pages help people. Never used for advertising.",
+        text: "Google Analytics counts page visits so we can see which pages help people. Never used for advertising.",
       },
       externalMedia: {
         name: "External media",
@@ -37,7 +37,7 @@ export const CONSENT_WORDS = defineWords({
   de: {
     banner: {
       heading: "Cookies, kurz erklärt",
-      text: "Wir verwenden notwendige Cookies für den Betrieb dieser Website und, mit Ihrer Zustimmung, Analyse (Google Analytics, geladen über den Google Tag Manager), um sie zu verbessern. Videos und Karten anderer Dienste fragen vor dem Laden.",
+      text: "Wir verwenden notwendige Cookies für den Betrieb dieser Website und, mit Ihrer Zustimmung, Analyse (Google Analytics), um sie zu verbessern. Videos und Karten anderer Dienste fragen vor dem Laden.",
       link: "So verwenden wir Cookies",
       acceptAll: "Alle akzeptieren",
       onlyNecessary: "Nur notwendige",
@@ -53,7 +53,7 @@ export const CONSENT_WORDS = defineWords({
       necessary: { name: "Notwendig", text: "Hält die Website am Laufen und speichert diese Auswahl. Immer aktiv." },
       analytics: {
         name: "Analyse",
-        text: "Google Analytics, geladen über den Google Tag Manager, zählt Seitenaufrufe, damit wir sehen, welche Seiten weiterhelfen. Nie für Werbung genutzt.",
+        text: "Google Analytics zählt Seitenaufrufe, damit wir sehen, welche Seiten weiterhelfen. Nie für Werbung genutzt.",
       },
       externalMedia: {
         name: "Externe Medien",
