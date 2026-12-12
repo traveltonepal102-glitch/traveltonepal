@@ -1,3 +1,5 @@
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
+
 import type { Json } from "@/lib/supabase/database.types";
 
 /** What kind of page a schema is on: a fixed page (Pages), a trek, a region or a travel guide. */
@@ -16,8 +18,11 @@ export type SchemaPage = PageRef & {
   websitePath: string;
   /** "Draft" or "Hidden" when the website doesn't show the page (its schemas wait until it does). */
   offlineNote: string | null;
+  /** The main language's blocks (each language has its own, 2026-12-12). */
   schemaCount: number;
   shownCount: number;
+  /** How many blocks each of the website's other languages has; empty on a website with one language. */
+  otherLanguages: { language: SiteLanguage; schemaCount: number }[];
 };
 
 /** One block as the form shows it: `json` is the text as saved (pretty-printed). */

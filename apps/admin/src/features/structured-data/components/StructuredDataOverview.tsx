@@ -1,3 +1,4 @@
+import { SITE_LANGUAGE_LABELS } from "@ttn/config/siteLanguage";
 import { Icon } from "@ttn/ui/icon";
 import { cn } from "@ttn/ui/lib/utils";
 import Link from "next/link";
@@ -5,6 +6,7 @@ import Link from "next/link";
 import { ADMIN_SECTIONS } from "@/features/shell/navigation";
 
 import { PAGE_KINDS, PAGE_KIND_LABELS, pageSchemasPath } from "../constants";
+import { schemaCountLabel } from "../lib/schemaLanguageTabs";
 import type { SchemaPage } from "../types";
 
 const SECTION = ADMIN_SECTIONS.structuredData;
@@ -12,12 +14,19 @@ const SECTION = ADMIN_SECTIONS.structuredData;
 const ROW =
   "flex w-full items-center gap-3 border-t border-solid border-[#EEF2F6] px-5 py-3 text-left no-underline first:border-t-0 hover:bg-page focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
 
-/** "2 schemas", "2 schemas · 1 hidden" or "None yet". */
+/** The main language's "2 schemas", "2 schemas · 1 hidden" or "None yet". */
 const countLabel = ({ schemaCount, shownCount }: SchemaPage) => {
-  if (schemaCount === 0) return "None yet";
   const hidden = schemaCount - shownCount;
-  return `${schemaCount} schema${schemaCount === 1 ? "" : "s"}${hidden ? ` · ${hidden} hidden` : ""}`;
+  return `${schemaCountLabel(schemaCount)}${hidden ? ` · ${hidden} hidden` : ""}`;
 };
+
+/** Each other language's own count, e.g. "German: 2" (each language has its own blocks, 2026-12-12). */
+const OtherLanguageCounts = ({ page }: { page: SchemaPage }) =>
+  page.otherLanguages.map(({ language, schemaCount }) => (
+    <span key={language} className={cn("block text-right text-xs", page.schemaCount > 0 && schemaCount === 0 ? "font-semibold text-danger" : "text-muted-foreground")}>
+      {`${SITE_LANGUAGE_LABELS[language]}: ${schemaCountLabel(schemaCount).toLowerCase()}`}
+    </span>
+  ));
 
 /** One page: its name and address, why the website doesn't show it (if so), and how many schemas it has. */
 const SchemaPageRow = ({ page }: { page: SchemaPage }) => (
@@ -29,7 +38,10 @@ const SchemaPageRow = ({ page }: { page: SchemaPage }) => (
       </span>
       {page.offlineNote && <span className="mt-0.5 block text-caption text-muted-foreground">{page.offlineNote}</span>}
     </span>
-    <span className={cn("flex-none text-xs font-semibold", page.schemaCount ? "text-whatsapp" : "text-muted-foreground")}>{countLabel(page)}</span>
+    <span className="flex-none">
+      <span className={cn("block text-right text-xs font-semibold", page.schemaCount ? "text-whatsapp" : "text-muted-foreground")}>{countLabel(page)}</span>
+      <OtherLanguageCounts page={page} />
+    </span>
     <Icon name="chevron_right" size={20} className="flex-none text-subtle" />
   </Link>
 );

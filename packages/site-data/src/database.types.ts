@@ -578,9 +578,10 @@ export type WebAdventureRow = CoverColumns & {
 
 /**
  * One of the SEO person's own JSON-LD blocks (web_page_schemas: shown ones, on pages the website shows), for a
- * fixed page (page_slug: its SitePageSlug) or a trek, region or guide (its slug). `data`: schema.org without "@context".
+ * fixed page (page_slug: its SitePageSlug) or a trek, region or guide (its main slug). `data`: schema.org without
+ * "@context". `locale`: the language it is written in; a page shows only its own language's blocks (2026-12-12).
  */
-export type WebPageSchemaRow = { page_kind: "page" | "trek" | "region" | "guide"; page_slug: string; position: number; data: unknown };
+export type WebPageSchemaRow = { page_kind: "page" | "trek" | "region" | "guide"; page_slug: string; position: number; data: unknown; locale: Locale };
 
 /**
  * A page the website shows that names another page of the site as its main version or is hidden from Google

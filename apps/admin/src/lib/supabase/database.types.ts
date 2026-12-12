@@ -356,6 +356,8 @@ export type PageSchemaRow = {
   id: string;
   /** The website of the page: a fixed page's, a trek's or a travel guide's (regions are the main site's). */
   site_id: string;
+  /** The language the block is in (20261212100000): the page shows it only in that language. */
+  locale: SiteLanguage;
   site_page_slug: SitePageSlug | null;
   trek_id: string | null;
   region_id: string | null;
@@ -1268,7 +1270,7 @@ export type Database = {
       /** Replaces a website's redirects ([{ from_path, to_path, is_permanent }]) in one transaction; Super admins only (RLS). */
       save_site_redirects: { Args: { p_site_id: string; p_redirects: Json }; Returns: undefined };
       save_page_schemas: {
-        Args: { p_page_kind: "page" | "trek" | "region" | "guide"; p_page_key: string; p_schemas: Json; p_site_id: string };
+        Args: { p_page_kind: "page" | "trek" | "region" | "guide"; p_page_key: string; p_schemas: Json; p_site_id: string; p_locale?: SiteLanguage };
         Returns: undefined;
       };
       contact_click_totals: {
