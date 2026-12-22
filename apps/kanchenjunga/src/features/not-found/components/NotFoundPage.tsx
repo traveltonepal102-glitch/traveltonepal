@@ -5,7 +5,7 @@ import { primaryButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import type { TrailIconName } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getTrekCards } from "@/features/home/services/homeRepository";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
 import { routesOf } from "@/lib/routes";
 
@@ -21,7 +21,7 @@ type Path = { href: string; label: string; icon: TrailIconName; lang?: string };
  * to the website's treks with a page, its blog and Contact. Details left blank in Site settings are left out.
  */
 export const NotFoundPage = async () => {
-  const [{ language, trekCard, otherTreks }, { phoneDisplay, email }] = await Promise.all([getHomeData(), getSiteSettings()]);
+  const [{ language, trekCard, otherTreks }, { phoneDisplay, email }] = await Promise.all([getTrekCards(), getSiteSettings()]);
   const routes = routesOf(language);
   const words = NOT_FOUND_WORDS[language];
   const treks = [...(trekCard ? [trekCard] : []), ...otherTreks].filter((trek) => trek.hasPage);

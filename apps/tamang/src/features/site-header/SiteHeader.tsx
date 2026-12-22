@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { EmailLink, ViberLink, WhatsAppLink } from "@/components/shared/ContactLinks";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getTrekCards } from "@/features/home/services/homeRepository";
 import { trekFacts } from "@/features/home/trekFacts";
 import { offeredLanguages, readyLanguages } from "@/features/page-versions/languageVersions";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
@@ -29,7 +29,7 @@ const MENU_BUTTON = "flex-[1_1_140px]";
 export const SiteHeader = async () => {
   const [settings, { trekCard, otherTreks }, language, languages, ready] = await Promise.all([
     getSiteSettings(),
-    getHomeData(),
+    getTrekCards(),
     currentLanguage(),
     offeredLanguages(),
     readyLanguages(),

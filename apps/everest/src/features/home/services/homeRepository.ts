@@ -1,57 +1,75 @@
 import "server-only";
+import type { SiteLanguage } from "@ttn/config/siteLanguage";
+import type { WebTrekRow } from "@ttn/site-data/database.types";
 import { byTrekListOrder } from "@ttn/site-data/listOrder";
 import { latestOf, toPageDates } from "@ttn/site-data/pageDates";
 import { photoShareUrl } from "@ttn/ui/lib/photos";
-import { cacheLife, cacheTag } from "next/cache";
 
-import { photosPublicBaseUrl, trekFilesPublicBaseUrl } from "@/env";
-import { CACHE_TAGS, DATABASE_CACHE_LIFE, createDatabaseClient } from "@/lib/database";
+import { photosPublicBaseUrl } from "@/env";
 import { currentLanguage } from "@/lib/i18n/currentLanguage";
-import { pickLanguage, readLanguagesFor } from "@/lib/i18n/inLanguage";
 
-import { toHomeAdventures, toHomeCompany } from "../homeCompanyRows";
-import { toAllGuides, toHomeReviews, toHomeTop, toLatestGuides, toTrekPageGuides } from "../homeRows";
-import { toHomeTrek, toTrekCard } from "../homeTrekRows";
+import { toHomeCompany } from "../homeCompanyRows";
+import { toHomeTop, toTrekPageGuides } from "../homeRows";
+import { toTrekCard } from "../homeTrekRows";
 import type { HomeData } from "../types";
-import { check, readTrekRows } from "./trekRowsRepository";
+import { readAdventures, readGuides, readHomePageRows, readHomeTrek, readReviews, readSiteRow, readTrekSummaries } from "./homePartsRepository";
 
-/**
- * Everything the home page shows in the page's language, read once and cached per language. What isn't translated yet
- * comes in the main language (its cards then link to the main language's pages). Throws when the database can't be
- * read (a failed refresh keeps the last good page). The website's rows only: the client says which website is asking.
+/*
+ * What pages read about the whole website, in the page's language, from the parts cached on their own
+ * (homePartsRepository): a page asks only for what it shows, so it reads and is rebuilt only for those parts.
+ * What isn't translated yet comes in the main language (its cards then link to the main language's pages).
  */
-export const getHomeData = async (): Promise<HomeData> => {
-  "use cache";
+
+/** The main trek's card first, then the other treks' (the admin's "Order on the website": pinned, popular, A–Z). */
+const toTrekCards = (summaries: readonly WebTrekRow[], homeSlug: string | null, language: SiteLanguage) => {
+  const summary = summaries.find((row) => row.main_slug === homeSlug);
+  return {
+    summary,
+    trekCard: summary ? toTrekCard(summary, photosPublicBaseUrl, homeSlug, language) : null,
+    otherTreks: summaries.filter((row) => row.main_slug !== homeSlug).toSorted(byTrekListOrder).map((row) => toTrekCard(row, photosPublicBaseUrl, homeSlug, language)),
+  };
+};
+
+/** The treks' cards: the main trek's (null while it has none) and the others'. */
+export const getTrekCards = async () => {
   const language = await currentLanguage();
-  cacheTag(CACHE_TAGS.pages, CACHE_TAGS.treks, CACHE_TAGS.travelGuides, CACHE_TAGS.trekkingGuides, CACHE_TAGS.reviews, CACHE_TAGS.settings, CACHE_TAGS.adventures);
-  cacheLife(DATABASE_CACHE_LIFE);
+  const [site, summaries] = await Promise.all([readSiteRow(), readTrekSummaries(language)]);
+  const { trekCard, otherTreks } = toTrekCards(summaries, site.home_trek_slug, language);
+  return { language, trekCard, otherTreks };
+};
 
-  const client = createDatabaseClient();
-  const languages = readLanguagesFor(language);
-  const [site, pages, treks, reviews, guides, adventures, adventureSection] = await Promise.all([
-    client.from("web_site").select("*").single(),
-    client.from("web_site_pages").select("*").in("slug", ["home", "about"]).in("locale", languages),
-    client.from("web_treks").select("*").in("locale", languages),
-    client.from("web_reviews").select("*"),
-    client.from("web_travel_guides").select("*").in("locale", languages),
-    client.from("web_adventures").select("*"),
-    client.from("web_adventure_section").select("*").maybeSingle(),
+/** Every published blog, the featured one first, then the newest; and the newest ten, for the menu. */
+export const getGuideLists = async () => readGuides(await currentLanguage());
+
+/** The main trek as Home shows it, or null. */
+export const getHomeTrek = async () => (await readHomeTrek(await currentLanguage())).trek;
+
+/** The reviews the admin chose to show. */
+export const getHomeReviews = async () => readReviews(await currentLanguage());
+
+/** The company section, from About. */
+export const getHomeCompany = async () => toHomeCompany((await readHomePageRows(await currentLanguage())).aboutRow, photosPublicBaseUrl);
+
+/** Home's custom adventures. */
+export const getHomeAdventures = async () => readAdventures(await currentLanguage());
+
+/** Whether a Super admin set the website "Live" in Sites (pages stay out of Google until then). */
+export const isSiteLive = async () => (await readSiteRow()).is_live;
+
+/** Everything the home page shows. Throws when the database can't be read (a failed refresh keeps the last good page). */
+export const getHomeData = async (): Promise<HomeData> => {
+  const language = await currentLanguage();
+  const [site, summaries, { pageRow, aboutRow }, homeTrek, reviews, { allGuides, latestGuides }, adventures] = await Promise.all([
+    readSiteRow(),
+    readTrekSummaries(language),
+    readHomePageRows(language),
+    readHomeTrek(language),
+    readReviews(language),
+    readGuides(language),
+    readAdventures(language),
   ]);
-  if (adventureSection.error) throw new Error(`Could not load the adventures' words: ${adventureSection.error.message}`);
-  const siteRow = check(site, "the website");
-  const pageRows = pickLanguage(check(pages, "the home page"), language, (row) => row.slug);
-  const pageRow = pageRows.find((row) => row.slug === "home");
-  if (!pageRow) throw new Error("Could not load the home page: nothing found");
-  const aboutRow = pageRows.find((row) => row.slug === "about") ?? null;
-  const trekRows = pickLanguage(check(treks, "the treks"), language, (row) => row.main_slug);
-  const guideRows = pickLanguage(check(guides, "the travel guides"), language, (row) => row.main_slug);
-
-  // web_site names the main trek by its main slug; its page in this language is at its address here.
-  const homeSlug = siteRow.home_trek_slug;
-  const summary = trekRows.find((row) => row.main_slug === homeSlug);
-  const homeRows = homeSlug && summary ? await readTrekRows(summary.slug, summary.locale) : null;
+  const { summary, trekCard, otherTreks } = toTrekCards(summaries, site.home_trek_slug, language);
   const top = toHomeTop(pageRow, photosPublicBaseUrl, language);
-  const allGuides = toAllGuides(guideRows, photosPublicBaseUrl, language);
   const shareId = pageRow.share_id ?? pageRow.cover_id;
 
   return {
@@ -59,22 +77,21 @@ export const getHomeData = async (): Promise<HomeData> => {
     // Home in another language exists once its top and its main trek are published in it.
     isInLanguage: pageRow.locale === language && summary?.locale === language,
     top,
-    trek: summary && homeRows?.page ? toHomeTrek({ summary, page: homeRows.page, photos: homeRows.photos, guides: homeRows.guides }, photosPublicBaseUrl, trekFilesPublicBaseUrl, language) : null,
-    trekCard: summary ? toTrekCard(summary, photosPublicBaseUrl, homeSlug, language) : null,
-    // The admin's "Order on the website": the pinned treks first, then popular, then A–Z.
-    otherTreks: trekRows.filter((row) => row.main_slug !== homeSlug).toSorted(byTrekListOrder).map((row) => toTrekCard(row, photosPublicBaseUrl, homeSlug, language)),
-    reviews: toHomeReviews(check(reviews, "the reviews"), photosPublicBaseUrl, new Date(), language),
+    trek: homeTrek.trek,
+    trekCard,
+    otherTreks,
+    reviews,
     // Home is the main trek's page: it shows the posts that trek picked, as on the other treks' pages.
-    guides: toTrekPageGuides(allGuides, homeRows?.page?.guide_slugs ?? []),
+    guides: toTrekPageGuides(allGuides, homeTrek.guideSlugs),
     allGuides,
-    latestGuides: toLatestGuides(guideRows, photosPublicBaseUrl, language),
+    latestGuides,
     company: toHomeCompany(aboutRow, photosPublicBaseUrl),
-    adventures: toHomeAdventures(adventureSection.data, check(adventures, "the adventures"), photosPublicBaseUrl, language),
+    adventures,
     seo: {
       title: pageRow.seo_title.trim() || top.heading,
       description: pageRow.seo_description.trim() || top.intro,
       shareImageBase: shareId ? photoShareUrl(`${photosPublicBaseUrl}/${shareId}`) : undefined,
-      isLive: siteRow.is_live,
+      isLive: site.is_live,
       // The page is the top and the trek: whichever was saved last.
       dates: toPageDates(pageRow.published_at, latestOf(pageRow.updated_at, summary?.updated_at)),
     },

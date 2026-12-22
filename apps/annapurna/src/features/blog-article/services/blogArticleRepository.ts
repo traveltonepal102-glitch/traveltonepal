@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 
 import { photosPublicBaseUrl, trekFilesPublicBaseUrl } from "@/env";
 import { getBlogsPage, listBlogPages } from "@/features/blogs/services/blogsRepository";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getTrekCards, isSiteLive } from "@/features/home/services/homeRepository";
 import { getPageSeoOverrides } from "@/features/site-pages/services/pageSeoOverridesRepository";
 import { CACHE_TAGS, DATABASE_CACHE_LIFE, createDatabaseClient } from "@/lib/database";
 import { currentLanguage } from "@/lib/i18n/currentLanguage";
@@ -24,9 +24,10 @@ export const getBlogArticle = async (slug: string): Promise<BlogArticle | undefi
   cacheLife(DATABASE_CACHE_LIFE);
 
   if (!(await listBlogPages()).some((blog) => blog.slug === slug)) return undefined;
-  const [{ data: page, error }, home, { guides }, { hidden, canonicals }] = await Promise.all([
+  const [{ data: page, error }, { trekCard, otherTreks }, isLive, { guides }, { hidden, canonicals }] = await Promise.all([
     createDatabaseClient().from("web_travel_guide_pages").select("*").eq("slug", slug).eq("locale", language).maybeSingle(),
-    getHomeData(),
+    getTrekCards(),
+    isSiteLive(),
     getBlogsPage(),
     getPageSeoOverrides(),
   ]);
@@ -35,11 +36,11 @@ export const getBlogArticle = async (slug: string): Promise<BlogArticle | undefi
 
   return toBlogArticle({
     page,
-    treks: [...(home.trekCard ? [home.trekCard] : []), ...home.otherTreks],
+    treks: [...(trekCard ? [trekCard] : []), ...otherTreks],
     guides,
     photosBaseUrl: photosPublicBaseUrl,
     filesBaseUrl: trekFilesPublicBaseUrl,
-    isLive: home.seo.isLive,
+    isLive,
     isHidden: hidden.has(pagePath(slug, language)),
     canonicalPath: canonicals.get(pagePath(slug, language)),
   });

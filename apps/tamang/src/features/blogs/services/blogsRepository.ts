@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { photosPublicBaseUrl } from "@/env";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getTrekCards } from "@/features/home/services/homeRepository";
 import { check } from "@/features/home/services/trekRowsRepository";
 import { toSitePageTop } from "@/features/site-pages/sitePageRows";
 import { getSitePageRow } from "@/features/site-pages/services/sitePagesRepository";
@@ -39,7 +39,7 @@ export const getBlogsPage = async (): Promise<BlogsPageData> => {
   const [row, rows, { trekCard }] = await Promise.all([
     getSitePageRow("travel-guides"),
     createDatabaseClient().from("web_travel_guides").select("*").in("locale", readLanguagesFor(language)),
-    getHomeData(),
+    getTrekCards(),
   ]);
   const guides = toBlogListItems(pickLanguage(check(rows, "the travel guides"), language, (guide) => guide.main_slug), photosPublicBaseUrl, language);
   const top = toSitePageTop(row, photosPublicBaseUrl, BLOGS_WORDS[language].travelGuides);

@@ -1,5 +1,5 @@
 import { JsonLd } from "@/components/shared/JsonLd";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getTrekCards } from "@/features/home/services/homeRepository";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
 import { currentLanguage } from "@/lib/i18n/currentLanguage";
 
@@ -21,7 +21,7 @@ import { TeamSection } from "./TeamSection";
  * closing call to the main trek. A section with nothing saved is left out.
  */
 export const AboutPage = async () => {
-  const [about, team, { foundedYear }, { trekCard }, language] = await Promise.all([getAboutContent(), listTeam(), getSiteSettings(), getHomeData(), currentLanguage()]);
+  const [about, team, { foundedYear }, { trekCard }, language] = await Promise.all([getAboutContent(), listTeam(), getSiteSettings(), getTrekCards(), currentLanguage()]);
   const words = ABOUT_WORDS[language].stats;
   const stats: AboutStat[] = [
     ...(about.trekkersGuided ? [{ value: about.trekkersGuided, label: words.travellers }] : []),

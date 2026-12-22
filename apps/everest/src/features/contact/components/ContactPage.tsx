@@ -2,7 +2,7 @@ import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
 import { FaqList } from "@/components/shared/FaqList";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { SectionHeading } from "@/components/shared/SectionHeading";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getTrekCards } from "@/features/home/services/homeRepository";
 import { routesOf } from "@/lib/routes";
 
 import { CONTACT_WORDS } from "../contactWords";
@@ -19,7 +19,7 @@ import { OfficeSection } from "./OfficeSection";
  * what happens next, the office and the questions. A section with nothing in it is left out.
  */
 export const ContactPage = async () => {
-  const [page, { trekCard, otherTreks }] = await Promise.all([getContactPage(), getHomeData()]);
+  const [page, { trekCard, otherTreks }] = await Promise.all([getContactPage(), getTrekCards()]);
   const words = CONTACT_WORDS[page.language];
   const trekNames = [...(trekCard ? [trekCard.name] : []), ...otherTreks.map((trek) => trek.name)];
 

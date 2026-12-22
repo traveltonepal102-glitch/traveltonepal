@@ -8,7 +8,7 @@ import { outlineButton, primaryButton, whatsAppButton } from "@/components/ui/bu
 import { SiteImage } from "@/components/ui/SiteImage";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getTrekCards } from "@/features/home/services/homeRepository";
 import { trekFacts } from "@/features/home/trekFacts";
 import type { HomeTrekCard } from "@/features/home/types";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
@@ -34,7 +34,7 @@ const TrekLink = ({ trek, language }: { trek: HomeTrekCard; language: SiteLangua
 
 /** A page that doesn't exist: what happened, the way home, the website's treks and how to ask. Details left blank in Site settings are left out. */
 export const NotFoundPage = async () => {
-  const [{ language, trekCard, otherTreks }, { phoneDisplay, email }] = await Promise.all([getHomeData(), getSiteSettings()]);
+  const [{ language, trekCard, otherTreks }, { phoneDisplay, email }] = await Promise.all([getTrekCards(), getSiteSettings()]);
   const routes = routesOf(language);
   const words = NOT_FOUND_WORDS[language];
   const treks = [...(trekCard ? [trekCard] : []), ...otherTreks].filter((trek) => trek.hasPage);

@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { OtherLanguageLabel } from "@/components/shared/OtherLanguageLabel";
 import { SocialLinks } from "@/components/shared/SocialLinks";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getHomeReviews, getHomeTrek, getTrekCards } from "@/features/home/services/homeRepository";
 import { NewsletterBox } from "@/features/newsletter/components/NewsletterBox";
 import { getTrekReviewVideos } from "@/features/review-videos/services/reviewVideosRepository";
 import { NAV_WORDS } from "@/features/site-header/navWords";
@@ -28,9 +28,11 @@ type FooterColumn = { title: string; links: { label: string; href: string; langu
  */
 export const SiteFooter = async () => {
   const language = await currentLanguage();
-  const [{ officeAddress, email, phoneDisplay, legalName, licence, social, year }, { trek, trekCard, otherTreks, reviews }] = await Promise.all([
+  const [{ officeAddress, email, phoneDisplay, legalName, licence, social, year }, { trekCard, otherTreks }, trek, reviews] = await Promise.all([
     getSiteSettings(language),
-    getHomeData(),
+    getTrekCards(),
+    getHomeTrek(),
+    getHomeReviews(),
   ]);
   const routes = routesOf(language);
   const words = FOOTER_WORDS[language];

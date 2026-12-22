@@ -5,7 +5,7 @@ import { BlogArticlePage } from "@/features/blog-article/components/BlogArticleP
 import { blogMetadata } from "@/features/blog-article/seo";
 import { getBlogArticle } from "@/features/blog-article/services/blogArticleRepository";
 import { listBlogPages } from "@/features/blogs/services/blogsRepository";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getTrekCards } from "@/features/home/services/homeRepository";
 import { PageSchemasJsonLd } from "@/features/site-pages/components/PageSchemasJsonLd";
 import { followSiteRedirect } from "@/features/site-redirects/services/siteRedirectsRepository";
 import { TrekPage } from "@/features/trek-page/components/TrekPage";
@@ -67,7 +67,7 @@ const SlugPage = async ({ params }: SlugPageProps) => {
 
   // The main trek's page is the home page; a renamed trek's or blog's old address moves on to today's.
   // Addresses are this language's: the main trek's German address moves to the German home page.
-  const [{ trekCard, language }, routes] = await Promise.all([getHomeData(), localRoutes()]);
+  const [{ trekCard, language }, routes] = await Promise.all([getTrekCards(), localRoutes()]);
   const isMainTrek = trekCard?.language === language;
   if (isMainTrek && trekCard?.slug === slug) permanentRedirect(routes.home);
   const moved = await findMovedPath(slug);

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import { JsonLd } from "@/components/shared/JsonLd";
 import { PlanBand } from "@/features/home/components/PlanBand";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getTrekCards } from "@/features/home/services/homeRepository";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
 import { currentLanguage } from "@/lib/i18n/currentLanguage";
 
@@ -23,7 +23,7 @@ import { OfficeSection } from "./OfficeSection";
  * it is left out.
  */
 export const ContactPage = async () => {
-  const [page, { trekCard, otherTreks }, { phoneDigits }, language] = await Promise.all([getContactPage(), getHomeData(), getSiteSettings(), currentLanguage()]);
+  const [page, { trekCard, otherTreks }, { phoneDigits }, language] = await Promise.all([getContactPage(), getTrekCards(), getSiteSettings(), currentLanguage()]);
   // The website's own treks, then the other topics (design: Contact, "I am interested in").
   const topics = [...[...(trekCard ? [trekCard] : []), ...otherTreks].map((trek) => trek.name), ...CONTACT_FORM_WORDS[language].otherTopics];
   const form = { topics, replyTimes: page.replyTimes, hasWhatsApp: Boolean(phoneDigits) };

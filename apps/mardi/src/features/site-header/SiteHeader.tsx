@@ -7,7 +7,7 @@ import { LanguageSwitch } from "@/components/shared/LanguageSwitch";
 import { outlineButton, whatsAppButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getTrekCards } from "@/features/home/services/homeRepository";
 import { getReviewSettings } from "@/features/home/services/reviewSettingsRepository";
 import { trekFacts } from "@/features/home/trekFacts";
 import { offeredLanguages, readyLanguages } from "@/features/page-versions/languageVersions";
@@ -31,7 +31,7 @@ import type { NavMenu } from "./types";
  * language's (a trek not translated yet links to its main language's page and says so).
  */
 export const SiteHeader = async () => {
-  const [{ language, trekCard, otherTreks }, languages, ready, { profile: reviewPage }] = await Promise.all([getHomeData(), offeredLanguages(), readyLanguages(), getReviewSettings()]);
+  const [{ language, trekCard, otherTreks }, languages, ready, { profile: reviewPage }] = await Promise.all([getTrekCards(), offeredLanguages(), readyLanguages(), getReviewSettings()]);
   const settings = await getSiteSettings(language);
   const { phoneDisplay, phoneDigits, email, social } = settings;
   // The strip says "on Google": only the website's own review page there, and only a Google one.

@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { OtherLanguageLabel } from "@/components/shared/OtherLanguageLabel";
 import { ABOUT_SECTIONS } from "@/features/about/sections";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getGuideLists, getTrekCards } from "@/features/home/services/homeRepository";
 import { legalPagesIn } from "@/features/legal/legalPages";
 import { NAV_WORDS } from "@/features/site-header/navWords";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
@@ -24,7 +24,7 @@ type FooterColumn = { title: string; links: { label: string; href: string; langu
  * blank) in five columns; the legal line and links at the bottom. In the page's language.
  */
 export const SiteFooter = async () => {
-  const [{ officeAddress, officeHours, social, year }, { language, trekCard, otherTreks, latestGuides }] = await Promise.all([getSiteSettings(), getHomeData()]);
+  const [{ officeAddress, officeHours, social, year }, { language, trekCard, otherTreks }, { latestGuides }] = await Promise.all([getSiteSettings(), getTrekCards(), getGuideLists()]);
   const routes = routesOf(language);
   const nav = NAV_WORDS[language];
   const words = FOOTER_WORDS[language];

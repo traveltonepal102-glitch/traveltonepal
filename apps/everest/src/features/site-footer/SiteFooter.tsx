@@ -5,7 +5,7 @@ import Link from "next/link";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getGuideLists, getHomeReviews, getTrekCards } from "@/features/home/services/homeRepository";
 import { legalPagesIn } from "@/features/legal/legalPages";
 import { NewsletterBox } from "@/features/newsletter/components/NewsletterBox";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
@@ -32,7 +32,7 @@ const CTA_BUTTON = "inline-flex min-h-12 items-center justify-center gap-2 round
  * the legal line links the legal pages in their menu order.
  */
 export const SiteFooter = async () => {
-  const { language, trekCard, otherTreks, latestGuides, reviews } = await getHomeData();
+  const [{ language, trekCard, otherTreks }, { latestGuides }, reviews] = await Promise.all([getTrekCards(), getGuideLists(), getHomeReviews()]);
   const { officeAddress, officeHours, email, phoneDisplay, legalName, licence, social, year } = await getSiteSettings(language);
   const routes = routesOf(language);
   const nav = NAV_WORDS[language];

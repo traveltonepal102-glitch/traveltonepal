@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { JsonLd } from "@/components/shared/JsonLd";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getTrekCards } from "@/features/home/services/homeRepository";
 import { currentLanguage } from "@/lib/i18n/currentLanguage";
 import { routesOf } from "@/lib/routes";
 
@@ -22,7 +22,7 @@ import { OfficeSection } from "./OfficeSection";
  * the office map beside the questions. A part with nothing in it is left out.
  */
 export const ContactPage = async () => {
-  const [page, { trekCard, otherTreks }, language] = await Promise.all([getContactPage(), getHomeData(), currentLanguage()]);
+  const [page, { trekCard, otherTreks }, language] = await Promise.all([getContactPage(), getTrekCards(), currentLanguage()]);
   const words = CONTACT_WORDS[language];
   const routes = routesOf(language);
   // The website's own treks, then the other topics (design: Contact, "What is it about?").

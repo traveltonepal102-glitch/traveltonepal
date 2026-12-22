@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { EmailLink, ViberLink, WhatsAppLink } from "@/components/shared/ContactLinks";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getTrekCards } from "@/features/home/services/homeRepository";
 import { trekFacts } from "@/features/home/trekFacts";
 import { offeredLanguages, readyLanguages } from "@/features/page-versions/languageVersions";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
@@ -30,7 +30,7 @@ const HEADER_BUTTON = "min-h-11! px-3.5! max-[1099px]:[&>span]:sr-only";
 export const SiteHeader = async () => {
   const [settings, { trekCard, otherTreks }, language, languages, ready] = await Promise.all([
     getSiteSettings(),
-    getHomeData(),
+    getTrekCards(),
     currentLanguage(),
     offeredLanguages(),
     readyLanguages(),

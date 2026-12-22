@@ -7,9 +7,10 @@ import { outlineOnDarkButton, whatsAppButton } from "@/components/ui/buttonStyle
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { showsGoogleReviews } from "@/features/home/reviewsSlot";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getHomeReviews, getHomeTrek } from "@/features/home/services/homeRepository";
 import type { HomeSectionKey } from "@/features/home/types";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
+import { currentLanguage } from "@/lib/i18n/currentLanguage";
 import { routesOf } from "@/lib/routes";
 import type { SiteRoutes } from "@/lib/routes";
 import { SITE_NAME } from "@/lib/site";
@@ -54,7 +55,7 @@ const columnsOf = (routes: SiteRoutes, words: FooterWords): { title: string; lin
 
 /** The footer: the website's details (those filled in), its links, and the way to ask. */
 export const SiteFooter = async () => {
-  const { language, trek, reviews } = await getHomeData();
+  const [language, trek, reviews] = await Promise.all([currentLanguage(), getHomeTrek(), getHomeReviews()]);
   const { officeAddress, officeHours, legalName, licence, panNumber, social, year } = await getSiteSettings(language);
   const words = FOOTER_WORDS[language];
   // "Reviews" jumps to the Google reviews: left out while the main trek hides them or there are none.

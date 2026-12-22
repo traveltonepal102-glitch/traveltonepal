@@ -4,7 +4,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import { photosPublicBaseUrl, trekFilesPublicBaseUrl } from "@/env";
 import { toHomeReviews, toTrekPageGuides } from "@/features/home/homeRows";
 import { toHomeTrek } from "@/features/home/homeTrekRows";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getGuideLists, getHomeAdventures, getHomeCompany, getTrekCards, isSiteLive } from "@/features/home/services/homeRepository";
+import { readTrekSummaries } from "@/features/home/services/homePartsRepository";
 import { check, readTrekRows } from "@/features/home/services/trekRowsRepository";
 import { getPageSeoOverrides } from "@/features/site-pages/services/pageSeoOverridesRepository";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
@@ -44,20 +45,23 @@ export const getTrekPage = async (slug: string): Promise<TrekPageData | null> =>
   cacheLife(DATABASE_CACHE_LIFE);
 
   // A trek's page in this language exists only at its address here, once its text in the language is published.
-  const home = await getHomeData();
-  const card = home.otherTreks.find((other) => other.slug === slug && other.language === language);
-  if (!card?.hasPage) return null;
+  const [{ trekCard, otherTreks }, summaries] = await Promise.all([getTrekCards(), readTrekSummaries(language)]);
+  const card = otherTreks.find((other) => other.slug === slug && other.language === language);
+  // Its summary is the treks list's row in this language (the card above is made from it).
+  const summaryRow = summaries.find((row) => row.slug === slug && row.locale === language);
+  if (!card?.hasPage || !summaryRow) return null;
 
-  const client = createDatabaseClient();
-  const [summary, rows, reviews, { hidden, canonicals }, settings] = await Promise.all([
-    client.from("web_treks").select("*").eq("slug", slug).eq("locale", language).single(),
+  const [rows, reviews, { hidden, canonicals }, settings, company, adventures, { allGuides }, isLive] = await Promise.all([
     readTrekRows(slug, language),
     // Reviews name their trek by its main slug.
-    client.from("web_reviews").select("*").contains("trek_slugs", [card.mainSlug]),
+    createDatabaseClient().from("web_reviews").select("*").contains("trek_slugs", [card.mainSlug]),
     getPageSeoOverrides(),
     getSiteSettings(),
+    getHomeCompany(),
+    getHomeAdventures(),
+    getGuideLists(),
+    isSiteLive(),
   ]);
-  const summaryRow = check(summary, "the trek");
   if (!rows.page) return null;
 
   return {
@@ -65,12 +69,12 @@ export const getTrekPage = async (slug: string): Promise<TrekPageData | null> =>
     top: toTrekTop(summaryRow, rows.page, language),
     trek: toHomeTrek({ summary: summaryRow, page: rows.page, photos: rows.photos, guides: rows.guides }, photosPublicBaseUrl, trekFilesPublicBaseUrl, language),
     card,
-    others: [...(home.trekCard ? [home.trekCard] : []), ...home.otherTreks.filter((other) => other.slug !== slug)],
+    others: [...(trekCard ? [trekCard] : []), ...otherTreks.filter((other) => other.slug !== slug)],
     reviews: toHomeReviews(check(reviews, "the trek's reviews"), photosPublicBaseUrl, new Date(), language),
-    company: home.company,
-    adventures: home.adventures,
-    guides: toTrekPageGuides(home.allGuides, rows.page.guide_slugs),
-    seo: toTrekSeo(summaryRow, rows.page, photosPublicBaseUrl, home.seo.isLive, settings.shareImageBase),
+    company,
+    adventures,
+    guides: toTrekPageGuides(allGuides, rows.page.guide_slugs),
+    seo: toTrekSeo(summaryRow, rows.page, photosPublicBaseUrl, isLive, settings.shareImageBase),
     isHidden: hidden.has(pagePath(slug, language)),
     canonicalPath: canonicals.get(pagePath(slug, language)),
   };

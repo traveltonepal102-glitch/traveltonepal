@@ -6,7 +6,7 @@ import { LanguageSwitch } from "@/components/shared/LanguageSwitch";
 import { outlineButton, outlineOnDarkButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getGuideLists, getTrekCards } from "@/features/home/services/homeRepository";
 import { trekFacts } from "@/features/home/trekFacts";
 import { offeredLanguages, readyLanguages } from "@/features/page-versions/languageVersions";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
@@ -35,9 +35,10 @@ const ICON_FIRST = "w-12 px-0! xl:w-auto xl:px-5!";
  * blogs are the page's language's (one not translated yet links to its main language's page and says so).
  */
 export const SiteHeader = async () => {
-  const [{ phoneDisplay, email, licence, tourismRegistration, memberships }, { language, trekCard, otherTreks, latestGuides, allGuides }, languages, ready] = await Promise.all([
+  const [{ phoneDisplay, email, licence, tourismRegistration, memberships }, { language, trekCard, otherTreks }, { latestGuides, allGuides }, languages, ready] = await Promise.all([
     getSiteSettings(),
-    getHomeData(),
+    getTrekCards(),
+    getGuideLists(),
     offeredLanguages(),
     readyLanguages(),
   ]);

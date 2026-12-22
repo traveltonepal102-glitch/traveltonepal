@@ -38,17 +38,22 @@ const allSites = async () => {
   }
 };
 
+type RefreshTags = readonly WebsiteCacheTag[] | (() => Promise<readonly WebsiteCacheTag[]>);
+
 /**
  * Asks one website to show saved changes now (its cached reads under these tags): for what belongs to one website
  * (treks, guides, reviews, pages, settings). It runs after the admin's response is sent, so Save never waits, and a
  * failure never fails the save: it is logged, and the website catches up within the hour. Nothing is sent without
- * REVALIDATE_SECRET or when the website has no address yet.
+ * REVALIDATE_SECRET or when the website has no address yet. Tags that take a database read to find are passed as a
+ * function, so that read waits too; none found sends nothing.
  */
-export const refreshSiteWebsite = (siteId: string, tags: readonly WebsiteCacheTag[]) => {
+export const refreshSiteWebsite = (siteId: string, tagsOrFind: RefreshTags) => {
   const secret = env.REVALIDATE_SECRET;
   if (!secret) return;
 
   after(async () => {
+    const tags = typeof tagsOrFind === "function" ? await tagsOrFind() : tagsOrFind;
+    if (tags.length === 0) return;
     const sites = siteId === MAIN_SITE_ID ? [MAIN_SITE] : await allSites();
     const site = sites.find((item) => item.id === siteId);
     const address = site && addressOf(site);

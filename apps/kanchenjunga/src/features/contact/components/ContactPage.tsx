@@ -1,7 +1,7 @@
 import { JsonLd } from "@/components/shared/JsonLd";
 import { PageTopDark } from "@/components/shared/PageTopDark";
 import { TrailIcon } from "@/components/ui/TrailIcon";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getTrekCards } from "@/features/home/services/homeRepository";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
 import { routesOf } from "@/lib/routes";
 
@@ -23,7 +23,7 @@ import { OfficeStatus } from "./OfficeStatus";
  * and the questions. A part with nothing in it is left out.
  */
 export const ContactPage = async () => {
-  const [page, { language, trekCard, otherTreks }] = await Promise.all([getContactPage(), getHomeData()]);
+  const [page, { language, trekCard, otherTreks }] = await Promise.all([getContactPage(), getTrekCards()]);
   const settings = await getSiteSettings(language);
   const words = CONTACT_WORDS[language];
   const trekNames = [...(trekCard ? [trekCard.name] : []), ...otherTreks.map((trek) => trek.name)];

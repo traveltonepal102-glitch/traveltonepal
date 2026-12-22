@@ -7,7 +7,7 @@ import { LanguageSwitch } from "@/components/shared/LanguageSwitch";
 import { outlineButton, quietButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getTrekCards } from "@/features/home/services/homeRepository";
 import { trekFacts } from "@/features/home/trekFacts";
 import { offeredLanguages, readyLanguages } from "@/features/page-versions/languageVersions";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
@@ -33,7 +33,7 @@ const MENU_CONTACT_LINK = "inline-flex min-h-11 items-center gap-2.5 text-ink no
  * and the treks are the page's language's (a trek not translated yet links to its main language's page and says so).
  */
 export const SiteHeader = async () => {
-  const [{ phoneDisplay, email, licence }, { language, trekCard, otherTreks }, languages, ready] = await Promise.all([getSiteSettings(), getHomeData(), offeredLanguages(), readyLanguages()]);
+  const [{ phoneDisplay, email, licence }, { language, trekCard, otherTreks }, languages, ready] = await Promise.all([getSiteSettings(), getTrekCards(), offeredLanguages(), readyLanguages()]);
   const routes = routesOf(language);
   const words = NAV_WORDS[language];
   const allTreks = `${routes.home}#other-treks`;

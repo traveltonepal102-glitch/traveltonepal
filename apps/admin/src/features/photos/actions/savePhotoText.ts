@@ -12,15 +12,27 @@ import type { FieldErrors } from "@/lib/forms/fieldErrors";
 import { toFieldErrors } from "@/lib/forms/fieldErrors";
 import { refreshSiteWebsite } from "@/lib/website/refreshWebsite";
 
+import { photoRefreshTags } from "../lib/photoRefreshTags";
 import { photoTextSchema, readPhotoTextForm } from "../schemas/photoTextSchema";
+import { listPhotoUses } from "../services/photoLibraryRepository";
 import { updatePhotoText } from "../services/photosRepository";
+
+/** The tags of the places that use the photo; every tag when they can't be read (the text is saved: show it). */
+const refreshTagsOf = async (photoId: string) => {
+  try {
+    return photoRefreshTags(await listPhotoUses(photoId));
+  } catch (error) {
+    console.error(error);
+    return WEBSITE_CACHE_TAG_VALUES;
+  }
+};
 
 const failure = (message: string, fieldErrors: FieldErrors = {}): EditorSaveState => ({ status: "error", message, fieldErrors });
 
 /**
  * Saves the alt text, caption and place of a photo of the website "Working on" shows (Photos screen, "Choose a photo"
- * window). photoId comes from the browser (bound argument), so it is checked; access is enforced by RLS. A photo can
- * show on any page of its website, so that website refreshes everything.
+ * window). photoId comes from the browser (bound argument), so it is checked; access is enforced by RLS. The website
+ * refreshes only what shows the photo (photoRefreshTags), everything when that can't be read.
  */
 export const savePhotoText = async (photoId: string, _previous: EditorSaveState, formData: FormData): Promise<EditorSaveState> => {
   await requireAdmin();
@@ -38,7 +50,7 @@ export const savePhotoText = async (photoId: string, _previous: EditorSaveState,
     return failure("The text couldn't be saved. Nothing was lost in the form: try Save again in a moment.");
   }
 
-  refreshSiteWebsite(site.id, WEBSITE_CACHE_TAG_VALUES);
+  refreshSiteWebsite(site.id, () => refreshTagsOf(photoId));
   revalidatePath(ADMIN_SECTIONS.photos.href, "layout");
   return { status: "saved" };
 };
