@@ -8,7 +8,7 @@ const sample = BLOG_ENTRY.sample;
 const sections = sample.sections as Record<string, unknown>[];
 
 const problemsOf = (value: unknown) => {
-  const result = readJsonEntry(JSON.stringify(value), BLOG_ENTRY, ["en", "de"]);
+  const result = readJsonEntry(JSON.stringify(value), BLOG_ENTRY, "en");
   return result.isOk ? [] : result.problems;
 };
 

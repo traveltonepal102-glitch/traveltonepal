@@ -48,6 +48,15 @@ export type EntryType = {
   rules: ((values: EntryValues) => EntryIssue[])[];
   /** A real example, with "format" and "language". */
   sample: EntryValues;
+  /** What every language of an item shares in the same order, for Claude and the page: e.g. "days and group prices". */
+  sharedLists: string;
+  /** Whether it has prices, which another language may have in its own currency. */
+  hasPrices: boolean;
+  /**
+   * Another language's JSON against the main language's (`mainName`, e.g. "English"): what differs in the lists every
+   * language shares (days, sections…), in plain words. Empty when it fits.
+   */
+  matchMain: (main: EntryValues, other: EntryValues, mainName: string) => string[];
 };
 
 type Options<Extra = object> = Partial<Pick<FieldBase, "isRequired" | "hint">> & Extra;

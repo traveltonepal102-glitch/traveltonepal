@@ -1,7 +1,7 @@
 import type { EntryType } from "@/features/json-entry/lib/entryFields";
 
 import { BLOG_GROUPS } from "./blogEntryFields";
-import { BLOG_RULES } from "./blogEntryRules";
+import { BLOG_RULES, matchMainBlog } from "./blogEntryRules";
 import BLOG_SAMPLE from "./blogSample.json";
 
 /**
@@ -15,4 +15,7 @@ export const BLOG_ENTRY: EntryType = {
   groups: BLOG_GROUPS,
   rules: BLOG_RULES,
   sample: BLOG_SAMPLE,
+  sharedLists: "sections",
+  hasPrices: false,
+  matchMain: matchMainBlog,
 };

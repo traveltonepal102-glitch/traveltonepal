@@ -12,7 +12,7 @@ const REGION_MONTHS = Array.from({ length: 12 }, () => "possible" as const);
 
 /** The trek JSON as the editor's schema reads it after the JSON check. */
 const editorValuesOf = (json: Record<string, unknown>) => {
-  const entry = readJsonEntry(JSON.stringify(json), TREK_ENTRY, ["en"]);
+  const entry = readJsonEntry(JSON.stringify(json), TREK_ENTRY, "en");
   if (!entry.isOk) throw new Error(entry.problems.join("\n"));
   return trekSchema.safeParse(toTrekForm(entry.values, { regionId: REGION_ID, regionMonths: REGION_MONTHS }));
 };

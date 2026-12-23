@@ -6,7 +6,7 @@ import { EMPTY_TREK_VALUES, SHARED_SECTION_KEYS } from "../constants";
 import type { readTrekForm } from "../schemas/trekSchema";
 
 /** What a trek's JSON can't hold: its region (picked when saving), and that region's months when the JSON has none. */
-type TrekDraftContext = { regionId: string; regionMonths: readonly MonthRating[] };
+export type TrekDraftContext = { regionId: string; regionMonths: readonly MonthRating[] };
 
 const EMPTY = EMPTY_TREK_VALUES as unknown as Record<string, unknown>;
 

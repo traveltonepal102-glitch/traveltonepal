@@ -19,7 +19,7 @@ describe.each([
   ["trek", TREK_ENTRY],
   ["blog post", BLOG_ENTRY],
 ] as [string, EntryType][])("instructions for a %s", (_noun, type) => {
-  const text = claudeInstructions(type, { siteName: "Trek Langtang", language: "de", currency: "EUR" });
+  const text = claudeInstructions(type, { siteName: "Trek Langtang", language: "de", currency: "EUR", main: { language: "en", currency: "USD" } });
 
   it("names every field", () => {
     const missing = [...new Set(keysOf(allFields(type)))].filter((key) => !text.includes(`"${key}"`));
@@ -45,5 +45,12 @@ describe.each([
   it("asks for the website's currency and language", () => {
     expect(text).toContain("per person in Euros (€)");
     expect(text).toContain("Write every text in German.");
+  });
+
+  it("asks another language's JSON to keep the main language's lists, and the main language's not", () => {
+    expect(text).toContain(`This is the German version of a ${type.noun} that also has a JSON in English.`);
+    expect(text).toContain(`keep exactly the same ${type.sharedLists}, in the same order`);
+    const main = claudeInstructions(type, { siteName: "Trek Langtang", language: "en", currency: "USD", main: { language: "en", currency: "USD" } });
+    expect(main).not.toContain("9. This is the");
   });
 });

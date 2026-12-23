@@ -1,10 +1,11 @@
+import { SITE_LANGUAGES } from "@ttn/config/siteLanguage";
 import { describe, expect, it } from "vitest";
 
 import { MAX_ENTRY_LENGTH, readJsonEntry } from "@/features/json-entry/lib/readJsonEntry";
 
 import { TREK_ENTRY } from "./trekEntry";
 
-const read = (value: unknown, languages: ("en" | "de")[] = ["en"]) => readJsonEntry(typeof value === "string" ? value : JSON.stringify(value), TREK_ENTRY, languages);
+const read = (value: unknown, language: "en" | "de" = "en") => readJsonEntry(typeof value === "string" ? value : JSON.stringify(value), TREK_ENTRY, language);
 
 const problemsOf = (value: unknown) => {
   const result = read(value);
@@ -52,8 +53,8 @@ describe("a trek as JSON", () => {
 
   it("checks the format, the language and the JSON itself first", () => {
     expect(problemsOf({ ...sample, format: "ttn-blog/1" })).toEqual(['"format" must be "ttn-trek/1" for a trek (it says "ttn-blog/1").']);
-    expect(problemsOf({ ...sample, language: "de" })[0]).toMatch(/^"language" must be "en" \(English\)/);
-    expect(read({ ...sample, language: "de" }, ["en", "de"]).isOk).toBe(true);
+    expect(problemsOf({ ...sample, language: "de" })[0]).toBe('This is the English JSON, so "language" must be "en" (it says "de"). Paste each language\'s JSON in its own tab.');
+    expect(read({ ...sample, language: "de" }, "de").isOk).toBe(true);
     expect(problemsOf('{ "format": "ttn-trek/1", }')[0]).toMatch(/^This isn't valid JSON/);
     expect(problemsOf("")).toEqual(["Paste the JSON first."]);
   });
@@ -65,7 +66,7 @@ describe("a trek as JSON", () => {
   it("refuses a paste too long to send to Save as draft", () => {
     const tooLong = JSON.stringify({ ...sample, notes: "x".repeat(MAX_ENTRY_LENGTH) });
     expect(problemsOf(tooLong)).toEqual([`This is too long to be one trek (${tooLong.length} characters; up to ${MAX_ENTRY_LENGTH}).`]);
-    // Even at 3 bytes a character it fits the 1 MB a Server Action accepts.
-    expect(MAX_ENTRY_LENGTH * 3).toBeLessThan(1024 * 1024);
+    // One JSON per language goes in one save: even at 3 bytes a character they fit the 1 MB a Server Action accepts.
+    expect(MAX_ENTRY_LENGTH * 3 * SITE_LANGUAGES.length).toBeLessThan(1024 * 1024);
   });
 });

@@ -7,10 +7,11 @@ import { entryProblems } from "./entryProblems";
 import { entrySchema } from "./entrySchema";
 
 /**
- * A pasted entry larger than this is refused (a long trek is ~60 KB). At up to 3 bytes a character it stays under the
- * 1 MB a Server Action accepts, so a JSON that passes Check can always be sent to "Save as draft".
+ * A pasted entry larger than this is refused (a long trek is ~60 KB). One JSON per language is sent together: at up to
+ * 3 bytes a character, one in every language still stays under the 1 MB a Server Action accepts, so JSON that passes
+ * Check can always be sent to "Save as draft".
  */
-export const MAX_ENTRY_LENGTH = 300_000;
+export const MAX_ENTRY_LENGTH = 150_000;
 
 export type JsonEntryResult = { isOk: true; values: EntryValues; language: SiteLanguage } | { isOk: false; problems: string[] };
 
@@ -41,13 +42,11 @@ const parse = (text: string): { value: unknown } | { problem: string } => {
   }
 };
 
-const languageList = (languages: readonly SiteLanguage[]) => languages.map((language) => `"${language}" (${SITE_LANGUAGE_LABELS[language]})`).join(" or ");
-
 /**
- * The pasted text → the checked values, or every problem in plain words. Runs in the browser: nothing is sent
- * or saved. `languages` are the ones the website offers; the JSON must say which one it is written in.
+ * The text pasted for one `language` → the checked values, or every problem in plain words. Runs in the browser
+ * (and again on the server before saving): nothing is sent or saved. The JSON must say it is in that language.
  */
-export const readJsonEntry = (text: string, type: EntryType, languages: readonly SiteLanguage[]): JsonEntryResult => {
+export const readJsonEntry = (text: string, type: EntryType, language: SiteLanguage): JsonEntryResult => {
   const json = withoutFence(text);
   if (!json) return failure("Paste the JSON first.");
   if (json.length > MAX_ENTRY_LENGTH) return failure(`This is too long to be one ${type.noun} (${json.length} characters; up to ${MAX_ENTRY_LENGTH}).`);
@@ -57,10 +56,11 @@ export const readJsonEntry = (text: string, type: EntryType, languages: readonly
   const { value } = parsed;
   if (value === null || typeof value !== "object" || Array.isArray(value)) return failure(`The JSON must be one object, starting with { and ending with }.`);
 
-  const { format, language } = value as { format?: unknown; language?: unknown };
+  const { format, language: written } = value as { format?: unknown; language?: unknown };
   if (format !== type.format) return failure(`"format" must be "${type.format}" for a ${type.noun}${format === undefined ? "" : ` (it says ${JSON.stringify(format)})`}.`);
-  if (!languages.includes(language as SiteLanguage)) {
-    return failure(`"language" must be ${languageList(languages)}, a language this website offers${language === undefined ? "" : ` (it says ${JSON.stringify(language)})`}.`);
+  if (written !== language) {
+    const name = SITE_LANGUAGE_LABELS[language];
+    return failure(`This is the ${name} JSON, so "language" must be "${language}"${written === undefined ? "" : ` (it says ${JSON.stringify(written)})`}. Paste each language's JSON in its own tab.`);
   }
 
   const fields = allFields(type);
@@ -70,5 +70,5 @@ export const readJsonEntry = (text: string, type: EntryType, languages: readonly
   const values = checked.data as EntryValues;
   const ruleIssues = type.rules.flatMap((rule) => rule(values));
   if (ruleIssues.length) return failure(...entryProblems(fields, ruleIssues, value));
-  return { isOk: true, values, language: language as SiteLanguage };
+  return { isOk: true, values, language };
 };

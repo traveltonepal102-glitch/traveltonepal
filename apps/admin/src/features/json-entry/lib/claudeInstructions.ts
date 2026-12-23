@@ -4,7 +4,11 @@ import type { SiteCurrency, SiteLanguage } from "@ttn/config/siteLanguage";
 import type { EntryField, EntryType } from "./entryFields";
 import { allFields } from "./entryFields";
 
-export type InstructionsContext = { siteName: string; language: SiteLanguage; currency: SiteCurrency };
+/**
+ * `language` and `currency` are the JSON's; `main` is the website's main language and its currency: in another
+ * language the JSON is the translation of the main language's.
+ */
+export type InstructionsContext = { siteName: string; language: SiteLanguage; currency: SiteCurrency; main: { language: SiteLanguage; currency: SiteCurrency } };
 
 const optionList = (field: Extract<EntryField, { kind: "choice" | "choices" }>) => field.options.map((option) => (option.label === option.value ? `"${option.value}"` : `"${option.value}" (${option.label})`)).join(", ");
 
@@ -57,11 +61,25 @@ const sectionLines = (fields: readonly EntryField[]) =>
       : [],
   );
 
+/** In another language than the main one: keep the main language's lists and numbers, translate the words. */
+const translationRules = (type: EntryType, { language, currency, main }: InstructionsContext) => {
+  if (language === main.language) return [];
+  const [languageName, mainName] = [SITE_LANGUAGE_LABELS[language], SITE_LANGUAGE_LABELS[main.language]];
+  const prices =
+    type.hasPrices && currency !== main.currency
+      ? ` Prices are the exception: they are in ${SITE_CURRENCY_LABELS[currency]} here, so give them only from a source in ${SITE_CURRENCY_LABELS[currency]} (never convert them), else leave them out.`
+      : "";
+  return [
+    `9. This is the ${languageName} version of a ${type.noun} that also has a JSON in ${mainName}. If I give you that ${mainName} JSON, translate it: keep exactly the same ${type.sharedLists}, in the same order, keep every number and choice as it is, translate every text, and write a ${languageName} "slug" from the ${languageName} name.${prices}`,
+  ];
+};
+
 /**
  * The text the data entry person pastes into Claude with their source material: what to do, the rules, every field
  * with its limits (from the same list the admin checks with), and a sample.
  */
-export const claudeInstructions = (type: EntryType, { siteName, language, currency }: InstructionsContext) => {
+export const claudeInstructions = (type: EntryType, context: InstructionsContext) => {
+  const { siteName, language, currency } = context;
   const fields = allFields(type);
   const languageName = SITE_LANGUAGE_LABELS[language];
   return [
@@ -76,6 +94,7 @@ export const claudeInstructions = (type: EntryType, { siteName, language, curren
     "6. Use only the fields listed. Never add ids, photos, videos, files or links to other items: those are added later in the admin.",
     "7. Reply with the JSON only: valid JSON (double quotes, no comments, no trailing commas), nothing before or after it.",
     "8. Before you reply, check your JSON field by field: count the characters of every text against its limit and shorten any that are over its lower number, and check every choice against its list. Fix what fails, then reply.",
+    ...translationRules(type, context),
     "",
     "Formatted text (fields marked formatted text): paragraphs separated by an empty line (\\n\\n in JSON), \"### \" for a small heading, lines starting with \"- \" or \"1. \" for a list, **bold**, *italic*, [link text](https://example.com) and simple | tables | with a | --- | line under the header row. No other formatting, no HTML, no photos.",
     "",

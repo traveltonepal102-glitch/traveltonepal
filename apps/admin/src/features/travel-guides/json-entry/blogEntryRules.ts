@@ -1,5 +1,8 @@
 import type { EntryIssue, EntryValues } from "@/features/json-entry/lib/entryFields";
 import { slugRule } from "@/features/json-entry/lib/entryRules";
+import { sameLength } from "@/features/json-entry/lib/languageMatch";
+
+import { SECTION_KINDS } from "../sectionKinds";
 
 type Section = { type: string; header?: string[]; rows?: unknown[]; footer?: string[]; totalLabel?: string; total?: string };
 
@@ -27,3 +30,22 @@ const monthsRule = (values: EntryValues): EntryIssue[] =>
 
 /** The blog editor's checks across fields, so a JSON that passes here also passes its Save. */
 export const BLOG_RULES = [slugRule("slug"), tableRule, costRule, monthsRule];
+
+const kindName = (type: string) => SECTION_KINDS.find((kind) => kind.type === type)?.name ?? type;
+
+/**
+ * Another language's blog JSON against the main one's: sections are shared by every language (save_article refuses
+ * a translation that changes them), so the same kinds in the same order; months given in both or neither.
+ */
+export const matchMainBlog = (main: EntryValues, other: EntryValues, mainName: string): string[] => {
+  const count = sameLength(main, other, "sections", "Sections", "section", mainName);
+  if (count.length) return count;
+  const [mainSections, otherSections] = [sectionsOf(main), sectionsOf(other)];
+  const kinds = otherSections.flatMap((section, index) => {
+    const expected = mainSections[index].type;
+    if (section.type === expected) return [];
+    return [`Sections › Section ${index + 1}: it is "${kindName(section.type)}" here but "${kindName(expected)}" in the ${mainName} JSON. Every language has the same sections, in the same order.`];
+  });
+  const months = Boolean(main.months) === Boolean(other.months) ? [] : [`Months: give them in both JSONs or in neither (the ${mainName} JSON ${main.months ? "has them" : "has none"}).`];
+  return [...kinds, ...months];
+};

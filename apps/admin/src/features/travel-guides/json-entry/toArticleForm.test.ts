@@ -8,7 +8,7 @@ import { toArticleForm } from "./toArticleForm";
 
 /** The blog JSON as the editor's schema reads it after the JSON check. */
 const editorValuesOf = (json: Record<string, unknown>) => {
-  const entry = readJsonEntry(JSON.stringify(json), BLOG_ENTRY, ["en"]);
+  const entry = readJsonEntry(JSON.stringify(json), BLOG_ENTRY, "en");
   if (!entry.isOk) throw new Error(entry.problems.join("\n"));
   return articleSchema.safeParse(toArticleForm(entry.values));
 };

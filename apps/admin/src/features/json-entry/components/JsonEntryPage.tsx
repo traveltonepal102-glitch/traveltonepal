@@ -1,25 +1,19 @@
 "use client";
 
-import { SITE_LANGUAGE_LABELS } from "@ttn/config/siteLanguage";
 import { Icon } from "@ttn/ui/icon";
 import type { IconName } from "@ttn/ui/icon";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { useState } from "react";
 
-import { primaryButton, secondaryButton } from "@/components/ui/buttonStyles";
-import { textareaClass } from "@/components/ui/formStyles";
-
+import { useJsonEntries } from "../hooks/useJsonEntries";
 import type { DraftSaveAction } from "../lib/draftSave";
 import type { EntryType } from "../lib/entryFields";
-import type { JsonEntryResult } from "../lib/readJsonEntry";
-import { readJsonEntry } from "../lib/readJsonEntry";
 import type { EntryLanguage } from "../lib/entryLanguages";
+import { isReadyToSave } from "../lib/readJsonEntries";
 import { ClaudeStep } from "./ClaudeStep";
-import { EntryPreview } from "./EntryPreview";
-import { EntryProblems } from "./EntryProblems";
+import { JsonPasteStep } from "./JsonPasteStep";
+import { JsonReviewStep } from "./JsonReviewStep";
 import { SaveDraftStep } from "./SaveDraftStep";
-import { StepCard } from "./StepCard";
 
 type JsonEntryPageProps = {
   type: EntryType;
@@ -38,12 +32,14 @@ type JsonEntryPageProps = {
 
 /**
  * Paste a trek or blog post written by Claude as JSON, check it and read it as the editor would show it, then save it
- * as a new draft (decided 2026-12-23). The check runs in the browser; the save sends only the JSON, checked again on the server.
+ * as a new draft (decided 2026-12-23). The JSON follows the website's languages: one box per language (2026-12-23),
+ * the main language's needed, another's saved as the same item's text in that language. The check runs in the
+ * browser; the save sends only the JSON, checked again on the server.
  */
 export const JsonEntryPage = ({ type, title, icon, back, siteName, languages, saveAction, saveFields }: JsonEntryPageProps) => {
-  const [json, setJson] = useState("");
-  const [result, setResult] = useState<JsonEntryResult | null>(null);
-  const check = () => setResult(readJsonEntry(json, type, languages.map((each) => each.language)));
+  const codes = languages.map((each) => each.language);
+  const { texts, results, current, setCurrent, setText, check } = useJsonEntries(type, codes);
+  const currentLanguage = languages.find((each) => each.language === current) ?? languages[0];
 
   return (
     <div className="flex flex-col gap-5">
@@ -66,49 +62,13 @@ export const JsonEntryPage = ({ type, title, icon, back, siteName, languages, sa
 
       <ClaudeStep type={type} siteName={siteName} languages={languages} />
 
-      <StepCard step={2} title="Paste the JSON" description="Paste Claude's whole answer (a code block around it is fine), then click Check.">
-        <label className="flex flex-col gap-1.5">
-          <span className="sr-only">JSON from Claude</span>
-          <textarea
-            value={json}
-            onChange={(event) => {
-              setJson(event.target.value);
-              // A result shown for other JSON would mislead: check again.
-              setResult(null);
-            }}
-            rows={14}
-            spellCheck={false}
-            placeholder={`{ "format": "${type.format}", "language": "${languages[0].language}", … }`}
-            className={`${textareaClass} font-mono text-caption`}
-          />
-        </label>
-        <div className="flex flex-wrap gap-2.5">
-          <button type="button" onClick={check} className={primaryButton}>
-            <Icon name="task_alt" />
-            Check
-          </button>
-          {json && (
-            <button
-              type="button"
-              onClick={() => {
-                setJson("");
-                setResult(null);
-              }}
-              className={secondaryButton}
-            >
-              Clear
-            </button>
-          )}
-        </div>
-      </StepCard>
+      <JsonPasteStep type={type} languages={codes} current={current} onSelect={setCurrent} texts={texts} results={results} onChange={setText} onCheck={check} />
 
-      {result && (
-        <StepCard step={3} title="Read it through" description={result.isOk ? "Check the words, numbers and lists against your source." : "The JSON can't be used yet."}>
-          {result.isOk ? <EntryPreview type={type} values={result.values} languageName={SITE_LANGUAGE_LABELS[result.language]} /> : <EntryProblems problems={result.problems} />}
-        </StepCard>
+      {results && <JsonReviewStep type={type} language={currentLanguage} main={languages[0]} result={results[current]} isSeveral={languages.length > 1} />}
+
+      {results && isReadyToSave(results) && (
+        <SaveDraftStep action={saveAction} languages={codes.filter((language) => results[language])} texts={texts} noun={type.noun} fields={saveFields} />
       )}
-
-      {result?.isOk && <SaveDraftStep action={saveAction} json={json} noun={type.noun} language={result.language} mainLanguage={languages[0].language} fields={saveFields} />}
     </div>
   );
 };

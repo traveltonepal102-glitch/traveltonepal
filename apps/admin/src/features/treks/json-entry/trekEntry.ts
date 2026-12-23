@@ -1,4 +1,5 @@
 import type { EntryType } from "@/features/json-entry/lib/entryFields";
+import { sameLength } from "@/features/json-entry/lib/languageMatch";
 
 import { TREK_BODY_GROUPS } from "./trekEntryBody";
 import { TREK_RULES } from "./trekEntryRules";
@@ -16,4 +17,11 @@ export const TREK_ENTRY: EntryType = {
   groups: [...TREK_TOP_GROUPS, ...TREK_BODY_GROUPS],
   rules: TREK_RULES,
   sample: TREK_SAMPLE,
+  sharedLists: "days and group prices",
+  hasPrices: true,
+  // Days and group prices are shared by every language (save_trek refuses a translation that changes them).
+  matchMain: (main, other, mainName) => [
+    ...sameLength(main, other, "itinerary", "Days", "day", mainName),
+    ...sameLength(main, other, "groupPrices", "Group rates", "group size", mainName),
+  ],
 };
