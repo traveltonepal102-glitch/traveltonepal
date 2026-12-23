@@ -3,9 +3,9 @@ import Link from "next/link";
 
 import type { ListOrderProps } from "@/components/list-order/ListOrderButton";
 import { ListOrderButton } from "@/components/list-order/ListOrderButton";
-import { primaryButton } from "@/components/ui/buttonStyles";
+import { primaryButton, secondaryButton } from "@/components/ui/buttonStyles";
 
-import { NEW_TREK_PATH } from "../../constants";
+import { NEW_TREK_PATH, TREK_JSON_PATH } from "../../constants";
 import type { TrekListItem } from "../../lib/trekListItem";
 import type { RegionOption } from "../../types";
 import type { CopyTrekProps } from "./CopyTrekButton";
@@ -45,6 +45,10 @@ export const TreksOverview = ({ siteName, treks, regions, copy, order }: TreksOv
       <div className="flex flex-wrap gap-2.5">
         {order && <ListOrderButton {...order} />}
         {copy && <CopyTrekButton {...copy} />}
+        <Link href={TREK_JSON_PATH} className={secondaryButton}>
+          <Icon name="code_blocks" />
+          Enter from JSON
+        </Link>
         <Link href={NEW_TREK_PATH} className={primaryButton}>
           <Icon name="add" />
           Add trek

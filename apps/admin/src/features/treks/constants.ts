@@ -27,6 +27,8 @@ export const TREKS_PATH = "/treks";
  */
 export const INTRO_PHOTO_SITE_IDS: readonly string[] = ["narphu", "everest", "langtang", "kanchenjunga"];
 export const NEW_TREK_PATH = "/treks/new";
+/** Paste a trek written by Claude as JSON (decided 2026-12-23). */
+export const TREK_JSON_PATH = "/treks/json";
 export const trekPath = (trekId: string) => `${TREKS_PATH}/${trekId}`;
 
 /** Where a trek page lives on the main site. */

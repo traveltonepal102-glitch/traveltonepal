@@ -1,0 +1,153 @@
+import type { EntryValues } from "@/features/json-entry/lib/entryFields";
+import { formItems, formRichText, formStrings, formText, formTextOr, formYesNo } from "@/features/json-entry/lib/formInput";
+import type { MonthRating } from "@/lib/supabase/database.types";
+
+import { EMPTY_TREK_VALUES, SHARED_SECTION_KEYS } from "../constants";
+import type { readTrekForm } from "../schemas/trekSchema";
+
+/** What a trek's JSON can't hold: its region (picked when saving), and that region's months when the JSON has none. */
+type TrekDraftContext = { regionId: string; regionMonths: readonly MonthRating[] };
+
+const EMPTY = EMPTY_TREK_VALUES as unknown as Record<string, unknown>;
+
+const points = (value: unknown) => formItems(value).map((point) => ({ title: formText(point.title), text: formText(point.text) }));
+
+/** The plain text fields the JSON shares with the editor's form, by the same name. */
+const TEXT_KEYS = [
+  "name",
+  "slug",
+  "difficulty",
+  "grade",
+  "days",
+  "maxAltitudeM",
+  "distanceKm",
+  "summary",
+  "cardBadge",
+  "startFinish",
+  "dailyWalking",
+  "guideRatio",
+  "seasonLabel",
+  "accommodation",
+  "transport",
+  "highlightsHeading",
+  "suitabilityIntro",
+  "mapPlace",
+  "headline",
+  "shortName",
+  "seoKeyword",
+  "seoTitle",
+  "seoDescription",
+  "guidesIntro",
+  "currentSeason",
+  "trailUpdate",
+  "trailUpdateOn",
+  "category",
+  "protectedArea",
+  "daysNote",
+  "highPoint",
+  "optionalHighPoint",
+  "optionalHighPointM",
+  "activity",
+  "introHeading",
+  "overviewHeading",
+  "regionsHeading",
+  "suitabilityHeading",
+  "itineraryHeading",
+  "routeLine",
+  "inclusionsHeading",
+  "guidesHeading",
+  "elevationHeading",
+  "elevationNote",
+  "routeMapHeading",
+  "trekStart",
+  "trekEnd",
+  "pricingHeading",
+  "pricingIntro",
+  "packingHeading",
+  "knowHeading",
+  "knowIntro",
+  "faqHeading",
+  "similarHeading",
+  "similarIntro",
+] as const;
+
+/**
+ * A checked trek JSON as the trek editor's form sends it (readTrekForm), so trekSchema checks it exactly as a save
+ * from the editor: a new draft, nothing picked from a list, no photos; a text left out starts as in "Add trek".
+ */
+export const toTrekForm = (values: EntryValues, { regionId, regionMonths }: TrekDraftContext): ReturnType<typeof readTrekForm> => ({
+  ...(Object.fromEntries(TEXT_KEYS.map((key) => [key, formTextOr(values, key, EMPTY)])) as Record<(typeof TEXT_KEYS)[number], string>),
+  regionId,
+  routeRegionIds: [],
+  monthRatings: values.monthRatings === undefined ? [...regionMonths] : formStrings(values.monthRatings),
+  status: "draft",
+  seasons: formStrings(values.seasons),
+  tags: formStrings(values.tags),
+  isPopular: "",
+  photoBadges: formItems(values.photoBadges).map((badge) => ({ label: formText(badge.label), icon: formText(badge.icon), tone: formText(badge.tone) })),
+  introduction: formRichText(values.introduction),
+  highlights: points(values.highlights),
+  suitabilityPoints: points(values.suitabilityPoints),
+  itineraryIntro: formRichText(values.itineraryIntro),
+  itinerary: formItems(values.itinerary).map((day) => ({
+    id: "",
+    place: formText(day.place),
+    highPlace: formText(day.highPlace),
+    title: formText(day.title),
+    subtitle: formText(day.subtitle),
+    duration: formText(day.duration),
+    topAltitude: formText(day.topAltitudeM),
+    sleepAltitude: formText(day.sleepAltitudeM),
+    meals: formStrings(day.meals).join(","),
+    isHighPoint: formYesNo(day.isHighPoint),
+    description: formRichText(day.description),
+    photoId: "",
+    regionId: "",
+  })),
+  included: points(values.included),
+  excluded: points(values.excluded),
+  mealBudgetMinUsd: formText(values.mealBudgetMin),
+  mealBudgetMaxUsd: formText(values.mealBudgetMax),
+  mealTrailTips: points(values.mealTrailTips),
+  mealTeahouseNotes: points(values.mealTeahouseNotes),
+  groupPrices: formItems(values.groupPrices).map((price) => ({
+    id: "",
+    label: formText(price.label),
+    shortLabel: formText(price.shortLabel),
+    priceUsd: formText(price.price),
+    team: formText(price.team),
+    isDefault: formYesNo(price.isDefault),
+  })),
+  myMapsId: "",
+  packingLine: formRichText(values.packingLine),
+  packingGroups: formItems(values.packingGroups).map((group) => ({ title: formText(group.title), icon: formText(group.icon), items: points(group.items) })),
+  faqs: formItems(values.faqs).map((topic) => ({
+    title: formText(topic.title),
+    icon: formText(topic.icon),
+    items: formItems(topic.items).map((item) => ({ question: formText(item.question), answer: formRichText(item.answer) })),
+  })),
+  knowTopics: formItems(values.knowTopics).map((topic) => ({
+    icon: formText(topic.icon),
+    title: formText(topic.title),
+    body: formRichText(topic.body),
+    note: formText(topic.note),
+    media: "",
+  })),
+  routeMapLine: formRichText(values.routeMapLine),
+  monthsLine: formRichText(values.monthsLine),
+  sharePhotoId: "",
+  introPhotoId: "",
+  canonicalPath: "",
+  hideFromGoogle: "",
+  similarTrekIds: [],
+  articleIds: [],
+  // Every shared section shows, as on a new trek; the order is the default one.
+  sharedSectionsShown: [...SHARED_SECTION_KEYS],
+  sectionOrder: [],
+  videos: [],
+  reviewVideos: [],
+  pdfMapPath: "",
+  gpxTrackPath: "",
+  guideIds: [],
+  photos: { coverPhotoId: "", galleryPhotoIds: [], details: [] },
+});

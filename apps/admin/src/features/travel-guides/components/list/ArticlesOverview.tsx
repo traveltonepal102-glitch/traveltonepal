@@ -7,10 +7,10 @@ import { useState } from "react";
 
 import type { ListOrderProps } from "@/components/list-order/ListOrderButton";
 import { ListOrderButton } from "@/components/list-order/ListOrderButton";
-import { primaryButton } from "@/components/ui/buttonStyles";
+import { primaryButton, secondaryButton } from "@/components/ui/buttonStyles";
 import { inputClass } from "@/components/ui/formStyles";
 
-import { ARTICLE_STATUSES, ARTICLE_TOPICS, NEW_ARTICLE_PATH } from "../../constants";
+import { ARTICLE_JSON_PATH, ARTICLE_STATUSES, ARTICLE_TOPICS, NEW_ARTICLE_PATH } from "../../constants";
 import type { ArticleListItem } from "../../lib/articleListItem";
 import { NO_ARTICLE_FILTERS, filterArticles } from "../../lib/articleListItem";
 import type { ArticleOptions } from "../../types";
@@ -52,6 +52,10 @@ export const ArticlesOverview = ({ siteName, articles, authors, today, order }: 
         </div>
         <div className="flex flex-wrap gap-2.5">
           {order && <ListOrderButton {...order} />}
+          <Link href={ARTICLE_JSON_PATH} className={secondaryButton}>
+            <Icon name="code_blocks" />
+            Enter from JSON
+          </Link>
           <Link href={NEW_ARTICLE_PATH} className={primaryButton}>
             <Icon name="add" />
             Add travel guide

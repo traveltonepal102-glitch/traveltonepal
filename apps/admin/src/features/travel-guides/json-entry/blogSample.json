@@ -1,0 +1,124 @@
+{
+  "format": "ttn-blog/1",
+  "language": "en",
+  "title": "Melamchi, Nepal",
+  "slug": "melamchi-nepal",
+  "topic": "planning",
+  "intro": "Melamchi is a small market town in Sindhupalchowk, 3 to 4 hours by road from Kathmandu, and the gateway to Helambu. Here is how to get there, what to do on a short stop and where the road goes next.",
+  "cardText": "The gateway to Helambu: how to get there from Kathmandu, what to do on a stop and where to go next.",
+  "highlightTag": "3 to 4 hours from Kathmandu",
+  "updatedLine": "Updated December 2026",
+  "facts": [
+    {
+      "icon": "route",
+      "label": "Location",
+      "value": "Sindhupalchowk, northeast of Kathmandu"
+    },
+    {
+      "icon": "altitude",
+      "label": "Altitude",
+      "value": "About 870 m"
+    },
+    {
+      "icon": "schedule",
+      "label": "From Kathmandu",
+      "value": "3 to 4 hours by road"
+    },
+    {
+      "icon": "calendar_month",
+      "label": "Best time",
+      "value": "October to November, March to May"
+    }
+  ],
+  "sections": [
+    {
+      "type": "quick",
+      "body": "Most trekkers stop here for lunch on the way to [Helambu](https://treklangtang.com/helambu/), and that is enough. Eat, walk through the market, look at the river and drive on. You only need to stay overnight if you arrive late or want to explore the nearby villages."
+    },
+    {
+      "type": "table",
+      "heading": "Town, Village or River: Which One Do You Mean?",
+      "header": [
+        "Name",
+        "What it is"
+      ],
+      "rows": [
+        [
+          "Melamchi Bazaar (or Melamchi Pul Bazaar)",
+          "The market town at about 870 m. This guide is about the town."
+        ],
+        [
+          "Melamchi Gaon (or Melamchighyang)",
+          "A Hyolmo village at about 2,590 m, high up in Helambu"
+        ],
+        [
+          "Melamchi River",
+          "The river that flows down from Helambu to the town"
+        ],
+        [
+          "Melamchi Water Supply Project",
+          "The tunnel that carries river water to Kathmandu"
+        ]
+      ],
+      "firstColumnIsHeading": true
+    },
+    {
+      "type": "text",
+      "heading": "Where Is the Town?",
+      "tocLabel": "Where it is",
+      "body": "The town is in Sindhupalchowk district, northeast of Kathmandu, where the Melamchi River meets the Indrawati River. At about 870 m, it is lower and warmer than Kathmandu, so altitude sickness is not a concern here.\n\n***Image: ****The town stands along the river, below forested hills.*"
+    },
+    {
+      "type": "map",
+      "place": "Melamchi Bazaar, Sindhupalchowk, Nepal"
+    },
+    {
+      "type": "text",
+      "heading": "How to Get There From Kathmandu",
+      "tocLabel": "Getting there",
+      "body": "Take a bus or shared jeep from Narayantar Bus Park in Jorpati. The drive takes 3 to 4 hours in normal road conditions."
+    },
+    {
+      "type": "paragraph",
+      "body": "### Which road do you take?\n\nThe usual road goes through **Sankhu** and **Jaharsinghpauwa**, and it is the shorter one. If it is in bad condition, drivers go through **Dhulikhel** and **Panchkhal** instead.\n\n### When should you travel back?\n\nTravel back in daylight. The fare is the same as on the way there. Ask at the bus counter about the last departure as soon as you arrive.\n\n***Image: ****A local jeep, with the luggage tied on the roof.*"
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "body": "**Do not swim in the river:** The current is strong and the water can rise without warning. Before you fish, ask locally if it is allowed."
+    },
+    {
+      "type": "quote",
+      "text": "The wide riverbed reminds me how powerful Himalayan rivers can be. I admire how people here keep rebuilding their homes and businesses. (Sandip Kshetri)"
+    },
+    {
+      "type": "faq",
+      "items": [
+        {
+          "question": "How long is the drive from Kathmandu?",
+          "answer": "It takes 3 to 4 hours in normal road conditions."
+        },
+        {
+          "question": "Where does the bus leave from in Kathmandu?",
+          "answer": "Buses and shared jeeps leave from Narayantar Bus Park in Jorpati."
+        },
+        {
+          "question": "Is the town the same as Melamchi Gaon?",
+          "answer": "No. The town is at about 870 m, and Melamchi Gaon is a Hyolmo village at about 2,590 m in Helambu."
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "heading": "Going on to Helambu?",
+      "message": "Hello! I would like to travel to Helambu. How is the road now? My dates are:",
+      "buttonText": "Ask us on WhatsApp"
+    }
+  ],
+  "helpHeading": "Planning a trip to Helambu?",
+  "helpText": "Tell us your dates and how many days you have. We check the road and suggest the best trek for you.",
+  "helpMessage": "Hello! I would like to visit Helambu. I have this many days:",
+  "seoTitle": "Melamchi, Nepal: Map, How to Get There & Travel Tips",
+  "seoDescription": "A guide to the gateway town for Helambu: where it is, how to get there from Kathmandu, what to do on a lunch stop and which treks pass through.",
+  "seoKeyword": "melamchi"
+}

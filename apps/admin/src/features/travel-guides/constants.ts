@@ -4,6 +4,8 @@ import type { ArticleStatus, ArticleTopic, ArticleValues, FactIcon, MonthEntry }
 
 export const TRAVEL_GUIDES_PATH = ADMIN_SECTIONS.travelGuides.href;
 export const NEW_ARTICLE_PATH = `${TRAVEL_GUIDES_PATH}/new`;
+/** Paste a blog post written by Claude as JSON (decided 2026-12-23). */
+export const ARTICLE_JSON_PATH = `${TRAVEL_GUIDES_PATH}/json`;
 export const articlePath = (articleId: string) => `${TRAVEL_GUIDES_PATH}/${articleId}`;
 
 /** Hard limits, the same as the database checks (supabase/migrations/20261024260000_travel_guides.sql). */
