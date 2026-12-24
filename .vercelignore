@@ -1,0 +1,14 @@
+# The deploy script (scripts/deploy-sites.sh) uploads the repo root with `vercel deploy`: never send secrets or build output.
+.env
+.env.*
+**/.env
+**/.env.*
+node_modules
+**/node_modules
+.next
+**/.next
+**/.turbo
+**/coverage
+**/*.tsbuildinfo
+.DS_Store
+supabase/.temp

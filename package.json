@@ -16,7 +16,8 @@
     "dev:mardi": "pnpm --filter mardi dev",
     "dev:langtang": "pnpm --filter langtang dev",
     "dev:tamang": "pnpm --filter tamang dev",
-    "dev:kanchenjunga": "pnpm --filter kanchenjunga dev"
+    "dev:kanchenjunga": "pnpm --filter kanchenjunga dev",
+    "deploy:sites": "bash scripts/deploy-sites.sh"
   },
   "devEngines": {
     "packageManager": {
