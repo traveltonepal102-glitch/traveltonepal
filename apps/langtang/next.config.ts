@@ -1,3 +1,4 @@
+import { NO_HTML_LIMITED_BOTS } from "@ttn/config/htmlLimitedBots";
 import { VARIANT_WIDTHS } from "@ttn/ui/lib/photos";
 import type { NextConfig } from "next";
 
@@ -39,6 +40,8 @@ const WORDPRESS_REDIRECTS = [
 const LANGUAGE_RULES = languageNextConfig(SITE_ROUTES);
 
 const nextConfig: NextConfig = {
+  // Bots get the page built ahead like everyone else (PageSpeed, Bing, link previews): see @ttn/config/htmlLimitedBots.
+  htmlLimitedBots: NO_HTML_LIMITED_BOTS,
   // Every address ends with "/" (decided 2026-12-10), as on the WordPress website this one replaces: "/about" moves to
   // "/about/" (308), files ("/sitemap.xml", "/icons.svg") keep theirs. lib/routes.ts writes every address this way.
   trailingSlash: true,

@@ -1,3 +1,4 @@
+import { NO_HTML_LIMITED_BOTS } from "@ttn/config/htmlLimitedBots";
 import { VARIANT_WIDTHS } from "@ttn/ui/lib/photos";
 import type { NextConfig } from "next";
 
@@ -26,6 +27,8 @@ const SECURITY_HEADERS = [
 const LANGUAGE_RULES = languageNextConfig(SITE_ROUTES);
 
 const nextConfig: NextConfig = {
+  // Bots get the page built ahead like everyone else (PageSpeed, Bing, link previews): see @ttn/config/htmlLimitedBots.
+  htmlLimitedBots: NO_HTML_LIMITED_BOTS,
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
