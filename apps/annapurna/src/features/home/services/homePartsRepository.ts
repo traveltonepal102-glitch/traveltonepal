@@ -1,5 +1,6 @@
 import "server-only";
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
+import { trekCacheTag } from "@ttn/config/websiteCache";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { photosPublicBaseUrl, trekFilesPublicBaseUrl } from "@/env";
@@ -88,8 +89,10 @@ export const readHomeTrek = async (language: SiteLanguage) => {
   cacheLife(DATABASE_CACHE_LIFE);
   const [{ home_trek_slug: homeSlug }, summaries] = await Promise.all([readSiteRow(), readTrekSummaries(language)]);
   const summary = summaries.find((row) => row.main_slug === homeSlug);
-  if (!homeSlug || !summary) return { trek: null, guideSlugs: [] };
-  const { page, photos, guides } = await readTrekRows(summary.slug, summary.locale);
-  if (!page) return { trek: null, guideSlugs: [] };
-  return { trek: toHomeTrek({ summary, page, photos, guides }, photosPublicBaseUrl, trekFilesPublicBaseUrl, language), guideSlugs: page.guide_slugs };
+  if (!homeSlug || !summary) return { trek: null, guideSlugs: [], updatedAt: undefined };
+  // Its own saves refresh it too, by its own tag.
+  cacheTag(trekCacheTag(summary.main_slug));
+  const { page, photos, guides, updatedAt } = await readTrekRows(summary.slug, summary.locale);
+  if (!page) return { trek: null, guideSlugs: [], updatedAt: undefined };
+  return { trek: toHomeTrek({ summary, page, photos, guides }, photosPublicBaseUrl, trekFilesPublicBaseUrl, language), guideSlugs: page.guide_slugs, updatedAt };
 };

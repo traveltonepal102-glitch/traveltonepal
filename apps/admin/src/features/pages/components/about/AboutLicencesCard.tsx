@@ -1,9 +1,9 @@
 import { Icon } from "@ttn/ui/icon";
 import { cn } from "@ttn/ui/lib/utils";
-import Link from "next/link";
 
 import { secondaryButton } from "@/components/ui/buttonStyles";
 import { FormSection } from "@/components/ui/FormSection";
+import { Link } from "@/components/ui/Link";
 import { ADMIN_SECTIONS } from "@/features/shell/navigation";
 import type { FieldErrors } from "@/lib/forms/fieldErrors";
 

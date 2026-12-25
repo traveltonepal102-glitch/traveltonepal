@@ -4,13 +4,13 @@ import { canHaveSeveralLanguages, codeLanguagesOf } from "@ttn/config/sites";
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { Icon } from "@ttn/ui/icon";
 import { cn } from "@ttn/ui/lib/utils";
-import Link from "next/link";
 
 import type { EditorSaveAction } from "@/components/editor/types";
 import { useEditorForm } from "@/components/editor/useEditorForm";
 import { primaryButton, secondaryButton } from "@/components/ui/buttonStyles";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { FormSection } from "@/components/ui/FormSection";
+import { Link } from "@/components/ui/Link";
 import { Switch } from "@/components/ui/Switch";
 import { TextField } from "@/components/ui/TextField";
 

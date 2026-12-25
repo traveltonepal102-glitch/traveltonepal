@@ -1,7 +1,6 @@
 "use server";
 
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
-import { WEBSITE_CACHE_TAGS } from "@ttn/config/websiteCache";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -15,7 +14,9 @@ import { readTranslationFields, TRANSLATION_FIELD_NAMES, translationFieldsSchema
 import type { FieldErrors } from "@/lib/forms/fieldErrors";
 import { toFieldErrors } from "@/lib/forms/fieldErrors";
 import { removeUnusedTrekFile } from "@/lib/storage/trekFiles";
+import { readPublicTrek } from "@/lib/website/publicPageRepository";
 import { refreshSiteWebsite } from "@/lib/website/refreshWebsite";
+import { NOT_PUBLIC, trekSaveTags } from "@/lib/website/savedPageTags";
 
 import { TREKS_PATH, trekPath } from "../constants";
 import { readTrekForm, trekSchema } from "../schemas/trekSchema";
@@ -59,7 +60,7 @@ export const saveTrek = async (siteId: string, trekId: string | null, language: 
     });
   }
 
-  const previousFiles = trekId ? await getTrekFilePaths(trekId) : [];
+  const [previousFiles, publicBefore] = trekId ? await Promise.all([getTrekFilePaths(trekId), readPublicTrek(siteId, trekId)]) : [[], NOT_PUBLIC];
   const result = await saveTrekToDatabase(parsed.data, trekId, siteId, translation?.success ? { language, fields: translation.data } : undefined);
   if (!result.ok) {
     if (result.reason === "slug_taken") {
@@ -73,8 +74,8 @@ export const saveTrek = async (siteId: string, trekId: string | null, language: 
   const kept = [parsed.data.pdfMapPath, parsed.data.gpxTrackPath];
   await Promise.all(previousFiles.filter((path) => !kept.includes(path)).map(removeUnusedTrekFile));
 
-  // Every language's pages read under the shared tag (each is cached per language), and a translation changes the others' hreflang links too.
-  refreshSiteWebsite(siteId, [WEBSITE_CACHE_TAGS.treks]);
+  // Only the pages that show what changed (trekSaveTags), in every language: compared once the response is sent.
+  refreshSiteWebsite(siteId, async () => trekSaveTags(publicBefore, await readPublicTrek(siteId, result.trekId)));
   revalidatePath(TREKS_PATH);
   revalidatePath(trekPath(result.trekId));
   if (trekId === null) redirect(`${trekPath(result.trekId)}?added=1`);

@@ -2,12 +2,11 @@
 
 import { Icon } from "@ttn/ui/icon";
 
-import { usageLabel } from "../../lib/pickerSearch";
-import type { PickerPhoto } from "../../types";
+import type { NamedPhoto } from "../../types";
 import { PhotoImage } from "../PhotoImage";
 
 type PickerTileProps = {
-  photo: PickerPhoto;
+  photo: NamedPhoto;
   isSelected: boolean;
   /** A gallery's window is full: only chosen photos can be clicked (to take them away). */
   isDisabled: boolean;
@@ -15,7 +14,7 @@ type PickerTileProps = {
   onPreview: () => void;
 };
 
-const photoName = (photo: PickerPhoto) => photo.place || photo.originalName || "No place given";
+const photoName = (photo: NamedPhoto) => photo.place || photo.originalName || "No place given";
 
 /** One library photo in the window: click to choose it; the corner button shows it large first. */
 export const PickerTile = ({ photo, isSelected, isDisabled, onPick, onPreview }: PickerTileProps) => (
@@ -30,9 +29,6 @@ export const PickerTile = ({ photo, isSelected, isDisabled, onPick, onPreview }:
       <PhotoImage photo={photo} alt="" sizes="180px" className="block aspect-4/3 h-auto w-full object-cover" />
       <span className="flex flex-col gap-0.5 bg-surface px-2 py-1">
         <span className="truncate text-[11px] font-semibold text-text">{photoName(photo)}</span>
-        {photo.useCount !== null && (
-          <span className={photo.useCount ? "text-[10px] text-muted-foreground" : "text-[10px] font-bold text-brand"}>{usageLabel(photo.useCount)}</span>
-        )}
       </span>
       {isSelected && (
         <span className="absolute top-1.5 left-1.5 inline-flex rounded-full bg-surface text-brand">

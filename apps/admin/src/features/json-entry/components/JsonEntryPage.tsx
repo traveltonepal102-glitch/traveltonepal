@@ -2,8 +2,9 @@
 
 import { Icon } from "@ttn/ui/icon";
 import type { IconName } from "@ttn/ui/icon";
-import Link from "next/link";
 import type { ReactNode } from "react";
+
+import { Link } from "@/components/ui/Link";
 
 import { useJsonEntries } from "../hooks/useJsonEntries";
 import type { DraftSaveAction } from "../lib/draftSave";

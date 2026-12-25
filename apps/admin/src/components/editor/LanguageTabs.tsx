@@ -1,7 +1,8 @@
 import { SITE_LANGUAGE_LABELS } from "@ttn/config/siteLanguage";
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { cn } from "@ttn/ui/lib/utils";
-import Link from "next/link";
+
+import { Link } from "@/components/ui/Link";
 
 /** One language's tab: where it opens the editor, and the note under the language's name. */
 export type LanguageTab = { language: SiteLanguage; href: string; note: string; isAlert?: boolean };

@@ -2,7 +2,8 @@
 
 import { Icon } from "@ttn/ui/icon";
 import { cn } from "@ttn/ui/lib/utils";
-import Link from "next/link";
+
+import { Link } from "@/components/ui/Link";
 
 import { useEditorSectionLinks } from "./EditorSectionLinks";
 

@@ -1,5 +1,6 @@
 import { Icon } from "@ttn/ui/icon";
-import Link from "next/link";
+
+import { Link } from "@/components/ui/Link";
 
 import type { RemoveBlockerGroup } from "./types";
 

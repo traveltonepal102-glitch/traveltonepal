@@ -1,8 +1,8 @@
 import { Icon } from "@ttn/ui/icon";
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { primaryButton } from "@/components/ui/buttonStyles";
+import { Link } from "@/components/ui/Link";
 import { LibraryFolderNav } from "@/features/photos/components/LibraryFolderNav";
 import { MediaLibraryHeader } from "@/features/photos/components/MediaLibraryHeader";
 

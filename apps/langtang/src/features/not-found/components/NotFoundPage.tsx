@@ -5,7 +5,7 @@ import { OtherLanguageLabel } from "@/components/shared/OtherLanguageLabel";
 import { outlineButton, primaryButton } from "@/components/ui/buttonStyles";
 import { SiteImage } from "@/components/ui/SiteImage";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
-import { getHomeData } from "@/features/home/services/homeRepository";
+import { getGuideLists, getHomePhoto, getTrekCards } from "@/features/home/services/homeRepository";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
 import { whatsAppUrl } from "@/lib/contactLinks";
 import { routesOf } from "@/lib/routes";
@@ -20,11 +20,11 @@ import { NotFoundSearch } from "./NotFoundSearch";
  * people look for, in the page's language. The route answers a real 404 status.
  */
 export const NotFoundPage = async () => {
-  const [home, { phoneDisplay }] = await Promise.all([getHomeData(), getSiteSettings()]);
-  const { language } = home;
+  // Next.js puts this page into every other page, so it reads only what it shows: all of Home's data here made every
+  // save of the main trek, a review or an adventure rebuild the whole website (2026-12-25).
+  const [{ language, trekCard }, { allGuides }, photo, { phoneDisplay }] = await Promise.all([getTrekCards(), getGuideLists(), getHomePhoto(), getSiteSettings()]);
   const words = NOT_FOUND_WORDS[language];
-  const links = popularLinks(home);
-  const photo = home.top.photo;
+  const links = popularLinks({ language, trekCard, allGuides });
 
   return (
     <main id="main">

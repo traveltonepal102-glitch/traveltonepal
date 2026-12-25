@@ -1,5 +1,4 @@
 import { Icon } from "@ttn/ui/icon";
-import Link from "next/link";
 
 import { PhotoImage } from "@/features/photos/components/PhotoImage";
 import { formatDateTime } from "@/utils/formatDateTime";
@@ -8,6 +7,7 @@ import { ARTICLE_TOPICS, articlePath } from "../../constants";
 import type { ArticleListItem } from "../../lib/articleListItem";
 import { feedbackSummary } from "../../lib/guideFeedback";
 import { LanguageStatusChips } from "@/components/editor/LanguageStatusChips";
+import { Link } from "@/components/ui/Link";
 
 import { ArticleStatusLine } from "../ArticleStatusLine";
 

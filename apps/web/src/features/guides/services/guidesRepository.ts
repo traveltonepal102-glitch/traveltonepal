@@ -10,7 +10,7 @@ import type { GuideSummary, TravelGuide } from "../types";
 
 /** The published travel guides (date come). Throws when the database can't be read (a failed refresh keeps the last good page). */
 const readGuideRows = async () => {
-  "use cache";
+  "use cache: remote";
   cacheTag(CACHE_TAGS.travelGuides);
   cacheLife(DATABASE_CACHE_LIFE);
 

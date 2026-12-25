@@ -1,12 +1,12 @@
 "use client";
 
 import { Icon } from "@ttn/ui/icon";
-import Link from "next/link";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
 import type { EditorSaveAction } from "@/components/editor/types";
 import { primaryButton } from "@/components/ui/buttonStyles";
+import { Link } from "@/components/ui/Link";
 
 import { NEW_REVIEW_PATH } from "../../constants";
 import { NO_REVIEW_FILTERS, filterReviews, placementOn, reviewTopic } from "../../lib/reviewFilters";

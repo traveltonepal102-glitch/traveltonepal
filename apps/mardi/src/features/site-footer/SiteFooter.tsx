@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { OtherLanguageLabel } from "@/components/shared/OtherLanguageLabel";
 import { SocialLinks } from "@/components/shared/SocialLinks";
-import { getHomeReviews, getHomeTrek, getTrekCards } from "@/features/home/services/homeRepository";
+import { getHomeReviews, getHomeTrekOutline, getTrekCards } from "@/features/home/services/homeRepository";
 import { NewsletterBox } from "@/features/newsletter/components/NewsletterBox";
 import { getTrekReviewVideos } from "@/features/review-videos/services/reviewVideosRepository";
 import { NAV_WORDS } from "@/features/site-header/navWords";
@@ -31,7 +31,7 @@ export const SiteFooter = async () => {
   const [{ officeAddress, email, phoneDisplay, legalName, licence, social, year }, { trekCard, otherTreks }, trek, reviews] = await Promise.all([
     getSiteSettings(language),
     getTrekCards(),
-    getHomeTrek(),
+    getHomeTrekOutline(),
     getHomeReviews(),
   ]);
   const routes = routesOf(language);

@@ -1286,12 +1286,12 @@ export type Database = {
         Returns: string[];
       };
       photo_uses: {
-        Args: { p_photo_id?: string };
+        Args: { p_photo_id?: string; p_site_id?: string };
         Returns: { photo_id: string; kind: string; item_id: string; item_label: string; detail: string }[];
       };
       search_library_photos: {
         Args: { p_query?: string; p_region_id?: string; p_trek_id?: string; p_limit?: number; p_offset?: number; p_site_id: string };
-        Returns: (PickerPhotoRow & { use_count: number })[];
+        Returns: (PickerPhotoRow & { use_count: null })[];
       };
       photos_named: {
         Args: { p_names: string[]; p_site_id: string };

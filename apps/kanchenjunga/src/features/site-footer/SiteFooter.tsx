@@ -5,7 +5,7 @@ import { BrandLogo } from "@/components/shared/BrandLogo";
 import { OtherLanguageLabel } from "@/components/shared/OtherLanguageLabel";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { showsGoogleReviews } from "@/features/home/reviewsSlot";
-import { getHomeReviews, getHomeTrek, getTrekCards } from "@/features/home/services/homeRepository";
+import { getHomeReviews, getHomeTrekOutline, getTrekCards } from "@/features/home/services/homeRepository";
 import { NAV_WORDS } from "@/features/site-header/navWords";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
 import { currentLanguage } from "@/lib/i18n/currentLanguage";
@@ -30,7 +30,7 @@ export const SiteFooter = async () => {
   const [{ officeAddress, officeHours, email, phoneDisplay, legalName, licence, social, year }, { trekCard, otherTreks }, trek, reviews] = await Promise.all([
     getSiteSettings(language),
     getTrekCards(),
-    getHomeTrek(),
+    getHomeTrekOutline(),
     getHomeReviews(),
   ]);
   const routes = routesOf(language);

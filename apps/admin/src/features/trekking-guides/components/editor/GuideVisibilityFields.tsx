@@ -1,7 +1,7 @@
 import { Icon } from "@ttn/ui/icon";
-import Link from "next/link";
 
 import { FormGroup } from "@/components/editor/FormGroup";
+import { Link } from "@/components/ui/Link";
 import { Switch } from "@/components/ui/Switch";
 import { trekPath } from "@/features/treks/constants";
 

@@ -1,10 +1,10 @@
 import { Icon } from "@ttn/ui/icon";
 import { cn } from "@ttn/ui/lib/utils";
-import Link from "next/link";
 import { useId } from "react";
 
 import { FieldError } from "@/components/ui/FieldError";
 import { inputClass, labelClass } from "@/components/ui/formStyles";
+import { Link } from "@/components/ui/Link";
 import { PhotoImage } from "@/features/photos/components/PhotoImage";
 import { NEW_GUIDE_PATH } from "@/features/trekking-guides/constants";
 

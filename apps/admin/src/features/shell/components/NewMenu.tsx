@@ -3,9 +3,9 @@
 import { Menu } from "@base-ui/react/menu";
 import { Icon } from "@ttn/ui/icon";
 import { cn } from "@ttn/ui/lib/utils";
-import Link from "next/link";
 
 import { primaryButton } from "@/components/ui/buttonStyles";
+import { Link } from "@/components/ui/Link";
 
 import type { NewItem, NewItemTone } from "../newItems";
 

@@ -1,7 +1,6 @@
 "use client";
 
 import { Icon } from "@ttn/ui/icon";
-import Link from "next/link";
 import { useId, useState } from "react";
 import type { ChangeEvent } from "react";
 
@@ -10,6 +9,7 @@ import { ghostIconButton } from "@/components/ui/buttonStyles";
 import { FieldError } from "@/components/ui/FieldError";
 import { FormSection } from "@/components/ui/FormSection";
 import { inputClass, labelClass } from "@/components/ui/formStyles";
+import { Link } from "@/components/ui/Link";
 import { PhotoImage } from "@/features/photos/components/PhotoImage";
 import { TREKKING_GUIDES_PATH } from "@/features/trekking-guides/constants";
 import { guideSuggestions } from "@/features/trekking-guides/lib/guideOptions";

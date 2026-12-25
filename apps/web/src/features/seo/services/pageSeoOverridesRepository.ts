@@ -12,7 +12,7 @@ import { type SitemapSource, sitemapPaths } from "../sitemapEntries";
 
 /** The pages that name another page as their main version or are hidden (Google cards). Throws on a database error. */
 const readSeoOverrideRows = async () => {
-  "use cache";
+  "use cache: remote";
   cacheTag(CACHE_TAGS.pages, CACHE_TAGS.treks, CACHE_TAGS.regions, CACHE_TAGS.travelGuides);
   cacheLife(DATABASE_CACHE_LIFE);
 

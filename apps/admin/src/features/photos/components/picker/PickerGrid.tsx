@@ -4,12 +4,12 @@ import { cn } from "@ttn/ui/lib/utils";
 
 import { secondaryButton } from "@/components/ui/buttonStyles";
 
-import type { PickerPhoto } from "../../types";
+import type { NamedPhoto } from "../../types";
 import { PickerTile } from "./PickerTile";
 
 type PickerGridProps = {
   /** null until the first answer. */
-  photos: PickerPhoto[] | null;
+  photos: NamedPhoto[] | null;
   isSearching: boolean;
   hasFailed: boolean;
   hasMore: boolean;
@@ -18,8 +18,8 @@ type PickerGridProps = {
   isFiltered: boolean;
   selectedIds: string[];
   isFull: boolean;
-  onPick: (photo: PickerPhoto) => void;
-  onPreview: (photo: PickerPhoto) => void;
+  onPick: (photo: NamedPhoto) => void;
+  onPreview: (photo: NamedPhoto) => void;
   onLoadMore: () => void;
   onRetry: () => void;
 };

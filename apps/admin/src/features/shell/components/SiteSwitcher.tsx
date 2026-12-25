@@ -3,10 +3,10 @@
 import { Menu } from "@base-ui/react/menu";
 import { Icon } from "@ttn/ui/icon";
 import { cn } from "@ttn/ui/lib/utils";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
 
+import { Link } from "@/components/ui/Link";
 import { chooseSite } from "@/features/sites/actions/chooseSite";
 import { NEW_SITE_PATH, NO_DOMAIN_LABEL } from "@/features/sites/constants";
 import { siteDomain } from "@/features/sites/lib/pickCurrentSite";

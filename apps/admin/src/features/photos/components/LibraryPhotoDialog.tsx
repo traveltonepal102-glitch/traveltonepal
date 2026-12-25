@@ -10,7 +10,7 @@ import { useLibrarySearch } from "../hooks/useLibrarySearch";
 import { usePhotoUploads } from "../hooks/usePhotoUploads";
 import { addPick, togglePick } from "../lib/pickerDraft";
 import type { PhotoSize } from "../lib/photoSizes";
-import type { NamedPhoto, Photo, PickerPhoto } from "../types";
+import type { NamedPhoto, Photo } from "../types";
 import { PickerFooter } from "./picker/PickerFooter";
 import { PickerGrid } from "./picker/PickerGrid";
 import { PickerPreview } from "./picker/PickerPreview";
@@ -50,7 +50,7 @@ export const LibraryPhotoDialog = (props: LibraryPhotoDialogProps) => {
   const { title, size, selected, pick, regionId = null, trekId = null, startWithTrekPhotos = false, excludedIds = [], onClose } = props;
   const search = useLibrarySearch(trekId && startWithTrekPhotos ? { kind: "trek", id: trekId } : { kind: "all" });
   const [draft, setDraft] = useState(selected);
-  const [previewing, setPreviewing] = useState<PickerPhoto | null>(null);
+  const [previewing, setPreviewing] = useState<NamedPhoto | null>(null);
   const [pendingLeave, setPendingLeave] = useState<(() => void) | null>(null);
   const isMany = pick.kind === "many";
   const selectedIds = (isMany ? draft : selected).map((photo) => photo.id);
@@ -58,7 +58,7 @@ export const LibraryPhotoDialog = (props: LibraryPhotoDialogProps) => {
   const uploads = usePhotoUploads<"pick">({
     regionId,
     onUploaded: (photo: NamedPhoto) => {
-      search.prepend({ ...photo, useCount: null });
+      search.prepend(photo);
       if (pick.kind === "one") {
         pick.onChoose(photo);
         return onClose();

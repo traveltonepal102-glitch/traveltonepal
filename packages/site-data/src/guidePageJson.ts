@@ -80,6 +80,11 @@ export type DayRow = z.infer<typeof dayRowSchema>;
 export type SectionRow = z.infer<typeof sectionSchema>;
 
 export const readSections = (value: unknown) => listOf(value, sectionSchema);
+
+/** The treks (main slugs) whose itinerary days a guide's sections show: saving one of them changes the guide's page. */
+export const trekSlugsWithDays = (sections: unknown): string[] => [
+  ...new Set(readSections(sections).flatMap(({ type, trek_slug }) => ((type === "days" || type === "altitude") && trek_slug ? [trek_slug] : []))),
+];
 export const readPeople = (value: unknown) => listOf(value, personSchema);
 export const readPhotos = (value: unknown) => listOf(value, coverSchema);
 export const readDays = (value: unknown) => listOf(value, dayRowSchema);

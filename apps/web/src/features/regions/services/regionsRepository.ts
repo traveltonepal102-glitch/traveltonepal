@@ -14,7 +14,7 @@ import type { RegionSummary } from "../regions";
  * refresh then keeps the last good page, rather than caching an empty one.
  */
 const readRegionRows = async () => {
-  "use cache";
+  "use cache: remote";
   cacheTag(CACHE_TAGS.regions);
   cacheLife(DATABASE_CACHE_LIFE);
 

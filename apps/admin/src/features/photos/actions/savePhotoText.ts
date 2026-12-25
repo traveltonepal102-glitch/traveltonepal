@@ -18,9 +18,9 @@ import { listPhotoUses } from "../services/photoLibraryRepository";
 import { updatePhotoText } from "../services/photosRepository";
 
 /** The tags of the places that use the photo; every tag when they can't be read (the text is saved: show it). */
-const refreshTagsOf = async (photoId: string) => {
+const refreshTagsOf = async (siteId: string, photoId: string) => {
   try {
-    return photoRefreshTags(await listPhotoUses(photoId));
+    return photoRefreshTags(await listPhotoUses(siteId, photoId));
   } catch (error) {
     console.error(error);
     return WEBSITE_CACHE_TAG_VALUES;
@@ -50,7 +50,7 @@ export const savePhotoText = async (photoId: string, _previous: EditorSaveState,
     return failure("The text couldn't be saved. Nothing was lost in the form: try Save again in a moment.");
   }
 
-  refreshSiteWebsite(site.id, () => refreshTagsOf(photoId));
+  refreshSiteWebsite(site.id, () => refreshTagsOf(site.id, photoId));
   revalidatePath(ADMIN_SECTIONS.photos.href, "layout");
   return { status: "saved" };
 };

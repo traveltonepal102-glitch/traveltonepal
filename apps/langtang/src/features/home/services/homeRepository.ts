@@ -50,6 +50,12 @@ export const getHomeReviews = async () => readReviews(await currentLanguage());
 /** The company section, from About. */
 export const getHomeCompany = async () => toHomeCompany((await readHomePageRows(await currentLanguage())).aboutRow, photosPublicBaseUrl);
 
+/** Home's photo, for the page that says an address doesn't exist. */
+export const getHomePhoto = async () => {
+  const language = await currentLanguage();
+  return toHomeTop((await readHomePageRows(language)).pageRow, photosPublicBaseUrl, language).photo;
+};
+
 /** Home's custom adventures. */
 export const getHomeAdventures = async () => readAdventures(await currentLanguage());
 
@@ -93,7 +99,7 @@ export const getHomeData = async (): Promise<HomeData> => {
       shareImageBase: shareId ? photoShareUrl(`${photosPublicBaseUrl}/${shareId}`) : undefined,
       isLive: site.is_live,
       // The page is the top and the trek: whichever was saved last.
-      dates: toPageDates(pageRow.published_at, latestOf(pageRow.updated_at, summary?.updated_at)),
+      dates: toPageDates(pageRow.published_at, latestOf(pageRow.updated_at, homeTrek.updatedAt ?? summary?.updated_at)),
     },
   };
 };

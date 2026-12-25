@@ -1,12 +1,12 @@
 "use client";
 
 import { cn } from "@ttn/ui/lib/utils";
-import Link from "next/link";
 import { useState } from "react";
 
 import { secondaryButton } from "@/components/ui/buttonStyles";
 import { FieldError } from "@/components/ui/FieldError";
 import { FormSection } from "@/components/ui/FormSection";
+import { Link } from "@/components/ui/Link";
 import { TextField } from "@/components/ui/TextField";
 import { TREKS_PATH } from "@/features/treks/constants";
 import type { SimilarTrekOption } from "@/features/treks/types";

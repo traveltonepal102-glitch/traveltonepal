@@ -6,12 +6,12 @@ import { searchPickerPhotos } from "../actions/searchPickerPhotos";
 import { searchKey } from "../lib/pickerFilter";
 import { appendPage, prependPhoto } from "../lib/pickerResults";
 import type { PickerFilter } from "../lib/pickerSearch";
-import type { PhotoText, PickerPhoto } from "../types";
+import type { PhotoText, NamedPhoto } from "../types";
 
 /** Typing waits this long before searching, so each letter isn't a request. */
 const TYPING_PAUSE_MS = 300;
 
-type Results = { key: string; photos: PickerPhoto[]; hasMore: boolean; hasFailed: boolean };
+type Results = { key: string; photos: NamedPhoto[]; hasMore: boolean; hasFailed: boolean };
 
 /**
  * The "Choose a photo" window's photos: the library searched on the server (words and a filter), a page at a time.
@@ -52,7 +52,7 @@ export const useLibrarySearch = (startFilter: PickerFilter) => {
   };
 
   /** A photo uploaded in the window shows first, whatever the search. */
-  const prepend = (photo: PickerPhoto) => setResults((current) => current && { ...current, photos: prependPhoto(current.photos, photo) });
+  const prepend = (photo: NamedPhoto) => setResults((current) => current && { ...current, photos: prependPhoto(current.photos, photo) });
 
   /** A photo whose alt text, caption or place was saved in the window shows them without searching again. */
   const updateText = (photoId: string, text: PhotoText) =>

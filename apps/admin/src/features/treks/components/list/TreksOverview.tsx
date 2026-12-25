@@ -1,9 +1,9 @@
 import { Icon } from "@ttn/ui/icon";
-import Link from "next/link";
 
 import type { ListOrderProps } from "@/components/list-order/ListOrderButton";
 import { ListOrderButton } from "@/components/list-order/ListOrderButton";
 import { primaryButton, secondaryButton } from "@/components/ui/buttonStyles";
+import { Link } from "@/components/ui/Link";
 
 import { NEW_TREK_PATH, TREK_JSON_PATH } from "../../constants";
 import type { TrekListItem } from "../../lib/trekListItem";

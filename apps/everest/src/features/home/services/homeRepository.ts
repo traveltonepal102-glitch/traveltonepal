@@ -93,7 +93,7 @@ export const getHomeData = async (): Promise<HomeData> => {
       shareImageBase: shareId ? photoShareUrl(`${photosPublicBaseUrl}/${shareId}`) : undefined,
       isLive: site.is_live,
       // The page is the top and the trek: whichever was saved last.
-      dates: toPageDates(pageRow.published_at, latestOf(pageRow.updated_at, summary?.updated_at)),
+      dates: toPageDates(pageRow.published_at, latestOf(pageRow.updated_at, homeTrek.updatedAt ?? summary?.updated_at)),
     },
   };
 };

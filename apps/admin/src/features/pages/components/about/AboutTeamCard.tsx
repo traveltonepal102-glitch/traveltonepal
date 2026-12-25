@@ -1,8 +1,8 @@
 import { Icon } from "@ttn/ui/icon";
 import { cn } from "@ttn/ui/lib/utils";
-import Link from "next/link";
 
 import { FormSection } from "@/components/ui/FormSection";
+import { Link } from "@/components/ui/Link";
 import type { FieldErrors } from "@/lib/forms/fieldErrors";
 
 import type { AboutPageValues, AboutTeamPerson } from "../../types";

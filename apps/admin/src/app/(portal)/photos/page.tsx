@@ -15,7 +15,7 @@ const PhotosPage = async ({ searchParams }: PageProps<"/photos">) => {
   const admin = await requireAdmin();
   const site = await getCurrentSite();
   if (!site) notFound();
-  const [photos, uses, params] = await Promise.all([listAllPhotos(site.id), listPhotoUses(), searchParams]);
+  const [photos, uses, params] = await Promise.all([listAllPhotos(site.id), listPhotoUses(site.id), searchParams]);
   const selection = parseFolderSelection(params);
   const now = new Date();
 

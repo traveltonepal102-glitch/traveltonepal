@@ -1,4 +1,5 @@
 import type { WebTrekGuideRow, WebTrekPageRow, WebTrekRow } from "@ttn/site-data/database.types";
+import { toTrekOutline } from "@ttn/site-data/trekOutline";
 import { describe, expect, it } from "vitest";
 
 import { toHomeGuideTeam } from "./homeTrekExtras";
@@ -238,5 +239,22 @@ describe("the home page's main trek", () => {
   it("has best months only with all twelve ratings", () => {
     expect(trek().months?.ratings).toHaveLength(12);
     expect(trek({ region_month_ratings: ["best"] }).months).toBeNull();
+  });
+});
+
+describe("toTrekOutline", () => {
+  const FOOTER_PARTS = ["itinerary", "route_map", "faq"];
+  const cases: Partial<WebTrekPageRow>[] = [
+    {},
+    { group_prices: [], region_month_ratings: null, included: [], excluded: [], faqs: [], map_place: "", my_maps_id: "" },
+    { group_prices: [], region_month_ratings: Array.from({ length: 12 }, () => "best") as WebTrekPageRow["region_month_ratings"], map_place: "Nepal", hidden_shared_sections: ["reviews"] },
+  ];
+
+  it.each(cases)("names the parts the footer links to as the page itself does (%#)", (changes) => {
+    const row = { ...page, ...changes };
+    const trek = toHomeTrek({ summary, page: row, photos: [], guides: [] }, "https://photos.example.com", "https://files.example.com", "en");
+    const outline = toTrekOutline(row);
+    expect(FOOTER_PARTS.filter((part) => outline.sections.includes(part))).toEqual(FOOTER_PARTS.filter((part) => (trek.sections as readonly string[]).includes(part)));
+    expect(outline.showsGoogleReviews).toBe(trek.showsGoogleReviews);
   });
 });

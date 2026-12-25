@@ -2,13 +2,13 @@
 
 import { Icon } from "@ttn/ui/icon";
 import { cn } from "@ttn/ui/lib/utils";
-import Link from "next/link";
 import { useState } from "react";
 
 import type { ListOrderProps } from "@/components/list-order/ListOrderButton";
 import { ListOrderButton } from "@/components/list-order/ListOrderButton";
 import { primaryButton, secondaryButton } from "@/components/ui/buttonStyles";
 import { inputClass } from "@/components/ui/formStyles";
+import { Link } from "@/components/ui/Link";
 
 import { ARTICLE_JSON_PATH, ARTICLE_STATUSES, ARTICLE_TOPICS, NEW_ARTICLE_PATH } from "../../constants";
 import type { ArticleListItem } from "../../lib/articleListItem";

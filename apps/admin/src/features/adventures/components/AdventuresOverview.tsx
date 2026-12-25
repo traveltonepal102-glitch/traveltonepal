@@ -1,9 +1,9 @@
 import { Icon } from "@ttn/ui/icon";
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import type { EditorSaveState } from "@/components/editor/types";
 import { primaryButton } from "@/components/ui/buttonStyles";
+import { Link } from "@/components/ui/Link";
 
 import { NEW_ADVENTURE_PATH } from "../constants";
 import type { Adventure, AdventureSectionValues } from "../types";

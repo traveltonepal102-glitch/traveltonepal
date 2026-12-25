@@ -1,4 +1,5 @@
 import "server-only";
+import { trekCacheTag } from "@ttn/config/websiteCache";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { photosPublicBaseUrl, trekFilesPublicBaseUrl } from "@/env";
@@ -50,6 +51,8 @@ export const getTrekPage = async (slug: string): Promise<TrekPageData | null> =>
   // Its summary is the treks list's row in this language (the card above is made from it).
   const summaryRow = summaries.find((row) => row.slug === slug && row.locale === language);
   if (!card?.hasPage || !summaryRow) return null;
+  // Its own saves refresh only its page, by its own tag; the tags above are for what it shows of the rest.
+  cacheTag(trekCacheTag(card.mainSlug));
 
   const [rows, reviews, { hidden, canonicals }, settings, company, adventures, { allGuides }, isLive] = await Promise.all([
     readTrekRows(slug, language),
@@ -74,7 +77,7 @@ export const getTrekPage = async (slug: string): Promise<TrekPageData | null> =>
     company,
     adventures,
     guides: toTrekPageGuides(allGuides, rows.page.guide_slugs),
-    seo: toTrekSeo(summaryRow, rows.page, photosPublicBaseUrl, isLive, settings.shareImageBase),
+    seo: toTrekSeo({ ...summaryRow, updated_at: rows.updatedAt ?? summaryRow.updated_at }, rows.page, photosPublicBaseUrl, isLive, settings.shareImageBase),
     isHidden: hidden.has(pagePath(slug, language)),
     canonicalPath: canonicals.get(pagePath(slug, language)),
   };

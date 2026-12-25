@@ -23,10 +23,13 @@ export const listAllPhotos = async (siteId: string): Promise<LibraryPhoto[]> => 
     .map((row) => ({ ...toPhoto(row), originalName: row.original_name, byteSize: row.byte_size, createdAt: row.created_at }));
 };
 
-/** Where photos are used (public.photo_uses): every photo's, or one photo's. Throws when the database can't be read. */
-export const listPhotoUses = async (photoId?: string): Promise<PhotoUse[]> => {
+/**
+ * Where a website's photos are used (public.photo_uses): every photo's, or one photo's. It searches the website's texts,
+ * so it is asked only where the answer shows or decides something. Throws when the database can't be read.
+ */
+export const listPhotoUses = async (siteId: string, photoId?: string): Promise<PhotoUse[]> => {
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("photo_uses", photoId ? { p_photo_id: photoId } : {});
+  const { data, error } = await supabase.rpc("photo_uses", { p_site_id: siteId, ...(photoId && { p_photo_id: photoId }) });
   if (error) throw new Error(`Could not find where photos are used: ${error.message}`);
   return data.flatMap((row) =>
     isUseKind(row.kind) ? [{ photoId: row.photo_id, kind: row.kind, itemId: row.item_id, itemLabel: row.item_label, detail: row.detail }] : [],

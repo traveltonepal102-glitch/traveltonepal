@@ -1,10 +1,10 @@
 "use client";
 
 import { Icon } from "@ttn/ui/icon";
-import Link from "next/link";
 import { useState } from "react";
 
 import { FormSection } from "@/components/ui/FormSection";
+import { Link } from "@/components/ui/Link";
 import { SelectField } from "@/components/ui/SelectField";
 import { NEW_AUTHOR_PATH } from "@/features/authors/constants";
 import { NEW_GUIDE_PATH } from "@/features/trekking-guides/constants";

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
 
 import { readSiteState, readSitemapSource } from "@/features/sitemap/services/sitemapSource";
 import { toSitemapEntries } from "@/features/sitemap/sitemapRows";
@@ -6,10 +7,11 @@ import { hreflangUrls } from "@/lib/i18n/hreflang";
 import { absoluteUrl } from "@/lib/site";
 
 /**
- * /sitemap.xml: the pages Google may list (see toSitemapEntries); empty until the website is live. A save refreshes it
- * at once, and it is read again within the hour in any case (sitemapSource.ts says why).
+ * /sitemap.xml: the pages Google may list (see toSitemapEntries); empty until the website is live. Answered
+ * on each request, from reads every server shares: a save shows at once, without a deploy (sitemapSource.ts says why).
  */
 const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
+  await connection();
   const { isLive, homeTrekSlug, languages } = await readSiteState();
   if (!isLive) return [];
   const entries = toSitemapEntries(await readSitemapSource(homeTrekSlug, languages));

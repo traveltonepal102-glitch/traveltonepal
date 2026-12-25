@@ -33,7 +33,7 @@ export const saveHomeReviewVideos = async (siteId: string, _previous: EditorSave
     return { status: "error", message: "The home page videos couldn't be saved. Try again in a moment.", fieldErrors: {} };
   }
 
-  refreshSiteWebsite(siteId, [WEBSITE_CACHE_TAGS.treks]);
+  refreshSiteWebsite(siteId, [WEBSITE_CACHE_TAGS.trekCards]);
   revalidatePath(REVIEWS_PATH);
   return { status: "saved" };
 };

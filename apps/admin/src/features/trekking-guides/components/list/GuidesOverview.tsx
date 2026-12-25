@@ -1,11 +1,11 @@
 "use client";
 
 import { Icon } from "@ttn/ui/icon";
-import Link from "next/link";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { primaryButton } from "@/components/ui/buttonStyles";
+import { Link } from "@/components/ui/Link";
 
 import { NEW_GUIDE_PATH } from "../../constants";
 import { NO_GUIDE_FILTERS, filterGuides, licenceStatus, spokenLanguages } from "../../lib/guideRules";

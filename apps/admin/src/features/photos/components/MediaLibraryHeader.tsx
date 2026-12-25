@@ -1,8 +1,8 @@
 import { Icon } from "@ttn/ui/icon";
 import { cn } from "@ttn/ui/lib/utils";
-import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Link } from "@/components/ui/Link";
 import { ADMIN_SECTIONS } from "@/features/shell/navigation";
 import { VIDEOS_PATH } from "@/features/videos/constants";
 

@@ -7,12 +7,12 @@ import { useEffect, useState } from "react";
 import { primaryButton, secondaryButton } from "@/components/ui/buttonStyles";
 
 import { listPickerPhotoUses } from "../../actions/listPickerPhotoUses";
-import type { PhotoText, PickerPhoto } from "../../types";
+import type { PhotoText, NamedPhoto } from "../../types";
 import { EditPhotoTextButton } from "../EditPhotoTextButton";
 import { PhotoImage } from "../PhotoImage";
 
 type PickerPreviewProps = {
-  photo: PickerPhoto;
+  photo: NamedPhoto;
   /** "Use this photo", "Add to the gallery" or "Take out of the gallery". */
   pickLabel: string;
   isPickDisabled: boolean;

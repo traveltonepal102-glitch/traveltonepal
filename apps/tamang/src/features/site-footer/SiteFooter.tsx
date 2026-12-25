@@ -5,7 +5,7 @@ import Link from "next/link";
 import { OtherLanguageLabel } from "@/components/shared/OtherLanguageLabel";
 import { ABOUT_SECTIONS } from "@/features/about/sections";
 import { SECTION_IDS } from "@/features/home/components/sectionIds";
-import { getGuideLists, getHomeTrek } from "@/features/home/services/homeRepository";
+import { getGuideLists, getHomeTrekOutline } from "@/features/home/services/homeRepository";
 import { legalPagesIn } from "@/features/legal/legalPages";
 import { NAV_WORDS } from "@/features/site-header/navWords";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
@@ -26,7 +26,7 @@ type FooterColumn = { title: string; links: { label: string; href: string; langu
  * line with the company's name from Site settings and the legal pages at the bottom. In the page's language.
  */
 export const SiteFooter = async () => {
-  const [{ social, legalName, year }, language, trek, { latestGuides }] = await Promise.all([getSiteSettings(), currentLanguage(), getHomeTrek(), getGuideLists()]);
+  const [{ social, legalName, year }, language, trek, { latestGuides }] = await Promise.all([getSiteSettings(), currentLanguage(), getHomeTrekOutline(), getGuideLists()]);
   const routes = routesOf(language);
   const nav = NAV_WORDS[language];
   const words = FOOTER_WORDS[language];

@@ -17,16 +17,16 @@ const rowsOf = <Row>({ data, error }: Result<Row>, what: string): Row => {
 };
 
 /*
- * Cached for an hour at most (decided 2026-12-22), never for the pages' "max": on Vercel each server keeps cached reads
- * in its own memory and only a page being rebuilt is told which saves happened since, so with "max" the live sitemap
- * still listed treks and blogs deleted a week before (2026-11-26). Read on every request instead, each crawler's visit
- * cost the database five reads on every website. Now a save refreshes both files at once (app/api/revalidate), and
- * whatever a server still holds is read again within the hour. The pages' language isn't known here: it is passed in.
+ * robots.txt and sitemap.xml are answered on each request (`connection()`, decided 2026-12-25): built at deploy, Vercel
+ * kept serving the deploy's copy whatever was saved since (treks added on 2026-12-24 and 25 were missing from the live
+ * sitemaps, and an hour's cache life changed nothing). A crawler's visit still costs the database nothing: these reads
+ * are kept in the cache all servers share ("use cache: remote"; a server's own memory isn't told about saves), a save
+ * refreshes them by their tags, and they are read again within the hour in any case. The language is passed in.
  */
 
 /** Whether a Super admin set the website "Live" in Sites, its main trek, and the languages it offers that this app builds. */
 export const readSiteState = async () => {
-  "use cache";
+  "use cache: remote";
   cacheTag(CACHE_TAGS.pages, CACHE_TAGS.treks, CACHE_TAGS.settings);
   cacheLife("hours");
   const { data, error } = await createDatabaseClient().from("web_site").select("is_live, home_trek_slug, languages").single();
@@ -37,7 +37,7 @@ export const readSiteState = async () => {
 
 /** The rows the sitemap lists. */
 export const readSitemapSource = async (homeTrekSlug: string | null, languages: readonly SiteLanguage[]): Promise<SitemapSource> => {
-  "use cache";
+  "use cache: remote";
   cacheTag(CACHE_TAGS.pages, CACHE_TAGS.treks, CACHE_TAGS.travelGuides);
   cacheLife("hours");
   const client = createDatabaseClient();

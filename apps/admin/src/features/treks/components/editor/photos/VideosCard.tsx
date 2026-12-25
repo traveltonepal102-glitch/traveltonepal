@@ -1,12 +1,12 @@
 "use client";
 
 import { Icon } from "@ttn/ui/icon";
-import Link from "next/link";
 import { useState } from "react";
 
 import { ghostIconButton, secondaryButton } from "@/components/ui/buttonStyles";
 import { FieldError } from "@/components/ui/FieldError";
 import { FormSection } from "@/components/ui/FormSection";
+import { Link } from "@/components/ui/Link";
 import { LibraryVideoDialog } from "@/features/videos/components/LibraryVideoDialog";
 import { VideoThumbnail } from "@/features/videos/components/VideoThumbnail";
 import { VIDEOS_PATH } from "@/features/videos/constants";

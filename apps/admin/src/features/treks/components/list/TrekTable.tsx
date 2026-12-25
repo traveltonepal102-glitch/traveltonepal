@@ -1,10 +1,10 @@
 import { Icon } from "@ttn/ui/icon";
 import { cn } from "@ttn/ui/lib/utils";
-import Link from "next/link";
 
 import { LanguageStatusChips } from "@/components/editor/LanguageStatusChips";
 
 import { ghostIconButton } from "@/components/ui/buttonStyles";
+import { Link } from "@/components/ui/Link";
 import { PhotoImage } from "@/features/photos/components/PhotoImage";
 
 import { STATUS_OPTIONS, difficultyOf, trekPath } from "../../constants";

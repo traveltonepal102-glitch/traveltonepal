@@ -35,7 +35,7 @@ export const saveTrekListOrder = async (siteId: string, _previous: EditorSaveSta
   const result = await saveToDatabase(siteId, parsed.data);
   if (result !== "saved") return error(FAILURES[result]);
 
-  refreshSiteWebsite(siteId, [WEBSITE_CACHE_TAGS.treks]);
+  refreshSiteWebsite(siteId, [WEBSITE_CACHE_TAGS.trekCards]);
   revalidatePath(TREKS_PATH);
   return { status: "saved" };
 };

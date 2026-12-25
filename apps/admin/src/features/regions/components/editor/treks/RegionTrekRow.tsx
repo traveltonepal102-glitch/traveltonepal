@@ -2,9 +2,9 @@
 
 import { Icon } from "@ttn/ui/icon";
 import { cn } from "@ttn/ui/lib/utils";
-import Link from "next/link";
 
 import { secondaryButton } from "@/components/ui/buttonStyles";
+import { Link } from "@/components/ui/Link";
 import { PhotoImage } from "@/features/photos/components/PhotoImage";
 import { difficultyOf, trekPath } from "@/features/treks/constants";
 import type { SimilarTrekOption } from "@/features/treks/types";

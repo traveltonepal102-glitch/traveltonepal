@@ -1,7 +1,7 @@
 import { Icon } from "@ttn/ui/icon";
-import Link from "next/link";
 
 import { primaryButton } from "@/components/ui/buttonStyles";
+import { Link } from "@/components/ui/Link";
 
 import { NEW_REGION_PATH } from "../../constants";
 import type { RegionCardItem } from "../../lib/regionCard";

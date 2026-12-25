@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { PICKER_PAGE_SIZE, PICKER_QUERY_MAX, pickerSearchSchema, toPage, usageLabel } from "./pickerSearch";
+import { PICKER_PAGE_SIZE, PICKER_QUERY_MAX, pickerSearchSchema, toPage } from "./pickerSearch";
 
 const REGION_ID = "1b671a64-40d5-491e-99b0-da01ff1f3341";
 
@@ -44,13 +44,5 @@ describe("toPage", () => {
   it("says there are no more for a full or short last page", () => {
     expect(toPage([1, 2, 3], 3)).toEqual({ rows: [1, 2, 3], hasMore: false });
     expect(toPage([], 3)).toEqual({ rows: [], hasMore: false });
-  });
-});
-
-describe("usageLabel", () => {
-  it("words the badge for none, one and several uses", () => {
-    expect(usageLabel(0)).toBe("Not used yet");
-    expect(usageLabel(1)).toBe("Used in 1 place");
-    expect(usageLabel(4)).toBe("Used in 4 places");
   });
 });

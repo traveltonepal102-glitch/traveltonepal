@@ -1,9 +1,7 @@
 import { isAuthorizedRefresh, readRefreshTags } from "@ttn/site-data/refreshRequest";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidateTag } from "next/cache";
 
 import { env } from "@/env";
-
-const CRAWLER_FILES = ["/robots.txt", "/sitemap.xml"];
 
 /** The admin calls this after a save so the website shows the change at once: POST { tags: [...] } with "Authorization: Bearer <REVALIDATE_SECRET>". */
 export const POST = async (request: Request) => {
@@ -18,8 +16,6 @@ export const POST = async (request: Request) => {
   // first visitor wait for the whole page to be read from the database: after a save, a click took up to 40 s while
   // the database was busy (each read waits up to 8 s, and is tried four times).
   for (const tag of tags) revalidateTag(tag, "max");
-  // robots.txt and sitemap.xml are files built at deploy that the tags don't reach: without this, a website set "Live"
-  // in Sites kept telling Google "Disallow: /", and a new trek or blog was missing from the sitemap, until the next deploy.
-  for (const path of CRAWLER_FILES) revalidatePath(path);
+  // robots.txt and sitemap.xml are answered on each request from reads with these tags (features/sitemap).
   return Response.json({ refreshed: tags });
 };

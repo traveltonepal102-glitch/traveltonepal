@@ -1,7 +1,7 @@
 import { Icon } from "@ttn/ui/icon";
-import Link from "next/link";
 
 import { FormSection } from "@/components/ui/FormSection";
+import { Link } from "@/components/ui/Link";
 import { Switch } from "@/components/ui/Switch";
 import { PhotoImage } from "@/features/photos/components/PhotoImage";
 import { TREKKING_GUIDES_PATH } from "@/features/trekking-guides/constants";

@@ -2,11 +2,11 @@
 
 import { Icon } from "@ttn/ui/icon";
 import { cn } from "@ttn/ui/lib/utils";
-import Link from "next/link";
 import { useRef } from "react";
 import type { ReactNode } from "react";
 
 import { primaryButton, secondaryButton } from "@/components/ui/buttonStyles";
+import { Link } from "@/components/ui/Link";
 
 import { leaveSaveChoice } from "./leaveGuard";
 import type { EditorSaveState } from "./types";

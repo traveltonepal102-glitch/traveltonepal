@@ -1,7 +1,6 @@
 "use server";
 
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
-import { WEBSITE_CACHE_TAGS } from "@ttn/config/websiteCache";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -15,7 +14,9 @@ import type { TranslationSaveFailure } from "@/features/sites/lib/translationSav
 import { readTranslationFields, TRANSLATION_FIELD_NAMES, translationFieldsSchema } from "@/features/sites/schemas/translationFieldsSchema";
 import type { FieldErrors } from "@/lib/forms/fieldErrors";
 import { toFieldErrors } from "@/lib/forms/fieldErrors";
+import { readPublicGuide } from "@/lib/website/publicPageRepository";
 import { refreshSiteWebsite } from "@/lib/website/refreshWebsite";
+import { guideSaveTags, NOT_PUBLIC } from "@/lib/website/savedPageTags";
 
 import { TRAVEL_GUIDES_PATH, articlePath } from "../constants";
 import { articleSchema, readArticleForm } from "../schemas/articleSchema";
@@ -73,7 +74,7 @@ export const saveArticle = async (siteId: string, articleId: string | null, lang
     return failure(`${count} field${count === 1 ? " needs" : "s need"} fixing before saving.`, fieldErrors);
   }
 
-  const previousFiles = articleId ? await listGuideFilePaths(articleId) : [];
+  const [previousFiles, publicBefore] = articleId ? await Promise.all([listGuideFilePaths(articleId), readPublicGuide(siteId, articleId)]) : [[], NOT_PUBLIC];
   const result = await saveArticleToDatabase(parsed.data, articleId, siteId, translation?.success ? { language, fields: translation.data } : undefined);
   if (!result.ok) {
     if (isTranslationFailure(result.reason)) return translationFailureState(result.reason);
@@ -85,8 +86,8 @@ export const saveArticle = async (siteId: string, articleId: string | null, lang
   const keptFiles = new Set(parsed.data.sections.flatMap((section) => (section.type === "file" ? [section.path] : [])));
   await removeUnusedGuideFiles(previousFiles.filter((path) => !keptFiles.has(path)));
 
-  // Every language's pages read under the shared tag (each is cached per language), and a translation changes the others' hreflang links too.
-  refreshSiteWebsite(siteId, [WEBSITE_CACHE_TAGS.travelGuides]);
+  // Only the pages that show what changed (guideSaveTags), in every language: compared once the response is sent.
+  refreshSiteWebsite(siteId, async () => guideSaveTags(publicBefore, await readPublicGuide(siteId, result.articleId)));
   revalidatePath(TRAVEL_GUIDES_PATH, "layout");
   if (articleId === null) redirect(`${articlePath(result.articleId)}?added=1`);
   return { status: "saved" };

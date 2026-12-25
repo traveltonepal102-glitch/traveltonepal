@@ -1,9 +1,9 @@
 import { Icon } from "@ttn/ui/icon";
 import type { IconName } from "@ttn/ui/icon";
 import { cn } from "@ttn/ui/lib/utils";
-import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Link } from "@/components/ui/Link";
 import { REGION_HOME_PATH } from "@/features/region-home/constants";
 import { ADMIN_SECTIONS } from "@/features/shell/navigation";
 import type { SiteKind } from "@/lib/supabase/database.types";

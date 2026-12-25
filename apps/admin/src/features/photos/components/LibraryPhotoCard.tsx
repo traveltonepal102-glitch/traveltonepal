@@ -1,7 +1,6 @@
-import Link from "next/link";
-
 import { ConfirmRemoveButton } from "@/components/editor/ConfirmRemoveButton";
 import type { RemoveBlockerGroup } from "@/components/editor/types";
+import { Link } from "@/components/ui/Link";
 import { formatDateTime } from "@/utils/formatDateTime";
 
 import { deletePhoto } from "../actions/deletePhoto";

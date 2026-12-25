@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
-
 import { FormSection } from "@/components/ui/FormSection";
+import { Link } from "@/components/ui/Link";
 import { RichTextEditor } from "@/components/ui/richText/RichTextEditor";
 import { SelectField } from "@/components/ui/SelectField";
 import { TextField } from "@/components/ui/TextField";

@@ -35,7 +35,7 @@ export const saveGuideListOrder = async (siteId: string, _previous: EditorSaveSt
   const result = await saveToDatabase(siteId, parsed.data);
   if (result !== "saved") return error(FAILURES[result]);
 
-  refreshSiteWebsite(siteId, [WEBSITE_CACHE_TAGS.travelGuides]);
+  refreshSiteWebsite(siteId, [WEBSITE_CACHE_TAGS.guideCards]);
   revalidatePath(TRAVEL_GUIDES_PATH);
   return { status: "saved" };
 };

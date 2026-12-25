@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { FormSection } from "@/components/ui/FormSection";
+import { Link } from "@/components/ui/Link";
 import { TextField } from "@/components/ui/TextField";
 import { ADMIN_SECTIONS } from "@/features/shell/navigation";
 import type { FieldErrors } from "@/lib/forms/fieldErrors";

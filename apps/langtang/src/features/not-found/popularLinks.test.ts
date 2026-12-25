@@ -9,10 +9,9 @@ const guide = (slug: string, isFeatured: boolean, language: "en" | "de" = "en") 
 
 const home = {
   language: "en",
-  trek: { days: 8, name: "Langtang Valley Trek", itinerary: { days: [{}] } } as HomeData["trek"],
-  trekCard: { priceFromUsd: 270 } as HomeData["trekCard"],
+  trekCard: { hasPage: true, days: 8, name: "Langtang Valley Trek", priceFromUsd: 270 } as HomeData["trekCard"],
   allGuides: [guide("newest", false), guide("langtang-trek-difficulty", true)],
-} as const satisfies Pick<HomeData, "language" | "trek" | "trekCard" | "allGuides">;
+} as const satisfies Pick<HomeData, "language" | "trekCard" | "allGuides">;
 
 describe("popularLinks", () => {
   it("links the itinerary, the prices, the featured guide and About", () => {
@@ -20,7 +19,7 @@ describe("popularLinks", () => {
   });
 
   it("keeps only About when the website has nothing else yet", () => {
-    expect(popularLinks({ language: "en", trek: null, trekCard: null, allGuides: [] })).toEqual([{ href: "/about/", title: "About our team", text: "Local guides from the Langtang region." }]);
+    expect(popularLinks({ language: "en", trekCard: null, allGuides: [] })).toEqual([{ href: "/about/", title: "About our team", text: "Local guides from the Langtang region." }]);
   });
 
   it("writes the links in German at the German addresses, a guide in English marked as such", () => {

@@ -1,7 +1,7 @@
 import { Icon } from "@ttn/ui/icon";
-import Link from "next/link";
 
 import { FormSection } from "@/components/ui/FormSection";
+import { Link } from "@/components/ui/Link";
 import { SelectField } from "@/components/ui/SelectField";
 import { NEW_TREK_PATH, STATUS_OPTIONS, trekPath } from "@/features/treks/constants";
 import type { FieldErrors } from "@/lib/forms/fieldErrors";

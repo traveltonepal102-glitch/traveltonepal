@@ -1,10 +1,10 @@
 import { Icon } from "@ttn/ui/icon";
 import { cn } from "@ttn/ui/lib/utils";
-import Link from "next/link";
 
 import { ConfirmRemoveButton } from "@/components/editor/ConfirmRemoveButton";
 import type { RemoveBlockerGroup } from "@/components/editor/types";
 import { secondaryButton } from "@/components/ui/buttonStyles";
+import { Link } from "@/components/ui/Link";
 import { formatDateTime } from "@/utils/formatDateTime";
 
 import { deleteVideo } from "../actions/deleteVideo";

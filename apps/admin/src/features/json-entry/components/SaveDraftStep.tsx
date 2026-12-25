@@ -3,12 +3,12 @@
 import { SITE_LANGUAGE_LABELS } from "@ttn/config/siteLanguage";
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import { Icon } from "@ttn/ui/icon";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { useActionState } from "react";
 
 import { primaryButton } from "@/components/ui/buttonStyles";
 import { FormAlert } from "@/components/ui/FormAlert";
+import { Link } from "@/components/ui/Link";
 
 import type { DraftSaveAction } from "../lib/draftSave";
 import { IDLE_DRAFT_SAVE, jsonFieldName } from "../lib/draftSave";

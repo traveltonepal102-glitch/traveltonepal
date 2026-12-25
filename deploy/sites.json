@@ -4,10 +4,10 @@
     { "id": "web", "dir": "apps/web", "project": "traveltonepal", "url": "https://traveltonepal.com" },
     { "id": "everest", "dir": "apps/everest", "project": "everest", "url": "https://everest-trek.de" },
     { "id": "manaslu", "dir": "apps/manaslu", "project": "manaslu", "url": "https://manaslu-trek.com" },
-    { "id": "annapurna", "dir": "apps/annapurna", "project": "annapurna", "url": "https://annapurnatrekking.de" },
+    { "id": "annapurna", "dir": "apps/annapurna", "project": "abc", "url": "https://annapurnatrekking.de" },
     { "id": "narphu", "dir": "apps/narphu", "project": "narphu", "url": "https://narphutrek.com" },
     { "id": "mardi", "dir": "apps/mardi", "project": "mardi", "url": "https://marditrekking.com" },
-    { "id": "tamang", "dir": "apps/tamang", "project": "tamang", "url": "https://tamangheritagetrail.com" },
+    { "id": "tamang", "dir": "apps/tamang", "project": "tamangheritage", "url": "https://tamangheritagetrail.com" },
     { "id": "kanchenjunga", "dir": "apps/kanchenjunga", "project": "kanchenjunga", "url": "https://trekkanchenjunga.com" }
   ]
 }

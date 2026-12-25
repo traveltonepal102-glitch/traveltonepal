@@ -27,6 +27,3 @@ export const toPage = <Row>(rows: Row[], pageSize = PICKER_PAGE_SIZE) => ({
   rows: rows.slice(0, pageSize),
   hasMore: rows.length > pageSize,
 });
-
-/** The badge on a photo: "Not used yet", "Used in 1 place", "Used in 3 places". */
-export const usageLabel = (count: number) => (count ? `Used in ${count} ${count === 1 ? "place" : "places"}` : "Not used yet");

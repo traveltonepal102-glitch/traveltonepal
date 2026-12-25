@@ -12,7 +12,7 @@ import { toHomeCompany } from "../homeCompanyRows";
 import { toHomeTop, toTrekPageGuides } from "../homeRows";
 import { toTrekCard } from "../trekCardRows";
 import type { HomeData } from "../types";
-import { readAdventures, readGuides, readHomePageRows, readHomeTrek, readReviews, readSiteRow, readTrekSummaries } from "./homePartsRepository";
+import { readAdventures, readGuides, readHomePageRows, readHomeTrek, readHomeTrekOutline, readReviews, readSiteRow, readTrekSummaries } from "./homePartsRepository";
 
 /*
  * What pages read about the whole website, in the page's language, from the parts cached on their own
@@ -41,14 +41,20 @@ export const getTrekCards = async () => {
 /** Every published blog, the featured one first, then the newest; and the newest ten, for the menu. */
 export const getGuideLists = async () => readGuides(await currentLanguage());
 
-/** The main trek as Home shows it, or null. */
-export const getHomeTrek = async () => (await readHomeTrek(await currentLanguage())).trek;
+/** What the footer links to on the main trek's page, or null. */
+export const getHomeTrekOutline = async () => readHomeTrekOutline(await currentLanguage());
 
 /** The reviews the admin chose to show. */
 export const getHomeReviews = async () => readReviews(await currentLanguage());
 
 /** The company section, from About. */
 export const getHomeCompany = async () => toHomeCompany((await readHomePageRows(await currentLanguage())).aboutRow, photosPublicBaseUrl);
+
+/** Home's photo, for the page that says an address doesn't exist. */
+export const getHomePhoto = async () => {
+  const language = await currentLanguage();
+  return toHomeTop((await readHomePageRows(language)).pageRow, photosPublicBaseUrl, language).photo;
+};
 
 /** Home's custom adventures. */
 export const getHomeAdventures = async () => readAdventures(await currentLanguage());
@@ -93,7 +99,7 @@ export const getHomeData = async (): Promise<HomeData> => {
       shareImageBase: shareId ? photoShareUrl(`${photosPublicBaseUrl}/${shareId}`) : undefined,
       isLive: site.is_live,
       // The page is the top and the trek: whichever was saved last.
-      dates: toPageDates(pageRow.published_at, latestOf(pageRow.updated_at, summary?.updated_at)),
+      dates: toPageDates(pageRow.published_at, latestOf(pageRow.updated_at, homeTrek.updatedAt ?? summary?.updated_at)),
     },
   };
 };

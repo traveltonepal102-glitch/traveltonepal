@@ -1,5 +1,7 @@
 import "server-only";
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
+import { TREK_OUTLINE_COLUMNS, trekCacheTag } from "@ttn/config/websiteCache";
+import { toTrekOutline } from "@ttn/site-data/trekOutline";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { photosPublicBaseUrl, trekFilesPublicBaseUrl } from "@/env";
@@ -88,8 +90,26 @@ export const readHomeTrek = async (language: SiteLanguage) => {
   cacheLife(DATABASE_CACHE_LIFE);
   const [{ home_trek_slug: homeSlug }, summaries] = await Promise.all([readSiteRow(), readTrekSummaries(language)]);
   const summary = summaries.find((row) => row.main_slug === homeSlug);
-  if (!homeSlug || !summary) return { trek: null, guideSlugs: [] };
-  const { page, photos, guides } = await readTrekRows(summary.slug, summary.locale);
-  if (!page) return { trek: null, guideSlugs: [] };
-  return { trek: toHomeTrek({ summary, page, photos, guides }, photosPublicBaseUrl, trekFilesPublicBaseUrl, language), guideSlugs: page.guide_slugs };
+  if (!homeSlug || !summary) return { trek: null, guideSlugs: [], updatedAt: undefined };
+  // Its own saves refresh it too, by its own tag.
+  cacheTag(trekCacheTag(summary.main_slug));
+  const { page, photos, guides, updatedAt } = await readTrekRows(summary.slug, summary.locale);
+  if (!page) return { trek: null, guideSlugs: [], updatedAt: undefined };
+  return { trek: toHomeTrek({ summary, page, photos, guides }, photosPublicBaseUrl, trekFilesPublicBaseUrl, language), guideSlugs: page.guide_slugs, updatedAt };
+};
+
+/**
+ * What the footer links to on the main trek's page, or null while it has none. Read apart from the whole trek, which
+ * every page would otherwise wait for and be rebuilt with: the admin refreshes it only when the trek's parts change.
+ */
+export const readHomeTrekOutline = async (language: SiteLanguage) => {
+  "use cache";
+  cacheTag(CACHE_TAGS.treks, CACHE_TAGS.trekOutline);
+  cacheLife(DATABASE_CACHE_LIFE);
+  const [{ home_trek_slug: homeSlug }, summaries] = await Promise.all([readSiteRow(), readTrekSummaries(language)]);
+  const summary = summaries.find((row) => row.main_slug === homeSlug);
+  if (!homeSlug || !summary) return null;
+  const { data, error } = await createDatabaseClient().from("web_trek_pages").select(TREK_OUTLINE_COLUMNS).eq("slug", summary.slug).eq("locale", summary.locale).maybeSingle();
+  if (error) throw new Error(`Could not load the parts of "${summary.slug}": ${error.message}`);
+  return data && toTrekOutline(data);
 };

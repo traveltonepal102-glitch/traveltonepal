@@ -2,11 +2,11 @@
 
 import { Icon } from "@ttn/ui/icon";
 import { cn } from "@ttn/ui/lib/utils";
-import Link from "next/link";
 import { useState } from "react";
 
 import { secondaryButton } from "@/components/ui/buttonStyles";
 import { FormSection } from "@/components/ui/FormSection";
+import { Link } from "@/components/ui/Link";
 import { PhotoImage } from "@/features/photos/components/PhotoImage";
 import { ArticleStatusLine } from "@/features/travel-guides/components/ArticleStatusLine";
 import { ARTICLE_TOPICS, NEW_ARTICLE_PATH } from "@/features/travel-guides/constants";
