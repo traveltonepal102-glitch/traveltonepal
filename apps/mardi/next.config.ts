@@ -38,6 +38,9 @@ const nextConfig: NextConfig = {
   redirects: async () => LANGUAGE_RULES.redirects,
   rewrites: async () => ({ beforeFiles: [], afterFiles: LANGUAGE_RULES.rewrites, fallback: [] }),
   experimental: {
+    // Every build compiles from scratch: with the compiler cache Vercel restores from the last deploy, Mardi and Annapurna
+    // went live with a stylesheet missing the new Treks page's classes (2026-12-27). Compiling takes seconds.
+    turbopackFileSystemCacheForBuild: false,
     // The root layout is under `[lang]`, so an address that matches no route needs its own 404 page (app/global-not-found.tsx).
     globalNotFound: true,
     // The stylesheet is one cached file: inlined, its 60 KB sat in the HTML and twice more in React's payload (180 KB of

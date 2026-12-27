@@ -37,6 +37,9 @@ const nextConfig: NextConfig = {
   // one worker making 2 pages at a time (the site has under 100 pages), and a page that still fails is tried again
   // before the build gives up.
   experimental: {
+    // Every build compiles from scratch: with the compiler cache Vercel restores from the last deploy, Mardi and Annapurna
+    // went live with a stylesheet missing the new Treks page's classes (2026-12-27). Compiling takes seconds.
+    turbopackFileSystemCacheForBuild: false,
     // Most visitors arrive once from Google: the CSS comes inside the page instead of as a render-blocking request.
     // The stylesheet is one cached file: inlined, its 60 KB sat in the HTML and twice more in React's payload (180 KB of
     // every page, 3 s of parsing on a phone), and the first paint on a cached visit was no faster.
