@@ -1,4 +1,5 @@
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
+import { toMenuTreks } from "@ttn/site-data/menuTreks";
 import Link from "next/link";
 
 import { BrandLogo } from "@/components/shared/BrandLogo";
@@ -43,7 +44,7 @@ export const SiteFooter = async () => {
     { label: words.cookies, href: routes.cookies },
   ];
   const columns: FooterColumn[] = [
-    { title: words.treks, links: [...(trekCard ? [trekCard] : []), ...otherTreks].filter((other) => other.hasPage).map((other) => ({ label: other.name, href: other.href, language: other.language })) },
+    { title: words.treks, links: [...toMenuTreks(trekCard, otherTreks).map((other) => ({ label: other.name, href: other.href, language: other.language })), { label: nav.allTreks, href: routes.treks }] },
     {
       title: words.company,
       links: [

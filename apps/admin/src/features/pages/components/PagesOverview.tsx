@@ -55,9 +55,8 @@ const PageRowContent = ({ icon, tone, label, websitePath, what, note }: PageRowP
 );
 
 type PagesOverviewProps = {
-  /** The kind of site "Working on" shows: a region site has no Regions list page, and a Treks page only in Trek Langtang's code. */
+  /** The kind of site "Working on" shows: a region site has no Regions list page. */
   siteKind: SiteKind;
-  siteId: string;
   /** Its language: a region website's addresses are in it. */
   language: SiteLanguage;
   /** "Saved 26 Oct, 11:32" per page that can be edited. */
@@ -65,8 +64,8 @@ type PagesOverviewProps = {
 };
 
 /** Pages (design: Admin-pages, list view): the pages that are not treks, regions or travel guides, in groups. */
-export const PagesOverview = ({ siteKind, siteId, language, savedLabels }: PagesOverviewProps) => {
-  const siteListPages = listPagesFor({ kind: siteKind, id: siteId });
+export const PagesOverview = ({ siteKind, language, savedLabels }: PagesOverviewProps) => {
+  const siteListPages = listPagesFor({ kind: siteKind });
   const pageRows = pageRowsFor(siteKind === "main" ? siteListPages : [...LIST_PAGES.filter((page) => page.slug === "home"), ...siteListPages]);
   // A region site's Home is not a list page there, but it has its own editor.
   const isOnSite = (slug: string) => slug === "home" || !LIST_PAGES.some((page) => page.slug === slug) || siteListPages.some((page) => page.slug === slug);

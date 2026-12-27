@@ -25,7 +25,7 @@ const override = (slug: string, fields: Partial<WebPageSeoOverrideRow>) => ({ pa
 
 describe("the sitemap", () => {
   it("lists Home, the fixed pages, the other treks with a page, the blogs and the listed legal pages, at their German addresses", () => {
-    expect(toSitemapEntries(source()).map((entry) => entry.path)).toEqual(["/", "/ueber-uns", "/kontakt", "/blog", "/gokyo-seen-trek", "/everest-base-camp-kosten", "/datenschutz", "/agb"]);
+    expect(toSitemapEntries(source()).map((entry) => entry.path)).toEqual(["/", "/ueber-uns", "/kontakt", "/blog", "/treks", "/gokyo-seen-trek", "/everest-base-camp-kosten", "/datenschutz", "/agb"]);
   });
 
   it("dates Home by its top or its main trek, whichever was saved last, and a legal page by its Last updated day", () => {

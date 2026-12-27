@@ -1,4 +1,5 @@
 import { getEmailUrl, getWhatsAppUrl } from "@ttn/config/contact";
+import { toMenuTreks } from "@ttn/site-data/menuTreks";
 import Link from "next/link";
 
 import { BrandLogo } from "@/components/shared/BrandLogo";
@@ -41,17 +42,16 @@ export const SiteHeader = async () => {
   const routes = routesOf(language);
   const words = NAV_WORDS[language];
   const links = pageLinks(routes, words);
-  const allTreks = `${routes.home}#other-treks`;
   const treksMenu: NavMenu = {
     label: words.treks,
-    items: [...(trekCard ? [trekCard] : []), ...otherTreks].map((other) => ({
-      href: other.hasPage ? other.href : allTreks,
+    items: toMenuTreks(trekCard, otherTreks).map((other) => ({
+      href: other.href,
       title: other.name,
       text: trekFacts(other, language),
       image: other.image,
       language: other.language,
     })),
-    more: { href: allTreks, label: words.allTreks },
+    more: { href: routes.treks, label: words.allTreks },
   };
   const emailHref = getEmailUrl({ subject: words.emailSubject(SITE_NAME) });
 

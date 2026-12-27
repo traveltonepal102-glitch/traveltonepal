@@ -1,4 +1,5 @@
 import { getEmailUrl, getWhatsAppUrl } from "@ttn/config/contact";
+import { toMenuTreks } from "@ttn/site-data/menuTreks";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -38,7 +39,7 @@ export const SiteFooter = async () => {
   const nav = NAV_WORDS[language];
   const words = FOOTER_WORDS[language];
   const columns: FooterColumn[] = [
-    { title: nav.treks, links: [...(trekCard ? [trekCard] : []), ...otherTreks].filter((trek) => trek.hasPage).map((trek) => ({ label: trek.name, href: trek.href })) },
+    { title: nav.treks, links: [...toMenuTreks(trekCard, otherTreks).map((trek) => ({ label: trek.name, href: trek.href })), { label: nav.allTreks, href: routes.treks }] },
     {
       title: words.company,
       links: [

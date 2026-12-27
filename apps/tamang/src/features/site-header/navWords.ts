@@ -8,6 +8,7 @@ export const NAV_WORDS = defineWords({
     /** The menu's first link (design: "The trek"); "Treks" when it opens a list of several treks. */
     theTrek: "The trek",
     treks: "Treks",
+    allTreks: "View all treks",
     treksHeading: "Our treks",
     blogs: "Travel guides",
     about: "About us",
@@ -23,6 +24,7 @@ export const NAV_WORDS = defineWords({
     mainMenu: "Hauptmenü",
     theTrek: "Der Trek",
     treks: "Treks",
+    allTreks: "Alle Treks ansehen",
     treksHeading: "Unsere Treks",
     blogs: "Reiseratgeber",
     about: "Über uns",

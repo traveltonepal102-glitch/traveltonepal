@@ -15,14 +15,16 @@ type MainNavProps = {
   /** The menu's name for screen readers, in the page's language. */
   label: string;
   treks: NavMenu;
+  /** Every other trek's address, the ones the menu leaves out too. */
+  trekHrefs: readonly string[];
   links: readonly { href: string; label: string }[];
 };
 
 /** The menu itself; `pathname` is null where the address isn't known yet, and then nothing is marked. */
-const MainNavView = ({ label, treks, links, pathname }: MainNavProps & { pathname: string | null }) => {
-  // "Treks" is marked on another trek's page; the home page (the main trek) marks nothing, as in the design.
+const MainNavView = ({ label, treks, trekHrefs, links, pathname }: MainNavProps & { pathname: string | null }) => {
+  // "Treks" is marked on another trek's page and on the Treks page; the home page (the main trek) marks nothing, as in the design.
   const isHome = pathname !== null && pathname === routesOf(languageOfPath(pathname)).home;
-  const currentTrek = pathname !== null && !isHome ? treks.items.find((item) => item.href === pathname)?.href : undefined;
+  const currentTrek = pathname !== null && !isHome ? [...trekHrefs, treks.more?.href].find((href) => href === pathname) : undefined;
   return (
     <nav aria-label={label} className="flex items-center gap-7 max-[1000px]:hidden">
       <NavDropdown {...treks} isCurrent={currentTrek !== undefined} currentHref={currentTrek} />

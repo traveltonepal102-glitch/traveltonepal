@@ -13,6 +13,7 @@ export const SITE_ROUTES = createSiteRoutes({
   main: MAIN_LANGUAGE,
   languages: WEBSITE_LANGUAGES,
   extraPaths: {
+    treks: { de: "/treks", en: "/treks" },
     newsletterConfirmed: { de: "/newsletter/bestaetigt", en: "/newsletter/confirmed" },
   },
   routeLanguage: "de",

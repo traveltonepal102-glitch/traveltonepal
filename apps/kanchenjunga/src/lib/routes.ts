@@ -7,7 +7,7 @@ import { MAIN_LANGUAGE, WEBSITE_LANGUAGES } from "./languages";
  * under the root): the shared fixed pages follow `@ttn/config/sitePagePaths` (/ueber-uns, /kontakt, /blog…). next.config.ts rewrites the other languages' words
  * to the `[lang]` routes, named in English.
  */
-export const SITE_ROUTES = createSiteRoutes({ main: MAIN_LANGUAGE, languages: WEBSITE_LANGUAGES, extraPaths: {} });
+export const SITE_ROUTES = createSiteRoutes({ main: MAIN_LANGUAGE, languages: WEBSITE_LANGUAGES, extraPaths: { treks: { en: "/treks", de: "/treks" } } });
 
 export const { routesOf, languagePrefix, blogsPagePath, pagePath } = SITE_ROUTES;
 

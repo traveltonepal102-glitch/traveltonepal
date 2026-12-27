@@ -25,7 +25,7 @@ const override = (slug: string, fields: Partial<WebPageSeoOverrideRow>) => ({ pa
 
 describe("the sitemap", () => {
   it("lists Home, the fixed pages, the other treks with a page, the blogs and the listed legal pages, at their German addresses", () => {
-    expect(toSitemapEntries(source()).map((entry) => entry.path)).toEqual(["/", "/ueber-uns", "/kontakt", "/blog", "/mardi-himal-trek", "/annapurna-circuit-kosten", "/agb", "/datenschutz"]);
+    expect(toSitemapEntries(source()).map((entry) => entry.path)).toEqual(["/", "/ueber-uns", "/kontakt", "/blog", "/treks", "/mardi-himal-trek", "/annapurna-circuit-kosten", "/agb", "/datenschutz"]);
   });
 
   it("dates Home by its top or its main trek, whichever was saved last, and a legal page by its Last updated day", () => {

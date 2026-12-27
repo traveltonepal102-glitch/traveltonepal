@@ -1,4 +1,9 @@
+import Link from "next/link";
+
 import { SectionHeading } from "@/components/shared/SectionHeading";
+import { outlineButton } from "@/components/ui/buttonStyles";
+import { NAV_WORDS } from "@/features/site-header/navWords";
+import { localRoutes } from "@/lib/i18n/currentLanguage";
 import { localWords } from "@/lib/i18n/localWords";
 
 import type { HomeTrekCard } from "../types";
@@ -37,6 +42,9 @@ export const OtherTreks = async ({ treks, eyebrow, title, intro }: OtherTreksPro
             </li>
           ))}
         </ul>
+        <Link href={(await localRoutes()).treks} className={`${outlineButton} self-center`}>
+          {(await localWords(NAV_WORDS)).allTreks}
+        </Link>
       </div>
     </section>
   );

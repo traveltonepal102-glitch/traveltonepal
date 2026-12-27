@@ -20,8 +20,11 @@ export const toTrekCard = (row: WebTrekRow, photosBaseUrl: string, homeSlug: str
   difficulty: difficultyLabel(row.difficulty, language),
   maxAltitudeM: row.max_altitude_m,
   season: row.season_label.trim(),
+  seasons: row.seasons,
   priceFromUsd: row.price_from,
   image: coverImage(row, photosBaseUrl, row.name),
   hasPage: row.has_page,
+  isPopular: row.is_popular,
+  level: row.difficulty,
   href: row.main_slug === homeSlug ? routesOf(row.locale).home : pagePath(row.slug, row.locale),
 });

@@ -1,3 +1,4 @@
+import { toMenuTreks } from "@ttn/site-data/menuTreks";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -22,8 +23,8 @@ const HEADER_BUTTON = "min-h-11! px-3.5! max-[1099px]:[&>span]:sr-only";
 
 /**
  * The header (design: canvas "Trek Langtang Website", Home): the night strip with the licence line and the ways to
- * reach us, then the white bar with the logo, the menu ("Treks" opens every trek with a page, the main one first, and
- * "View all treks"; then the pages) and the WhatsApp, Viber and email buttons, over the tail stripe.
+ * reach us, then the white bar with the logo, the menu ("Treks" opens the main trek and the popular ones, and "View
+ * all treks"; then the pages) and the WhatsApp, Viber and email buttons, over the tail stripe.
  * Below the menu's width (1100px) the buttons show only their icons and the menu button opens the links; below 600px
  * the buttons move into the menu.
  */
@@ -40,9 +41,7 @@ export const SiteHeader = async () => {
   const words = NAV_WORDS[language];
   const treksMenu: NavMenu = {
     label: words.treks,
-    items: [...(trekCard ? [trekCard] : []), ...otherTreks]
-      .filter((trek) => trek.hasPage)
-      .map((trek) => ({ href: trek.href, title: trek.name, text: trekFacts(trek, language), image: trek.image, language: trek.language })),
+    items: toMenuTreks(trekCard, otherTreks).map((trek) => ({ href: trek.href, title: trek.name, text: trekFacts(trek, language), image: trek.image, language: trek.language })),
     more: { href: routes.treks, label: words.allTreks },
     heading: words.treksHeading,
   };

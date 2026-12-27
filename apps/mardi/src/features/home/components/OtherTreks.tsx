@@ -1,3 +1,8 @@
+import Link from "next/link";
+
+import { outlineButton } from "@/components/ui/buttonStyles";
+import { NAV_WORDS } from "@/features/site-header/navWords";
+import { localRoutes } from "@/lib/i18n/currentLanguage";
 import { localWords } from "@/lib/i18n/localWords";
 
 import type { HomeTrekCard } from "../types";
@@ -15,8 +20,8 @@ type OtherTreksProps = {
 };
 
 /**
- * The website's other treks on the paper band (design: Similar treks): a card each, three across on a laptop. The
- * website has no list of all its treks, so the design's "View all treks" is left out. Hidden while there are none.
+ * The website's other treks on the paper band (design: Similar treks): a card each, three across on a laptop. Then
+ * "View all treks". Hidden while there are none.
  */
 export const OtherTreks = async ({ treks, title, intro }: OtherTreksProps) => {
   if (treks.length === 0) return null;
@@ -36,6 +41,9 @@ export const OtherTreks = async ({ treks, title, intro }: OtherTreksProps) => {
             </li>
           ))}
         </ul>
+        <Link href={(await localRoutes()).treks} className={`${outlineButton} mt-6`}>
+          {(await localWords(NAV_WORDS)).allTreks}
+        </Link>
       </div>
     </section>
   );

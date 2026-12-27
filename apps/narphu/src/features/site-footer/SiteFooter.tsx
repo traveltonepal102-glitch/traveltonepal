@@ -1,3 +1,4 @@
+import { toMenuTreks } from "@ttn/site-data/menuTreks";
 import Image from "next/image";
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
 import Link from "next/link";
@@ -47,7 +48,7 @@ export const SiteFooter = async () => {
     { label: words.cookies, href: routes.cookies },
   ];
   const columns: FooterColumn[] = [
-    { title: words.treks, links: [...(trekCard ? [trekCard] : []), ...otherTreks].filter((trek) => trek.hasPage).map((trek) => ({ label: trek.name, href: trek.href, language: trek.language })) },
+    { title: words.treks, links: [...toMenuTreks(trekCard, otherTreks).map((trek) => ({ label: trek.name, href: trek.href, language: trek.language })), { label: nav.allTreks, href: routes.treks }] },
     { title: words.planYourTrek, links: latestGuides.slice(0, 5).map((guide) => ({ label: guide.title, href: guide.href, language: guide.language })) },
     {
       title: words.company,

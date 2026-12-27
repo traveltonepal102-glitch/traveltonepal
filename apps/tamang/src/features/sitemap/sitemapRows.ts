@@ -46,10 +46,10 @@ const lastUpdatedOf = (content: unknown) => {
 
 /**
  * One language's pages Google may list, each dated as its page dates itself: Home (its top or its main trek, whichever
- * was saved last; the main trek's own address redirects to it), About, Contact, Blogs, Treks, Book, the other treks with
+ * was saved last; the main trek's own address redirects to it), About, Contact, Blogs, Treks, the other treks with
  * a page and the blogs (less the ones hidden from Google or naming another page as their main version), and the listed
  * legal pages. A page with a row (Home, the fixed pages, treks, blogs) is listed only in a language it is published in;
- * the Treks and booking pages, which have none, in every language the website offers.
+ * the Treks page, which may have none, in every language the website offers.
  */
 const languageEntries = ({ homeTrekSlug, pages, treks, blogs, seoOverrides }: SitemapSource, language: SiteLanguage): LanguageEntry[] => {
   const routes = routesOf(language);
@@ -83,7 +83,8 @@ const languageEntries = ({ homeTrekSlug, pages, treks, blogs, seoOverrides }: Si
     return row ? [entry(`page:${page.slug}`, routes[page.slug], toPageDates(row.published_at, lastUpdatedOf(row.content) || row.updated_at)?.modified)] : [];
   });
 
-  return [...home, ...fixed, ...listed, ...legal];
+  // The Treks page may have no row in Pages: it is listed undated, in every language the website offers.
+  return [...home, ...fixed, entry("treks", routes.treks), ...listed, ...legal];
 };
 
 /**

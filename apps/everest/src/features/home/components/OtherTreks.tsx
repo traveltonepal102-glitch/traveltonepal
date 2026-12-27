@@ -1,10 +1,13 @@
 import { getWhatsAppUrl } from "@ttn/config/contact";
 import type { SiteLanguage } from "@ttn/config/siteLanguage";
+import Link from "next/link";
 
 import { SectionHeading } from "@/components/shared/SectionHeading";
-import { whatsAppButton } from "@/components/ui/buttonStyles";
+import { outlineButton, whatsAppButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
+import { NAV_WORDS } from "@/features/site-header/navWords";
+import { routesOf } from "@/lib/routes";
 
 import type { HomeTrekCard } from "../types";
 import { CARD_WORDS } from "../words/cardWords";
@@ -38,6 +41,9 @@ export const OtherTreks = ({ treks, language, eyebrow, title, intro }: OtherTrek
             <OtherTrekCard key={trek.mainSlug} trek={trek} pageLanguage={language} />
           ))}
         </div>
+        <Link href={routesOf(language).treks} className={`${outlineButton} self-center`}>
+          {NAV_WORDS[language].allTreks}
+        </Link>
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-solid border-glacier-line bg-glacier-tint px-6 py-5">
           <p className="m-0 flex max-w-none items-start gap-3.5">
             <span aria-hidden="true" className="inline-flex size-11 flex-none items-center justify-center rounded-xl bg-snow text-ocean">

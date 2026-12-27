@@ -1,4 +1,5 @@
 import { getEmailUrl, getWhatsAppUrl } from "@ttn/config/contact";
+import { toMenuTreks } from "@ttn/site-data/menuTreks";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -45,22 +46,21 @@ export const SiteHeader = async () => {
   const hasBar = Boolean(phoneDisplay || email || licence || tourismRegistration || memberships.length);
   const routes = routesOf(language);
   const words = NAV_WORDS[language];
-  const allTreks = `${routes.home}#other-treks`;
   const pageLinks = [
     { href: routes.about, label: words.about },
     { href: routes.contact, label: words.contact },
   ];
   const otherTreksMenu: NavMenu = {
     label: words.otherTreks,
-    // The main trek (the home page) first, then the others.
-    items: [...(trekCard ? [trekCard] : []), ...otherTreks].map((other) => ({
-      href: other.hasPage ? other.href : allTreks,
+    // The main trek (the home page) first, then the popular ones.
+    items: toMenuTreks(trekCard, otherTreks).map((other) => ({
+      href: other.href,
       title: other.name,
       text: trekFacts(other, language),
       image: other.image,
       language: other.language,
     })),
-    more: trekCard ? { href: `${routes.home}#compare`, label: words.compareTreks } : { href: allTreks, label: words.allTreks },
+    more: { href: routes.treks, label: words.allTreks },
   };
   const blogsMenu: NavMenu = {
     label: words.blogs,

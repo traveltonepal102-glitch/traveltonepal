@@ -1,9 +1,12 @@
 import { getWhatsAppUrl } from "@ttn/config/contact";
+import Link from "next/link";
 
 import { SectionHeading } from "@/components/shared/SectionHeading";
-import { outlineOnDarkButton, whatsAppButton } from "@/components/ui/buttonStyles";
+import { outlineButton, outlineOnDarkButton, whatsAppButton } from "@/components/ui/buttonStyles";
 import { TrailIcon } from "@/components/ui/TrailIcon";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
+import { NAV_WORDS } from "@/features/site-header/navWords";
+import { localRoutes } from "@/lib/i18n/currentLanguage";
 import { localWords } from "@/lib/i18n/localWords";
 
 import type { HomeTrekCard } from "../types";
@@ -61,6 +64,9 @@ export const OtherTreks = async ({ current, treks, eyebrow, title, intro }: Othe
             </div>
           </article>
         </div>
+        <Link href={(await localRoutes()).treks} className={`${outlineButton} self-center`}>
+          {(await localWords(NAV_WORDS)).allTreks}
+        </Link>
         {current && <CompareTreks current={current} others={treks} />}
       </div>
     </section>

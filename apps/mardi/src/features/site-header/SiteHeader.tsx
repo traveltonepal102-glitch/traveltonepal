@@ -1,4 +1,5 @@
 import { getEmailUrl, getWhatsAppUrl } from "@ttn/config/contact";
+import { toMenuTreks } from "@ttn/site-data/menuTreks";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -45,10 +46,12 @@ export const SiteHeader = async () => {
   ];
   const treksMenu: NavMenu = {
     label: words.treks,
-    items: [...(trekCard ? [trekCard] : []), ...otherTreks]
-      .filter((trek) => trek.hasPage)
-      .map((trek) => ({ href: trek.href, title: trek.name, text: trekFacts(trek, language), image: trek.image, language: trek.language })),
+    items: toMenuTreks(trekCard, otherTreks).map((trek) => ({ href: trek.href, title: trek.name, text: trekFacts(trek, language), image: trek.image, language: trek.language })),
+    more: { href: routes.treks, label: words.allTreks },
   };
+
+  // Every trek's address: "Treks" is marked on each trek's page, in the menu or not.
+  const trekHrefs = otherTreks.filter((trek) => trek.hasPage).map((trek) => trek.href);
 
   return (
     <div className="print:hidden">
@@ -67,8 +70,8 @@ export const SiteHeader = async () => {
             <Image src="/brand/logo.png" alt={SITE_NAME} width={400} height={111} sizes="173px" loading="eager" className="h-12 w-auto" />
           </Link>
           {/* The address of a page built on request (a mistyped one) is known only then: its menu starts unmarked. */}
-          <Suspense fallback={<MainNavStatic label={words.mainMenu} treks={treksMenu} links={pageLinks} />}>
-            <MainNav label={words.mainMenu} treks={treksMenu} links={pageLinks} />
+          <Suspense fallback={<MainNavStatic label={words.mainMenu} treks={treksMenu} trekHrefs={trekHrefs} links={pageLinks} />}>
+            <MainNav label={words.mainMenu} treks={treksMenu} trekHrefs={trekHrefs} links={pageLinks} />
           </Suspense>
           <div className="ml-auto flex items-center gap-3">
             <div className="flex items-center gap-5 max-[1000px]:gap-3">

@@ -8,7 +8,7 @@ import { MAIN_LANGUAGE, WEBSITE_LANGUAGES } from "./languages";
  * /kontakt, /blog, /blog/seite/2…; English: /en/about, /en/contact, /en/blogs…). The route folders under `app/[lang]`
  * are named in German, so next.config.ts rewrites the English words to them (/en/about → /en/ueber-uns).
  */
-export const SITE_ROUTES = createSiteRoutes({ main: MAIN_LANGUAGE, languages: WEBSITE_LANGUAGES, extraPaths: {}, routeLanguage: "de" });
+export const SITE_ROUTES = createSiteRoutes({ main: MAIN_LANGUAGE, languages: WEBSITE_LANGUAGES, extraPaths: { treks: { de: "/treks", en: "/treks" } }, routeLanguage: "de" });
 
 export const { routesOf, languagePrefix, blogsPagePath, pagePath } = SITE_ROUTES;
 

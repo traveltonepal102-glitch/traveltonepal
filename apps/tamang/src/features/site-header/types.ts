@@ -8,7 +8,7 @@ import type { SiteImageSource } from "@ttn/site-data/images";
 export type NavMenu = {
   label: string;
   items: readonly { href: string; title: string; text?: string; image?: SiteImageSource; language?: SiteLanguage }[];
-  /** The last link, under the list; none when every item is in the list (Tamang has no Treks page). */
+  /** The last link, under the list; "View all treks". */
   more?: { href: string; label: string };
   /** A small title above the list, saying what it is. */
   heading?: string;

@@ -1,58 +1,90 @@
+import { trekListFacts } from "@ttn/ui/lib/trekListFacts";
+import { TREK_LIST_WORDS } from "@ttn/ui/lib/trekListWords";
+import { TrekListHelp } from "@ttn/ui/trek-list/TrekListHelp";
+import { TREK_LIST_ICONS } from "@ttn/ui/trek-list/trekListIcons";
+import { TrekListTop } from "@ttn/ui/trek-list/TrekListTop";
+import Link from "next/link";
+import { Suspense } from "react";
 
+import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
 import { JsonLd } from "@/components/shared/JsonLd";
-import { outlineButton, primaryButton } from "@/components/ui/buttonStyles";
+import { primaryButton } from "@/components/ui/buttonStyles";
+import { SiteImage } from "@/components/ui/SiteImage";
 import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
-import { TrekCard } from "@/features/home/components/TrekCard";
 import { getSiteSettings } from "@/features/site-settings/services/siteSettingsRepository";
 import { emailUrl, whatsAppUrl } from "@/lib/contactLinks";
+import { formatPrice } from "@/lib/format";
+import { routesOf } from "@/lib/routes";
 
 import { getTreksPage } from "../services/treksPageRepository";
-import { treksFacts } from "../treksFacts";
+import { toTrekListItems } from "../trekListItems";
 import { treksJsonLd } from "../treksJsonLd";
 import { TREKS_PAGE } from "../treksPageWords";
-import { TreksPageTop } from "./TreksPageTop";
+import { TREKS_THEME } from "../treksTheme";
+import { TreksCard } from "./TreksCard";
+import { TreksResults, TreksResultsStatic } from "./TreksResults";
+import { TreksSearch, TreksSearchStatic } from "./TreksSearch";
 
 /**
- * The Treks page (decided 2026-11-27, "View all" under "Other treks we guide"): its top on night (`TreksPageTop`: the
- * words from Pages › List pages, the treks at a glance and the travel guides' search), then every trek with
- * a page, the main trek first, as the same cards. With none yet, an empty state offers WhatsApp and email (each only
- * when set in Settings).
+ * The Treks page ("View all treks"), laid out as Travel To Nepal's in this website's colours (decided 2026-12-27): the
+ * top from Pages › List pages (its photo, else the main trek's) with the facts and the search, then the filters on the
+ * left and every trek with a page on the right, the main one first. The search and filters follow the address's query,
+ * which can't be known when the page is built, hence the Suspense with every trek as built. No trek yet: a way to ask us.
  */
 export const TreksPage = async () => {
   const [{ language, treks, top }, { phoneDisplay, email }] = await Promise.all([getTreksPage(), getSiteSettings()]);
+  const routes = routesOf(language);
   const words = TREKS_PAGE[language];
+  const { message, title } = TREK_LIST_WORDS[language].help;
+  const items = toTrekListItems(treks);
+  const photo = top.cover ?? treks[0]?.image;
+  const search = { language, action: routes.treks, icons: { search: TREK_LIST_ICONS.search, close: TREK_LIST_ICONS.close } };
+  const results = {
+    language,
+    items,
+    icons: TREK_LIST_ICONS,
+    cards: Object.fromEntries(treks.map((trek) => [trek.mainSlug, <TreksCard key={trek.mainSlug} trek={trek} language={language} hasWhatsApp={Boolean(phoneDisplay)} />])),
+    help: (
+      <TrekListHelp
+        language={language}
+        whatsApp={phoneDisplay ? { href: whatsAppUrl(message), logo: <WhatsAppLogo size={16} /> } : undefined}
+        emailHref={email ? emailUrl({ subject: title, body: message }) : undefined}
+      />
+    ),
+  };
 
   return (
-    <main id="main" className="pb-[clamp(56px,8vw,96px)]">
+    <main id="main" className={TREKS_THEME}>
       <JsonLd data={treksJsonLd(treks, language)} />
-      <TreksPageTop language={language} top={top} facts={treksFacts(treks, language)} />
-      <div className="wrap pt-[clamp(32px,5vw,56px)]">
-        {treks.length > 0 ? (
-          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-5 p-0">
-            {treks.map((trek) => (
-              <TrekCard key={trek.slug} trek={trek} headingLevel="h2" />
-            ))}
-          </ul>
-        ) : (
-          <div className="flex flex-col items-start gap-4 rounded-lg border border-solid border-line bg-snow p-6">
-            <h2 className="text-[22px]!">{words.emptyHeading}</h2>
-            <p className="text-muted">{words.emptyText}</p>
-            <div className="actions">
-              {phoneDisplay && (
-                <a href={whatsAppUrl(words.whatsAppMessage)} target="_blank" rel="nofollow noopener" className={primaryButton}>
-                  <WhatsAppLogo />
-                  {words.askOnWhatsApp}
-                </a>
-              )}
-              {email && (
-                <a href={emailUrl({ subject: words.emailSubject })} rel="nofollow" className={outlineButton}>
-                  {words.sendEmail}
-                </a>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
+      <TrekListTop
+        breadcrumbs={<Breadcrumbs items={[{ label: words.home, href: routes.home }, { label: words.treks }]} />}
+        // Decorative: the title says what the page is.
+        photo={photo && <SiteImage image={{ ...photo, alt: "" }} isPriority sizes="100vw" className="object-cover" />}
+        eyebrow={top.eyebrow}
+        heading={top.heading}
+        intro={top.intro}
+        facts={trekListFacts(items, language, ({ price, currency }) => formatPrice(price, language, currency))}
+        search={
+          items.length > 0 && (
+            <Suspense fallback={<TreksSearchStatic {...search} />}>
+              <TreksSearch {...search} />
+            </Suspense>
+          )
+        }
+      />
+      {items.length > 0 ? (
+        <Suspense fallback={<TreksResultsStatic {...results} />}>
+          <TreksResults {...results} />
+        </Suspense>
+      ) : (
+        <div className="wrap flex flex-col items-start gap-4 py-14">
+          <h2>{words.emptyHeading}</h2>
+          <p>{words.emptyText}</p>
+          <Link href={routes.contact} className={primaryButton}>
+            {words.contact}
+          </Link>
+        </div>
+      )}
     </main>
   );
 };

@@ -3,6 +3,7 @@ import type { SiteImageSource } from "@ttn/site-data/images";
 import type { PageDates } from "@ttn/site-data/pageDates";
 import type { MonthRating } from "@ttn/ui/lib/bestMonths";
 import type { RichTextDoc } from "@ttn/ui/lib/richText";
+import type { TrekListSeason } from "@ttn/ui/lib/trekList";
 
 import type { TrailIconName } from "@/components/ui/TrailIcon";
 
@@ -132,6 +133,8 @@ export type HomeTrekCard = {
   difficulty: string;
   maxAltitudeM: number | null;
   season: string;
+  /** The seasons ticked in the trek editor, for the Treks page's filter; `season` is its text. */
+  seasons: readonly TrekListSeason[];
   priceFromUsd: number | null;
   image?: SiteImageSource;
   hasPage: boolean;
@@ -143,6 +146,10 @@ export type HomeTrekCard = {
   mainSlug: string;
   /** The language of its text and page: the page's own, or the main one while it isn't translated. */
   language: SiteLanguage;
+  /** Marked "Popular" in the trek editor: the header's menu shows these first. */
+  isPopular: boolean;
+  /** Its difficulty as the database names it ("moderate"), for the Treks page's filter; `difficulty` is the page's word. */
+  level: string;
 };
 
 export type HomeReview = {

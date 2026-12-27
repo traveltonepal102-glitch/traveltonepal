@@ -1,3 +1,4 @@
+import { toMenuTreks } from "@ttn/site-data/menuTreks";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -43,7 +44,8 @@ export const SiteHeader = async () => {
     treks.length > 1
       ? {
           label: words.treks,
-          items: treks.map((trek) => ({ href: trek.href, title: trek.name, text: trekFacts(trek, language), image: trek.image, language: trek.language })),
+          items: toMenuTreks(trekCard, otherTreks).map((trek) => ({ href: trek.href, title: trek.name, text: trekFacts(trek, language), image: trek.image, language: trek.language })),
+          more: { href: routes.treks, label: words.allTreks },
           heading: words.treksHeading,
         }
       : null;

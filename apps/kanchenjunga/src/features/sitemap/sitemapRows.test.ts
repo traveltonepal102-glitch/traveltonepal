@@ -23,7 +23,7 @@ const override = (slug: string, fields: Partial<WebPageSeoOverrideRow>) => ({ pa
 
 describe("the sitemap", () => {
   it("lists Home, the fixed pages, the other treks with a page, the blogs and the listed legal pages", () => {
-    expect(toSitemapEntries(source()).map((entry) => entry.path)).toEqual(["/", "/about", "/contact", "/blogs", "/lumba-sumba-pass-trek", "/kanchenjunga-trek-cost", "/terms", "/privacy"]);
+    expect(toSitemapEntries(source()).map((entry) => entry.path)).toEqual(["/", "/about", "/contact", "/blogs", "/treks", "/lumba-sumba-pass-trek", "/kanchenjunga-trek-cost", "/terms", "/privacy"]);
   });
 
   it("lists only what the database has now: a deleted trek or blog is gone, a new one is there", () => {

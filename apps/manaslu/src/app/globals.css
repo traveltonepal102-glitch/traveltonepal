@@ -3,6 +3,7 @@
 /* Google's look for reviews (admin › Reviews): its colours, and the shared parts that use them. */
 @import "@ttn/ui/google-reviews.css";
 @source "../../../../packages/ui/src/google-reviews";
+@source "../../../../packages/ui/src/trek-list";
 
 @layer base {
   html {

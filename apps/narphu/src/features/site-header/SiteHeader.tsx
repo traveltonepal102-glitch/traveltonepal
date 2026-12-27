@@ -1,4 +1,5 @@
 import { getEmailUrl, getWhatsAppUrl } from "@ttn/config/contact";
+import { toMenuTreks } from "@ttn/site-data/menuTreks";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -36,7 +37,6 @@ export const SiteHeader = async () => {
   const [{ phoneDisplay, email, licence }, { language, trekCard, otherTreks }, languages, ready] = await Promise.all([getSiteSettings(), getTrekCards(), offeredLanguages(), readyLanguages()]);
   const routes = routesOf(language);
   const words = NAV_WORDS[language];
-  const allTreks = `${routes.home}#other-treks`;
   const pageLinks = [
     { href: routes.blogs, label: words.blogs },
     { href: routes.about, label: words.about },
@@ -44,14 +44,14 @@ export const SiteHeader = async () => {
   ];
   const otherTreksMenu: NavMenu = {
     label: words.otherTreks,
-    items: [...(trekCard ? [trekCard] : []), ...otherTreks].map((other) => ({
-      href: other.hasPage ? other.href : allTreks,
+    items: toMenuTreks(trekCard, otherTreks).map((other) => ({
+      href: other.href,
       title: other.name,
       text: trekFacts(other, language),
       image: other.image,
       language: other.language,
     })),
-    more: { href: allTreks, label: words.allTreks },
+    more: { href: routes.treks, label: words.allTreks },
   };
   const emailHref = getEmailUrl({ subject: words.emailSubject(SITE_NAME) });
 

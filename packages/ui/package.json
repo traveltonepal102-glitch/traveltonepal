@@ -9,6 +9,7 @@
   "exports": {
     "./theme.css": "./theme.css",
     "./google-reviews.css": "./google-reviews.css",
+    "./trek-list/trekListStyles": "./src/trek-list/trekListStyles.ts",
     "./*": "./src/*.tsx",
     "./lib/*": "./src/lib/*.ts"
   },
